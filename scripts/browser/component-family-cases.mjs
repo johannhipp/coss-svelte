@@ -468,8 +468,20 @@ async function drawerModal(arguments_) {
 	await drawer.waitFor({ state: "hidden" });
 
 	const outerTrigger = page.getByTestId("drawer-trigger");
+	const getScrollLockState = () =>
+		page.evaluate(() => ({
+			body: getComputedStyle(document.body).overflow,
+			html: getComputedStyle(document.documentElement).overflow,
+		}));
+	await page.waitForFunction(() => document.body.style.overflow !== "hidden");
+	const unlockedScrollState = await getScrollLockState();
 	await outerTrigger.click();
 	await drawer.waitFor({ state: "visible" });
+	const lockedScrollState = await getScrollLockState();
+	assert(
+		JSON.stringify(lockedScrollState) !== JSON.stringify(unlockedScrollState),
+		`Opening the modal Drawer did not lock document scrolling: ${JSON.stringify({ unlockedScrollState, lockedScrollState })}`
+	);
 	const nestedTrigger = page.getByTestId("nested-drawer-trigger");
 	await nestedTrigger.click();
 	const drawerPopups = page.locator('[data-slot="drawer-popup"]');
@@ -492,6 +504,10 @@ async function drawerModal(arguments_) {
 		await nestedTrigger.evaluate((element) => element === document.activeElement),
 		"Backdrop dismissal did not restore focus to the nested Drawer trigger."
 	);
+	assert(
+		JSON.stringify(await getScrollLockState()) === JSON.stringify(lockedScrollState),
+		"Closing the nested Drawer released the parent Drawer scroll lock."
+	);
 	await nestedTrigger.click();
 	await drawerPopups.nth(1).waitFor({ state: "visible" });
 	await page.keyboard.press("Escape");
@@ -509,6 +525,18 @@ async function drawerModal(arguments_) {
 	assert(
 		await outerTrigger.evaluate((element) => element === document.activeElement),
 		"Closing the parent Drawer did not restore focus to its trigger."
+	);
+	await page.waitForFunction(
+		(unlockedState) =>
+			JSON.stringify({
+				body: getComputedStyle(document.body).overflow,
+				html: getComputedStyle(document.documentElement).overflow,
+			}) === JSON.stringify(unlockedState),
+		unlockedScrollState
+	);
+	assert(
+		JSON.stringify(await getScrollLockState()) === JSON.stringify(unlockedScrollState),
+		"Closing the final Drawer did not restore the original document scroll state."
 	);
 }
 
