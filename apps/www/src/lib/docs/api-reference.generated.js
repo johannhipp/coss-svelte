@@ -6785,7 +6785,7 @@ export const componentApiReference = {
 		{
 			name: "Drawer",
 			description:
-				"A panel that slides in from the edge of the screen with swipe gestures, snap points, and nested drawer support.",
+				"A modal bottom drawer with a draggable close handle, backdrop dismissal, and dialog keyboard and focus management.",
 			inherited: {
 				label: "Bits UI Dialog.Root",
 				url: "https://bits-ui.com/docs/components/dialog#root",

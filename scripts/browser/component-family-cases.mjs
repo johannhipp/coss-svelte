@@ -437,6 +437,18 @@ async function drawerModal(arguments_) {
 		(await drawer.getAttribute("data-state")) === "open",
 		"Canceling a Drawer drag unexpectedly closed it."
 	);
+	const handleBounds = await handle.boundingBox();
+	assert(handleBounds, "Drawer handle has no browser geometry after cancellation.");
+	const handleX = handleBounds.x + handleBounds.width / 2;
+	const handleY = handleBounds.y + handleBounds.height / 2;
+	await page.mouse.move(handleX, handleY);
+	await page.mouse.down();
+	await page.mouse.move(handleX, handleY + 12);
+	await page.mouse.up();
+	assert(
+		(await drawer.getAttribute("data-state")) === "open",
+		"A short, fast Drawer gesture was mistaken for a dismissal flick."
+	);
 	await handle.click();
 	await drawer.waitFor({ state: "hidden" });
 }

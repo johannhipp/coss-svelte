@@ -1069,7 +1069,7 @@ export const componentMetadata = Object.freeze({
 	Drawer: {
 		category: "Overlays & Popups",
 		description:
-			"A panel that slides in from the edge of the screen with swipe gestures, snap points, and nested drawer support.",
+			"A modal bottom drawer with a draggable close handle, backdrop dismissal, and dialog keyboard and focus management.",
 		hasLocalPrimitiveRef: true,
 		name: "Drawer",
 		particles: 14,
