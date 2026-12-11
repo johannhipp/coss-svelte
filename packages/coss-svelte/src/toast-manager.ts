@@ -17,7 +17,13 @@ export type ToastData = {
 };
 
 let toastId = 0;
-const timers = new Map<string, ReturnType<typeof setTimeout>>();
+type ToastTimer = {
+	handle: ReturnType<typeof setTimeout>;
+	remaining: number;
+	startedAt: number;
+};
+const timers = new Map<string, ToastTimer>();
+const pausedTimers = new Map<string, { remaining: number; reasons: Set<string> }>();
 const toasts = writable<ToastData[]>([]);
 // Larger delays overflow signed 32-bit timeout implementations and may fire
 // immediately. Schedule them in supported chunks instead.
@@ -26,21 +32,49 @@ const MAX_TIMEOUT = 2_147_483_647;
 function close(id: string) {
 	const timer = timers.get(id);
 	if (timer) {
-		clearTimeout(timer);
+		clearTimeout(timer.handle);
 		timers.delete(id);
 	}
+	pausedTimers.delete(id);
 	toasts.update((current) => current.filter((toast) => toast.id !== id));
 }
 
 function scheduleClose(id: string, remaining: number) {
 	const delay = Math.min(remaining, MAX_TIMEOUT);
-	timers.set(
-		id,
-		setTimeout(() => {
-			if (remaining <= MAX_TIMEOUT) close(id);
-			else scheduleClose(id, remaining - delay);
-		}, delay)
-	);
+	const timer: ToastTimer = {
+		handle: setTimeout(onTimeout, delay),
+		remaining,
+		startedAt: Date.now(),
+	};
+	timers.set(id, timer);
+	function onTimeout() {
+		if (remaining <= MAX_TIMEOUT) close(id);
+		else scheduleClose(id, remaining - delay);
+	}
+}
+
+function pause(id: string, reason: string) {
+	const timer = timers.get(id);
+	if (timer) {
+		clearTimeout(timer.handle);
+		timers.delete(id);
+		pausedTimers.set(id, {
+			remaining: Math.max(0, timer.remaining - (Date.now() - timer.startedAt)),
+			reasons: new Set([reason]),
+		});
+		return;
+	}
+	pausedTimers.get(id)?.reasons.add(reason);
+}
+
+function resume(id: string, reason: string) {
+	const paused = pausedTimers.get(id);
+	if (!paused) return;
+	paused.reasons.delete(reason);
+	if (paused.reasons.size > 0) return;
+	pausedTimers.delete(id);
+	if (paused.remaining > 0) scheduleClose(id, paused.remaining);
+	else close(id);
 }
 
 function add(options: ToastOptions) {
@@ -62,8 +96,9 @@ function add(options: ToastOptions) {
 	toasts.update((current) => [...current.filter((item) => item.id !== id), toast]);
 
 	const existingTimer = timers.get(id);
-	if (existingTimer) clearTimeout(existingTimer);
+	if (existingTimer) clearTimeout(existingTimer.handle);
 	timers.delete(id);
+	pausedTimers.delete(id);
 	if (toast.duration > 0) {
 		scheduleClose(id, toast.duration);
 	}
@@ -75,4 +110,6 @@ export const toastManager = {
 	subscribe: toasts.subscribe,
 	add,
 	close,
+	pause,
+	resume,
 };
