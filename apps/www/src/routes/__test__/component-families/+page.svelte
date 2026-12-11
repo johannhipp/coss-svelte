@@ -378,7 +378,7 @@ function openFixtureToast() {
 					<Button data-testid="drawer-content-action">Drawer content action</Button>
 					<Drawer bind:open={nestedDrawerOpen}>
 						<DrawerTrigger data-testid="nested-drawer-trigger">Open nested Drawer</DrawerTrigger>
-						<DrawerPopup portalProps={{ disabled: true }}>
+						<DrawerPopup>
 							<DrawerCreateHandle data-testid="nested-drawer-handle" />
 							<DrawerTitle>Nested Drawer fixture</DrawerTitle>
 							<DrawerDescription>Nested Drawer focus and Escape behavior.</DrawerDescription>
