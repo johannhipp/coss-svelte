@@ -633,7 +633,7 @@ function openFixtureToast() {
 				{ value: "second", label: "Second Tab fixture", content: "Second tab content" },
 			]}
 		/>
-		<SidebarProvider bind:open={sidebarOpen}>
+		<SidebarProvider bind:open={sidebarOpen} storageKey="coss-svelte-sidebar-browser-persistence">
 			<SidebarTrigger>Sidebar fixture trigger</SidebarTrigger>
 			<Sidebar label="Sidebar fixture" items={[{ label: "Fixture navigation", href: "#modal-family-title" }]} />
 		</SidebarProvider>

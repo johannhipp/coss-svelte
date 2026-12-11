@@ -1,8 +1,43 @@
-import { fireEvent, render } from "@testing-library/svelte";
+import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import { expect, test } from "vitest";
 import SidebarFixture from "./SidebarFixture.svelte";
 import ToastFixture from "./ToastFixture.svelte";
 import ToastManagerFixture from "./ToastManagerFixture.svelte";
+
+async function withMockStorage(run: (storage: Storage) => Promise<void>) {
+	const originalDescriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+	const values = new Map<string, string>();
+	const storage = {
+		get length() {
+			return values.size;
+		},
+		clear() {
+			values.clear();
+		},
+		getItem(key: string) {
+			return values.get(String(key)) ?? null;
+		},
+		key(index: number) {
+			return [...values.keys()][index] ?? null;
+		},
+		removeItem(key: string) {
+			values.delete(String(key));
+		},
+		setItem(key: string, value: string) {
+			values.set(String(key), String(value));
+		},
+	} satisfies Storage;
+	Object.defineProperty(window, "localStorage", { configurable: true, value: storage });
+	try {
+		await run(storage);
+	} finally {
+		if (originalDescriptor) {
+			Object.defineProperty(window, "localStorage", originalDescriptor);
+		} else {
+			Reflect.deleteProperty(window, "localStorage");
+		}
+	}
+}
 
 test("SidebarProvider owns toggle state consumed by Sidebar and SidebarTrigger", async () => {
 	const { container, getByRole } = render(SidebarFixture);
@@ -33,6 +68,66 @@ test("SidebarProvider keyboard shortcut toggles outside editable targets only", 
 
 	await fireEvent.keyDown(window, { key: "b", metaKey: true });
 	expect(sidebar).toHaveAttribute("data-state", "expanded");
+});
+
+test("SidebarProvider optionally restores and persists its open state", async () => {
+	await withMockStorage(async (storage) => {
+		const storageKey = "coss-svelte-sidebar-persist-test";
+		storage.setItem(storageKey, "false");
+		const firstRender = render(SidebarFixture, { props: { storageKey, defaultOpen: true } });
+		const sidebar = firstRender.container.querySelector('[data-slot="sidebar"]');
+		const trigger = firstRender.getByRole("button", { name: "Toggle Sidebar" });
+
+		await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "collapsed"));
+		await fireEvent.click(trigger);
+		await waitFor(() => expect(storage.getItem(storageKey)).toBe("true"));
+		firstRender.unmount();
+
+		const secondRender = render(SidebarFixture, { props: { storageKey, defaultOpen: false } });
+		await waitFor(() =>
+			expect(secondRender.container.querySelector('[data-slot="sidebar"]')).toHaveAttribute(
+				"data-state",
+				"expanded"
+			)
+		);
+		secondRender.unmount();
+	});
+});
+
+test("SidebarProvider restores the selected storage key when its key changes", async () => {
+	await withMockStorage(async (storage) => {
+		const storageKey = "coss-svelte-sidebar-switch-test";
+		storage.setItem(storageKey, "false");
+		storage.setItem(`${storageKey}-next`, "true");
+		const view = render(SidebarFixture, { props: { storageKey, defaultOpen: true } });
+		const sidebar = view.container.querySelector('[data-slot="sidebar"]');
+
+		await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "collapsed"));
+		await fireEvent.click(view.getByRole("button", { name: "Switch storage key" }));
+		await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "expanded"));
+		expect(storage.getItem(`${storageKey}-next`)).toBe("true");
+		view.unmount();
+	});
+});
+
+test("SidebarProvider remains interactive when localStorage is unavailable", async () => {
+	const originalDescriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+	Object.defineProperty(window, "localStorage", { configurable: true, value: undefined });
+	try {
+		const view = render(SidebarFixture, {
+			props: { storageKey: "unavailable-storage", defaultOpen: true },
+		});
+		const sidebar = view.container.querySelector('[data-slot="sidebar"]');
+		await fireEvent.click(view.getByRole("button", { name: "Toggle Sidebar" }));
+		expect(sidebar).toHaveAttribute("data-state", "collapsed");
+		view.unmount();
+	} finally {
+		if (originalDescriptor) {
+			Object.defineProperty(window, "localStorage", originalDescriptor);
+		} else {
+			Reflect.deleteProperty(window, "localStorage");
+		}
+	}
 });
 
 test("Toast exposes a dismissible live region", async () => {

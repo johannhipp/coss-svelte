@@ -9,6 +9,7 @@ let {
 	defaultOpen = true,
 	open = $bindable(defaultOpen),
 	keyboardShortcut = true,
+	storageKey,
 	class: className = "",
 	children,
 	...rest
@@ -16,16 +17,22 @@ let {
 	defaultOpen?: boolean;
 	open?: boolean;
 	keyboardShortcut?: boolean;
+	/** Opt in to persisting the open state in localStorage under this key. */
+	storageKey?: string;
 	children?: Snippet;
 } = $props();
 
-let state = $derived(open ? "expanded" : "collapsed");
+let sidebarState = $derived(open ? "expanded" : "collapsed");
+let persistenceReady = $state(false);
+let activeStorageKey: string | undefined;
 
 function toggle() {
 	open = !open;
 }
 
 onMount(() => {
+	persistenceReady = true;
+
 	if (!keyboardShortcut) return;
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -57,6 +64,38 @@ onMount(() => {
 	return () => window.removeEventListener("keydown", handleKeydown);
 });
 
+$effect(() => {
+	if (!persistenceReady) return;
+	const currentOpen = open;
+	if (!storageKey) {
+		activeStorageKey = undefined;
+		return;
+	}
+	if (activeStorageKey !== storageKey) {
+		activeStorageKey = storageKey;
+		try {
+			const persistedOpen = window.localStorage?.getItem(storageKey);
+			if (persistedOpen === "true") {
+				open = true;
+				return;
+			}
+			if (persistedOpen === "false") {
+				open = false;
+				return;
+			}
+			window.localStorage?.setItem(storageKey, String(currentOpen));
+		} catch {
+			// Storage may be disabled by the browser or the current document's policy.
+		}
+		return;
+	}
+	try {
+		window.localStorage?.setItem(storageKey, String(currentOpen));
+	} catch {
+		// Keep the in-memory state usable when storage is unavailable or full.
+	}
+});
+
 setSidebarContext({
 	get open() {
 		return open;
@@ -67,8 +106,8 @@ setSidebarContext({
 
 <div
 	data-slot="sidebar-wrapper"
-	data-state={state}
-	data-sidebar-state={state}
+	data-state={sidebarState}
+	data-sidebar-state={sidebarState}
 	class={cn("cn-sidebar-wrapper", className)}
 	{...rest}
 >

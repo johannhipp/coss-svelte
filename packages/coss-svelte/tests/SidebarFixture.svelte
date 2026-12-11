@@ -2,9 +2,15 @@
 import Sidebar from "../src/components/Sidebar.svelte";
 import SidebarProvider from "../src/components/SidebarProvider.svelte";
 import SidebarTrigger from "../src/components/SidebarTrigger.svelte";
+
+let { defaultOpen, storageKey }: { defaultOpen?: boolean; storageKey?: string } = $props();
+let activeStorageKey = $state("");
+$effect(() => {
+	activeStorageKey = storageKey ?? "";
+});
 </script>
 
-<SidebarProvider>
+<SidebarProvider {defaultOpen} storageKey={activeStorageKey}>
 	{#snippet children()}
 		<Sidebar>
 			{#snippet children()}
@@ -12,6 +18,9 @@ import SidebarTrigger from "../src/components/SidebarTrigger.svelte";
 			{/snippet}
 		</Sidebar>
 		<SidebarTrigger />
+		<button type="button" onclick={() => (activeStorageKey = `${activeStorageKey}-next`)}>
+			Switch storage key
+		</button>
 		<input aria-label="Search" />
 		<div contenteditable="true" aria-label="Rich text editor"></div>
 	{/snippet}
