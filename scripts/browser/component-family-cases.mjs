@@ -1397,6 +1397,35 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	assert(await actionToast.isVisible(), "Using a Toast action unexpectedly dismissed the Toast.");
 	await actionToast.getByRole("button", { name: "Dismiss notification" }).click();
 	await actionToast.waitFor({ state: "hidden" });
+	await page.getByTestId("toast-stack-trigger").click();
+	const toastViewport = page.locator('[data-slot="toast-viewport"]');
+	const stackedToasts = page.locator('[data-slot="toast"]');
+	await stackedToasts.first().waitFor();
+	const stackDimensions = await toastViewport.evaluate((element) => ({
+		clientHeight: element.clientHeight,
+		scrollHeight: element.scrollHeight,
+		maxHeight: Number.parseFloat(getComputedStyle(element).maxHeight),
+	}));
+	assert(
+		stackDimensions.clientHeight <= stackDimensions.maxHeight &&
+			stackDimensions.scrollHeight > stackDimensions.clientHeight,
+		`Toast stack should stay viewport-bounded and scrollable: ${JSON.stringify(stackDimensions)}`
+	);
+	await toastViewport.evaluate((element) => {
+		element.scrollTop = -element.scrollHeight;
+	});
+	assert(
+		await page.getByText("Stacked fixture 1", { exact: true }).isVisible(),
+		"The oldest Toast should remain reachable by scrolling an overflowing stack."
+	);
+	await toastViewport
+		.getByRole("button", { name: "Dismiss notification" })
+		.evaluateAll((buttons) => {
+			buttons.forEach((button) => {
+				button.click();
+			});
+		});
+	await stackedToasts.first().waitFor({ state: "hidden" });
 
 	const reducedContext = await browser.newContext({ reducedMotion: "reduce" });
 	try {

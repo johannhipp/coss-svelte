@@ -262,6 +262,16 @@ function openFixtureActionToast() {
 		action: { label: "Undo", onClick: () => (toastActionCount += 1) },
 	});
 }
+
+function openFixtureToastStack() {
+	for (let index = 1; index <= 24; index += 1) {
+		toastManager.add({
+			id: `component-family-stack-${index}`,
+			title: `Stacked fixture ${index}`,
+			duration: 0,
+		});
+	}
+}
 </script>
 
 <svelte:head>
@@ -786,6 +796,9 @@ function openFixtureActionToast() {
 		<h2 id="managed-feedback-family-title">Managed feedback family</h2>
 		<ToastProvider>
 			<Button data-testid="toast-trigger" onclick={openFixtureToast}>Open Toast fixture</Button>
+			<Button data-testid="toast-stack-trigger" onclick={openFixtureToastStack}>
+				Open Toast stack fixture
+			</Button>
 			<Button data-testid="toast-alert-trigger" onclick={openFixtureAlertToast}>
 				Open assertive Toast fixture
 			</Button>
