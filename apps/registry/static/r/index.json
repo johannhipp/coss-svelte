@@ -163,6 +163,22 @@
 			"path": "card.json"
 		},
 		{
+			"name": "Chat",
+			"title": "Chat",
+			"description": "Composable chat components with messages, reactions, replies, typing indicators, member lists, and delivery states.",
+			"type": "registry:ui",
+			"categories": ["Content & Display"],
+			"docs": "/docs/components/chat",
+			"meta": {
+				"status": "stable",
+				"foundation": "compound",
+				"particlePriority": "mvp",
+				"slug": "chat",
+				"styleImport": "@coss-svelte/theme/style-coss.css"
+			},
+			"path": "chat.json"
+		},
+		{
 			"name": "Checkbox",
 			"title": "Checkbox",
 			"description": "A binary toggle input for selecting one or multiple options.",

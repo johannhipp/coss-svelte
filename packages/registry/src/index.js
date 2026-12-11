@@ -21,6 +21,7 @@ const themeStyleImport = "@coss-svelte/theme/style-coss.css";
 
 const bitsBackedCompoundComponents = new Set([
 	"Autocomplete",
+	"Chat",
 	"Command",
 	"Composer",
 	"Drawer",

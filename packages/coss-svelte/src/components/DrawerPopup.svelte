@@ -5,6 +5,7 @@ import { cn } from "../utils.js";
 
 type PortalOptions = Omit<ComponentProps<typeof DialogPrimitive.Portal>, "children">;
 type Props = Omit<ComponentProps<typeof DialogPrimitive.Content>, "child" | "children"> & {
+	position?: "bottom" | "right";
 	portalProps?: PortalOptions;
 	class?: string;
 	children?: Snippet;
@@ -12,6 +13,7 @@ type Props = Omit<ComponentProps<typeof DialogPrimitive.Content>, "child" | "chi
 
 let {
 	ref = $bindable(null),
+	position = "bottom",
 	portalProps = {},
 	interactOutsideBehavior = "close",
 	class: className = "",
@@ -26,7 +28,8 @@ let {
 		bind:ref
 		{...rest}
 		data-slot="drawer-popup"
-		class={cn("cn-drawer", className)}
+		data-position={position}
+		class={cn("cn-drawer", position === "right" && "cn-drawer-right", className)}
 		{interactOutsideBehavior}
 	>
 		{@render children?.()}

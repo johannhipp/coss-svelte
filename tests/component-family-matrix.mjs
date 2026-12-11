@@ -173,6 +173,17 @@ export const componentEvidenceRegistry = Object.freeze({
 		file: "packages/coss-svelte/tests/context-menu.test.ts",
 		title: "[runtime:context-menu-binding] binds checkbox, indeterminate, and radio state",
 	},
+	"ssr:chat": {
+		runner: "ssr-vitest",
+		file: "packages/coss-svelte/tests/chat-ssr.test.ts",
+		title: "[ssr:chat] renders conversation, messages, and delivery metadata deterministically",
+	},
+	"runtime:chat-binding": {
+		runner: "vitest",
+		file: "packages/coss-svelte/tests/chat.test.ts",
+		title:
+			"[runtime:chat-binding] toggles reactions, expands collapsible messages, and handles reply focus",
+	},
 	"ssr:composer": {
 		runner: "ssr-vitest",
 		file: "packages/coss-svelte/tests/composer-ssr.test.ts",
@@ -261,6 +272,7 @@ const implementationKeys = Object.freeze({
 	Button: "native-button-link",
 	Calendar: "bits-calendar",
 	Card: "native-card",
+	Chat: "custom-chat",
 	Checkbox: "bits-checkbox",
 	CheckboxGroup: "bits-checkbox-group",
 	Collapsible: "bits-collapsible",
@@ -332,6 +344,10 @@ function evidenceFor(root, family, required) {
 	if (["Checkbox", "CheckboxGroup", "RadioGroup", "Switch"].includes(root)) {
 		evidence.form = ["runtime:choice-form"];
 	}
+	if (root === "Chat") {
+		evidence.ssr = ["ssr:chat"];
+		evidence.binding = ["runtime:chat-binding"];
+	}
 	if (root === "Composer") {
 		evidence.ssr = ["ssr:composer"];
 		evidence.form = ["runtime:composer-form"];
@@ -377,6 +393,7 @@ export const componentFamilyMatrix = Object.freeze([
 	row("Button", "action"),
 	row("Calendar", "date-range", ["locale"]),
 	row("Card", "presentational"),
+	row("Chat", "disclosure", ["reduced-motion"]),
 	row("Checkbox", "choice", ["form"]),
 	row("CheckboxGroup", "choice", ["form"]),
 	row("Collapsible", "disclosure"),

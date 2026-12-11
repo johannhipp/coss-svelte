@@ -25,6 +25,7 @@ for (const name of componentNames) {
 }
 
 const generated = `${[
+	'export * from "./chat-utils.js";',
 	...componentNames.map(
 		(name) => `export { default as ${name} } from "./components/${name}.svelte";`
 	),
