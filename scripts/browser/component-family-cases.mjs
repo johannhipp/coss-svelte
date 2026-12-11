@@ -466,6 +466,33 @@ async function drawerModal(arguments_) {
 	await page.keyboard.press("Escape");
 	await page.mouse.up();
 	await drawer.waitFor({ state: "hidden" });
+
+	const outerTrigger = page.getByTestId("drawer-trigger");
+	await outerTrigger.click();
+	await drawer.waitFor({ state: "visible" });
+	const nestedTrigger = page.getByTestId("nested-drawer-trigger");
+	await nestedTrigger.click();
+	const drawerPopups = page.locator('[data-slot="drawer-popup"]');
+	assert(
+		(await drawerPopups.count()) === 2,
+		"Opening the nested Drawer did not show both dialogs."
+	);
+	await page.keyboard.press("Escape");
+	await drawerPopups.nth(1).waitFor({ state: "hidden" });
+	assert(
+		(await drawer.getAttribute("data-state")) === "open",
+		"Escape from the nested Drawer also closed its parent."
+	);
+	assert(
+		await nestedTrigger.evaluate((element) => element === document.activeElement),
+		"Closing the nested Drawer did not restore focus to its trigger."
+	);
+	await page.keyboard.press("Escape");
+	await drawer.waitFor({ state: "hidden" });
+	assert(
+		await outerTrigger.evaluate((element) => element === document.activeElement),
+		"Closing the parent Drawer did not restore focus to its trigger."
+	);
 }
 
 async function commandDialogModal(arguments_) {
