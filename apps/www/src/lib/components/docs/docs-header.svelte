@@ -12,6 +12,7 @@ let darkMode = $state(false);
 
 let docsActive = $derived(page.url.pathname.startsWith("/docs"));
 let particlesActive = $derived(page.url.pathname.startsWith("/particles"));
+let chatActive = $derived(page.url.pathname.startsWith("/chat"));
 
 function getStoredTheme() {
 	try {
@@ -110,6 +111,15 @@ onMount(() => {
 					aria-current={particlesActive ? "page" : undefined}
 				>
 					Particles
+				</a>
+				<a
+					class="rounded-md px-3 py-1.5 font-medium text-foreground no-underline hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+					class:bg-muted={chatActive}
+					class:shadow-sm={chatActive}
+					href="/chat"
+					aria-current={chatActive ? "page" : undefined}
+				>
+					Chat UI
 				</a>
 			</nav>
 			<DocsSearch />

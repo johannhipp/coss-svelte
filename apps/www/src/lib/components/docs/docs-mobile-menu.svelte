@@ -19,6 +19,7 @@ let returnFocusEl: HTMLElement | null = null;
 let homeActive = $derived(page.url.pathname === "/");
 let docsActive = $derived(page.url.pathname.startsWith("/docs"));
 let particlesActive = $derived(page.url.pathname.startsWith("/particles"));
+let chatActive = $derived(page.url.pathname.startsWith("/chat"));
 
 function prefersReducedMotion() {
 	return (
@@ -136,6 +137,17 @@ $effect(() => {
 				onclick={closeMenu}
 			>
 				Particles
+			</a>
+			<a
+				class={[
+					"rounded-md no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+					chatActive ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+				]}
+				href="/chat"
+				aria-current={chatActive ? "page" : undefined}
+				onclick={closeMenu}
+			>
+				Chat UI
 			</a>
 			<a
 				class="inline-flex items-center gap-2 rounded-md text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

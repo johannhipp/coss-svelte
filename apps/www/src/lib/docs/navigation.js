@@ -26,6 +26,13 @@ const overviewDocs = [
 		slug: "getting-started",
 		title: "Get Started",
 	},
+	{
+		description:
+			"Architecture, scroll/popup primitives, and composer triggers for building Chat UI.",
+		href: "/docs/chat",
+		slug: "chat",
+		title: "Chat",
+	},
 ];
 
 const resourceDocs = [
@@ -55,6 +62,12 @@ const primaryDocs = [
 		href: "/particles",
 		slug: "particles",
 		title: "Particles",
+	},
+	{
+		description: "Explore the first-party Chat UI showcase, scenarios, and layout patterns.",
+		href: "/chat",
+		slug: "chat",
+		title: "Chat UI",
 	},
 ];
 

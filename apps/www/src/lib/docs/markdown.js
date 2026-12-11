@@ -17,6 +17,35 @@ const registryExampleCommand =
 const skillsInstallCommand = "npx skills@latest add johannhipp/skills --skill coss-svelte";
 
 const contentPages = {
+	chat: {
+		description:
+			"A complete first-party Svelte 5 chat kit: timeline shell, message bubbles, focused reply overlays, reaction chips, delivery indicators, receipts, and an adaptive trigger-driven composer.",
+		sections: [
+			{
+				body: "Chat UI combines two primitive suites in `coss-svelte`: Chat (`/docs/components/chat`) and Composer (`/docs/components/composer`). Both are implemented natively in Svelte 5 with Bits UI primitives.",
+				title: "Overview",
+			},
+			{
+				body: `\`\`\`bash
+${installationCommand}
+\`\`\``,
+				title: "Installation",
+			},
+			{
+				body: "Compose `Chat`, `ChatConversation` (driven by `createChatScroll`), `ChatMessage`, `ChatMessageActionToolbar`, `ChatReactionPicker`, `ChatReactionChip`, `ChatReplyPreview`, `ChatReplyReference`, `ChatDeliveryIndicator`, `ChatCollapsibleMessage`, `ChatStatusBar`, `ChatTypingIndicator`, `ChatMemberSection`, `ChatMessageInfo`, and `Composer` with `@` / `:` triggers.",
+				title: "Architecture",
+			},
+			{
+				body: "Use `createChatScroll` to anchor to the bottom while reading, track unread counts when scrolled away, and pause scroll anchoring while a `ChatReplyPreview` overlay or nested `Drawer` is open.",
+				title: "Scroll & Popups",
+			},
+			{
+				body: "See interactive demos on `/chat` and full typed prop tables on `/docs/components/chat.md` and `/docs/components/composer.md`.",
+				title: "Components",
+			},
+		],
+		title: "Chat",
+	},
 	"getting-started": {
 		description:
 			"Install coss-svelte, its shared theme, and Bits UI in a Svelte 5 application built with SvelteKit and Vite.",
