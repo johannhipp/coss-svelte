@@ -69,7 +69,7 @@ let filteredParticles = $derived(
 
 				return matchesSelectedComponents && matchesQuery;
 			})
-		: []
+		: particles
 );
 
 function toggleParticle(slug: string) {
@@ -241,7 +241,7 @@ onDestroy(() => {
 		class="grid flex-1 items-stretch gap-9 pb-12 lg:grid-cols-2 lg:gap-6 xl:gap-9"
 		aria-label="Local particles"
 	>
-		{#each filteredParticles as particle}
+		{#each filteredParticles as particle (particle.slug)}
 			<article class="relative flex min-w-0" aria-labelledby={`${particle.slug}-particle-title`}>
 				<Card class="w-full after:pointer-events-none after:absolute after:-inset-[5px] after:-z-1 after:rounded-[calc(var(--radius-xl)+4px)] after:border after:border-border/60">
 					<CardPanel class="flex min-h-44 flex-1 items-center justify-center overflow-x-auto bg-background p-5 lg:px-8 lg:py-10">

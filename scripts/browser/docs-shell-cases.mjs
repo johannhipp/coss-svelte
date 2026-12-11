@@ -82,6 +82,10 @@ async function particlesSearch({ page, baseUrl }) {
 	await page.goto(`${baseUrl}/particles`, { waitUntil: "networkidle" });
 	await page.getByRole("heading", { name: "Browse Particles" }).waitFor();
 
+	const particleCards = page.locator('section[aria-label="Local particles"] article');
+	await particleCards.first().waitFor();
+	const initialCount = await particleCards.count();
+
 	const search = page.getByRole("combobox", { name: "Search particles" });
 	if ((await search.count()) !== 1) {
 		throw new Error("The particle search should expose one searchable multi-select combobox.");
@@ -90,6 +94,13 @@ async function particlesSearch({ page, baseUrl }) {
 	await search.click();
 	const popup = page.locator("[data-particle-filter-popup]");
 	await popup.waitFor();
+
+	const totalOptions = await popup.getByRole("option").count();
+	if (initialCount === 0 || initialCount !== totalOptions) {
+		throw new Error(
+			`Expected all ${totalOptions} particles to render by default, found ${initialCount}.`
+		);
+	}
 
 	if ((await page.getByRole("button", { name: "Filter particles" }).count()) !== 0) {
 		throw new Error("The particle search still exposes a separate tag-icon trigger.");
@@ -103,6 +114,10 @@ async function particlesSearch({ page, baseUrl }) {
 	await autocompleteOption.click();
 	await page.waitForURL(`${baseUrl}/particles?tags=autocomplete`);
 	await popup.waitFor();
+	if ((await particleCards.count()) !== 1) {
+		throw new Error("Selecting Autocomplete should narrow rendered particles to 1.");
+	}
+	await page.getByRole("heading", { name: "Autocomplete particle", exact: true }).waitFor();
 
 	const avatarOption = popup.getByRole("option", { name: "Avatar", exact: true });
 	if ((await avatarOption.count()) !== 1) {
@@ -110,6 +125,9 @@ async function particlesSearch({ page, baseUrl }) {
 	}
 	await avatarOption.click();
 	await page.waitForURL(`${baseUrl}/particles?tags=autocomplete%2Cavatar`);
+	if ((await particleCards.count()) !== 2) {
+		throw new Error("Selecting Avatar as a second filter should render 2 particles.");
+	}
 
 	await page.getByRole("heading", { name: "Browse Particles" }).click();
 	await popup.waitFor({ state: "hidden" });
@@ -119,6 +137,9 @@ async function particlesSearch({ page, baseUrl }) {
 	await page.waitForURL(`${baseUrl}/particles?tags=autocomplete`);
 	await search.press("Delete");
 	await page.waitForURL(`${baseUrl}/particles`);
+	if ((await particleCards.count()) !== initialCount) {
+		throw new Error(`Clearing all particle filters should restore all ${initialCount} particles.`);
+	}
 
 	await search.click();
 	await popup.waitFor();
