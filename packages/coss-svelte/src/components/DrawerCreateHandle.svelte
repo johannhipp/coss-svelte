@@ -20,8 +20,10 @@ let {
 type DragState = {
 	pointerId: number;
 	popup: HTMLElement;
-	startY: number;
-	lastY: number;
+	axis: "x" | "y";
+	dismissalSign: 1 | -1;
+	startPosition: number;
+	lastPosition: number;
 	lastTime: number;
 	lastMovementTime: number;
 	velocity: number;
@@ -75,14 +77,19 @@ function handlePointerDown(
 
 	const popup = getPopup(event.currentTarget);
 	if (!popup) return;
+	const axis = popup.dataset.position === "right" ? "x" : "y";
+	const dismissalSign = 1;
+	const startPosition = axis === "x" ? event.clientX : event.clientY;
 
 	suppressNextClick = false;
 	const now = performance.now();
 	dragState = {
 		pointerId: event.pointerId,
 		popup,
-		startY: event.clientY,
-		lastY: event.clientY,
+		axis,
+		dismissalSign,
+		startPosition,
+		lastPosition: startPosition,
 		lastTime: now,
 		lastMovementTime: now,
 		velocity: 0,
@@ -100,24 +107,25 @@ function handlePointerMove(
 	userPointerMove?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	updateDrag(event.clientY, performance.now());
+	updateDrag(event, performance.now());
 }
 
-function updateDrag(clientY: number, now: number): void {
+function updateDrag(event: PointerEvent, now: number): void {
 	if (!dragState) return;
-	const stepY = clientY - dragState.lastY;
-	if (stepY !== 0) {
-		dragState.velocity = stepY / Math.max(1, now - dragState.lastTime);
+	const position = dragState.axis === "x" ? event.clientX : event.clientY;
+	const step = (position - dragState.lastPosition) * dragState.dismissalSign;
+	if (step !== 0) {
+		dragState.velocity = step / Math.max(1, now - dragState.lastTime);
 		dragState.lastMovementTime = now;
 	}
-	dragState.lastY = clientY;
+	dragState.lastPosition = position;
 	dragState.lastTime = now;
 
-	const deltaY = clientY - dragState.startY;
-	if (Math.abs(deltaY) > 4) dragState.moved = true;
-	dragState.distance = Math.max(0, deltaY);
-	const visualOffset = applyDampedOffset(deltaY);
-	dragState.popup.style.transform = `translateY(${visualOffset}px)`;
+	const delta = (position - dragState.startPosition) * dragState.dismissalSign;
+	if (Math.abs(delta) > 4) dragState.moved = true;
+	dragState.distance = Math.max(0, delta);
+	const visualOffset = applyDampedOffset(delta) * dragState.dismissalSign;
+	dragState.popup.style.transform = `translate${dragState.axis.toUpperCase()}(${visualOffset}px)`;
 }
 
 function handlePointerUp(
@@ -126,11 +134,12 @@ function handlePointerUp(
 	userPointerUp?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	updateDrag(event.clientY, performance.now());
-	const { popup, distance, lastMovementTime, velocity, moved } = dragState;
+	updateDrag(event, performance.now());
+	const { popup, axis, distance, lastMovementTime, velocity, moved } = dragState;
 	dragState = null;
 	const recentVelocity = performance.now() - lastMovementTime <= 100 ? velocity : 0;
-	const proportionalThreshold = popup.getBoundingClientRect().height * 0.35;
+	const bounds = popup.getBoundingClientRect();
+	const proportionalThreshold = (axis === "x" ? bounds.width : bounds.height) * 0.35;
 	const shouldClose =
 		distance >= 72 ||
 		(proportionalThreshold > 0 && distance >= proportionalThreshold) ||
