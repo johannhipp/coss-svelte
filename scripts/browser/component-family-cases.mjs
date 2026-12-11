@@ -1378,6 +1378,15 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	await dismiss.focus();
 	await page.keyboard.press("Enter");
 	await toast.waitFor({ state: "hidden" });
+	await page.getByTestId("toast-alert-trigger").click();
+	const alertToast = page.getByRole("alert");
+	await alertToast.waitFor();
+	assert(
+		(await alertToast.getAttribute("aria-live")) === "assertive",
+		"Assertive Toast did not expose assertive live-region politeness."
+	);
+	await alertToast.getByRole("button", { name: "Dismiss notification" }).click();
+	await alertToast.waitFor({ state: "hidden" });
 
 	const reducedContext = await browser.newContext({ reducedMotion: "reduce" });
 	try {

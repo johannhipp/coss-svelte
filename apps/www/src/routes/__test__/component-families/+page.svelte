@@ -243,6 +243,15 @@ function openFixtureToast() {
 		duration: 0,
 	});
 }
+
+function openFixtureAlertToast() {
+	toastManager.add({
+		id: "component-family-alert-toast",
+		title: "Connection lost",
+		duration: 0,
+		politeness: "assertive",
+	});
+}
 </script>
 
 <svelte:head>
@@ -767,6 +776,9 @@ function openFixtureToast() {
 		<h2 id="managed-feedback-family-title">Managed feedback family</h2>
 		<ToastProvider>
 			<Button data-testid="toast-trigger" onclick={openFixtureToast}>Open Toast fixture</Button>
+			<Button data-testid="toast-alert-trigger" onclick={openFixtureAlertToast}>
+				Open assertive Toast fixture
+			</Button>
 		</ToastProvider>
 	</section>
 

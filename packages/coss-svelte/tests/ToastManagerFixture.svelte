@@ -13,4 +13,13 @@ import { toastManager } from "../src/toast-manager.js";
 				description: "Monday, January 3rd at 6:00pm",
 			})}>Default Toast</Button
 	>
+	<Button
+		variant="outline"
+		onclick={() =>
+			toastManager.add({
+				title: "Connection lost",
+				duration: 0,
+				politeness: "assertive",
+			})}>Assertive Toast</Button
+	>
 </ToastProvider>

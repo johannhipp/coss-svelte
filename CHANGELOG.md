@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Allow Toast notifications to select polite or assertive live-region announcements.
 - Disable Drawer transitions when the user requests reduced motion.
 - Detect Drawer flick dismissal from recent pointer movement instead of press duration.
 - Keep SidebarProvider storage persistence safe when the browser exposes no `localStorage` object.
