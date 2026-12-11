@@ -746,6 +746,82 @@ async function drawerModal(arguments_) {
 		});
 		await handleTouch.detach();
 		await scrollDrawer.waitFor({ state: "hidden" });
+
+		const rightDrawerTrigger = scrollPage.getByTestId("right-drawer-trigger");
+		await rightDrawerTrigger.click();
+		const mobileRightDrawer = scrollPage.getByTestId("right-drawer-popup");
+		await mobileRightDrawer.waitFor({ state: "visible" });
+		await waitForAnimations(mobileRightDrawer);
+		await mobileRightDrawer.evaluate((element) => {
+			element.style.width = "280px";
+		});
+		const mobileRightHandle = scrollPage.getByTestId("right-drawer-handle");
+		const mobileRightHandleBounds = await mobileRightHandle.boundingBox();
+		assert(mobileRightHandleBounds, "Right Drawer handle has no mobile touch geometry.");
+		const mobileRightHandleX = Math.round(
+			mobileRightHandleBounds.x + mobileRightHandleBounds.width / 2
+		);
+		const mobileRightHandleY = Math.round(
+			mobileRightHandleBounds.y + mobileRightHandleBounds.height / 2
+		);
+		const rightTouch = await scrollContext.newCDPSession(scrollPage);
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: mobileRightHandleX, y: mobileRightHandleY, id: 5 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await rightTouch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: mobileRightHandleX - step * 16, y: mobileRightHandleY, id: 5 }],
+			});
+		}
+		const inwardMobileTransform = await mobileRightDrawer.evaluate(
+			(element) => element.style.transform
+		);
+		assert(
+			inwardMobileTransform.startsWith("translateX(-") &&
+				inwardMobileTransform !== "translateX(-96px)",
+			`Mobile inward right-Drawer touch was not damped: ${inwardMobileTransform}`
+		);
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await mobileRightDrawer.waitFor({ state: "visible" });
+		assert(
+			(await mobileRightDrawer.getAttribute("data-state")) === "open",
+			"An inward mobile touch gesture unexpectedly dismissed the right Drawer."
+		);
+
+		const outwardMobileHandleBounds = await mobileRightHandle.boundingBox();
+		assert(outwardMobileHandleBounds, "Right Drawer handle lost its mobile touch geometry.");
+		const outwardMobileX = Math.round(
+			outwardMobileHandleBounds.x + outwardMobileHandleBounds.width / 2
+		);
+		const outwardMobileY = Math.round(
+			outwardMobileHandleBounds.y + outwardMobileHandleBounds.height / 2
+		);
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: outwardMobileX, y: outwardMobileY, id: 6 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await rightTouch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: outwardMobileX + step * 16, y: outwardMobileY, id: 6 }],
+			});
+		}
+		assert(
+			(await mobileRightDrawer.evaluate((element) => element.style.transform)) ===
+				"translateX(96px)",
+			"Mobile outward right-Drawer touch did not track the physical exit direction."
+		);
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await rightTouch.detach();
+		await mobileRightDrawer.waitFor({ state: "hidden" });
 	} finally {
 		await scrollContext.close();
 	}
