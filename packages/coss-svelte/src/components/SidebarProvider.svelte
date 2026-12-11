@@ -74,7 +74,7 @@ $effect(() => {
 	if (activeStorageKey !== storageKey) {
 		activeStorageKey = storageKey;
 		try {
-			const persistedOpen = window.localStorage.getItem(storageKey);
+			const persistedOpen = window.localStorage?.getItem(storageKey);
 			if (persistedOpen === "true") {
 				open = true;
 				return;
@@ -83,14 +83,14 @@ $effect(() => {
 				open = false;
 				return;
 			}
-			window.localStorage.setItem(storageKey, String(currentOpen));
+			window.localStorage?.setItem(storageKey, String(currentOpen));
 		} catch {
 			// Storage may be disabled by the browser or the current document's policy.
 		}
 		return;
 	}
 	try {
-		window.localStorage.setItem(storageKey, String(currentOpen));
+		window.localStorage?.setItem(storageKey, String(currentOpen));
 	} catch {
 		// Keep the in-memory state usable when storage is unavailable or full.
 	}
