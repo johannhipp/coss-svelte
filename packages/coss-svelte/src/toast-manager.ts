@@ -7,10 +7,16 @@ export type ToastOptions = {
 	duration?: number;
 	dismissible?: boolean;
 	politeness?: "polite" | "assertive";
+	action?: ToastAction;
+};
+
+export type ToastAction = {
+	label: string;
+	onClick: () => void;
 };
 
 export type ToastMessage = Pick<ToastOptions, "title"> &
-	Partial<Pick<ToastOptions, "description" | "duration" | "dismissible" | "politeness">>;
+	Partial<Pick<ToastOptions, "description" | "duration" | "dismissible" | "politeness" | "action">>;
 
 export type ToastPromiseOptions<T> = {
 	loading: ToastMessage;
@@ -25,6 +31,7 @@ export type ToastData = {
 	duration: number;
 	dismissible: boolean;
 	politeness: "polite" | "assertive";
+	action?: ToastAction;
 };
 
 let toastId = 0;
@@ -134,6 +141,7 @@ function add(options: ToastOptions) {
 		duration: options.duration ?? 5000,
 		dismissible: options.dismissible ?? true,
 		politeness: options.politeness ?? "polite",
+		action: options.action,
 	};
 
 	toasts.update((current) => [...current.filter((item) => item.id !== id), toast]);
@@ -152,7 +160,10 @@ function add(options: ToastOptions) {
 function update(
 	id: string,
 	options: Partial<
-		Pick<ToastOptions, "title" | "description" | "duration" | "dismissible" | "politeness">
+		Pick<
+			ToastOptions,
+			"title" | "description" | "duration" | "dismissible" | "politeness" | "action"
+		>
 	>
 ) {
 	if (!isBrowser) return false;

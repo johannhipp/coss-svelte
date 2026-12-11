@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Support accessible action buttons in managed and standalone Toast notifications.
 - Allow Toast notifications to select polite or assertive live-region announcements.
 - Disable Drawer transitions when the user requests reduced motion.
 - Detect Drawer flick dismissal from recent pointer movement instead of press duration.

@@ -5182,6 +5182,33 @@
 		transform 140ms var(--ease-out);
 }
 
+.cn-toast-action {
+	width: fit-content;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: var(--accent);
+	color: var(--accent-foreground);
+	padding: 0.25rem 0.5rem;
+	font: inherit;
+	cursor: pointer;
+	outline: none;
+	transition:
+		background-color 140ms var(--ease-out),
+		transform 140ms var(--ease-out);
+}
+
+.cn-toast-action:hover {
+	background: color-mix(in srgb, var(--accent) 84%, var(--foreground));
+}
+
+.cn-toast-action:focus-visible {
+	box-shadow: 0 0 0 2px var(--ring);
+}
+
+.cn-toast-action:active {
+	transform: scale(0.97);
+}
+
 @media (hover: hover) and (pointer: fine) {
 	.cn-toast-close:hover {
 		background: var(--accent);
@@ -5200,6 +5227,10 @@
 @media (prefers-reduced-motion: reduce) {
 	.cn-toast {
 		animation: none;
+		transition: none;
+	}
+
+	.cn-toast-action {
 		transition: none;
 	}
 }

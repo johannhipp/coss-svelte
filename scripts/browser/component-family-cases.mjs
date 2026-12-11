@@ -1387,6 +1387,16 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	);
 	await alertToast.getByRole("button", { name: "Dismiss notification" }).click();
 	await alertToast.waitFor({ state: "hidden" });
+	await page.getByTestId("toast-action-trigger").click();
+	const actionToast = page.locator('[data-slot="toast"]').filter({ hasText: "Item deleted" });
+	await actionToast.getByRole("button", { name: "Undo" }).click();
+	assert(
+		(await page.getByTestId("toast-action-count").textContent())?.trim() === "1",
+		"Toast action callback did not run."
+	);
+	assert(await actionToast.isVisible(), "Using a Toast action unexpectedly dismissed the Toast.");
+	await actionToast.getByRole("button", { name: "Dismiss notification" }).click();
+	await actionToast.waitFor({ state: "hidden" });
 
 	const reducedContext = await browser.newContext({ reducedMotion: "reduce" });
 	try {
