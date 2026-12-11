@@ -4,10 +4,7 @@ import type { ComponentProps, Snippet } from "svelte";
 import { cn } from "../utils.js";
 
 type PortalOptions = Omit<ComponentProps<typeof DialogPrimitive.Portal>, "children">;
-type Props = Omit<
-	ComponentProps<typeof DialogPrimitive.Content>,
-	"child" | "children" | "interactOutsideBehavior"
-> & {
+type Props = Omit<ComponentProps<typeof DialogPrimitive.Content>, "child" | "children"> & {
 	portalProps?: PortalOptions;
 	class?: string;
 	children?: Snippet;
@@ -16,6 +13,7 @@ type Props = Omit<
 let {
 	ref = $bindable(null),
 	portalProps = {},
+	interactOutsideBehavior = "close",
 	class: className = "",
 	children,
 	...rest
@@ -25,11 +23,11 @@ let {
 <DialogPrimitive.Portal {...portalProps}>
 	<DialogPrimitive.Overlay data-slot="drawer-overlay" class="cn-dialog-overlay" />
 	<DialogPrimitive.Content
-	bind:ref
+		bind:ref
 		{...rest}
 		data-slot="drawer-popup"
 		class={cn("cn-drawer", className)}
-		interactOutsideBehavior="close"
+		{interactOutsideBehavior}
 	>
 		{@render children?.()}
 	</DialogPrimitive.Content>

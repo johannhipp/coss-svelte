@@ -1379,7 +1379,7 @@ export const componentApiReference = {
 			name: "ComboboxClear",
 			description: "Renders a control that clears the current value.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <button> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -3019,7 +3019,7 @@ export const componentApiReference = {
 					bindable: false,
 				},
 			],
-			bindings: [],
+			bindings: ["value"],
 			signatures: [],
 		},
 		{

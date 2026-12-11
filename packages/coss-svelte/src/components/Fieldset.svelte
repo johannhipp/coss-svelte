@@ -1,11 +1,12 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import type { NativeProps } from "../internal/props.js";
+import type { HTMLFieldsetAttributes } from "svelte/elements";
 import { cn } from "../utils.js";
 
-type Props = NativeProps<HTMLElement> & {
+type Props = Omit<HTMLFieldsetAttributes, "children" | "class"> & {
 	legend?: string;
 	description?: string;
+	class?: string;
 	children?: Snippet;
 };
 

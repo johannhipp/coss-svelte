@@ -13,6 +13,7 @@ export type FieldContext = {
 	required: boolean;
 	disabled: boolean;
 	invalid: boolean;
+	labelledBy: string;
 	describedBy: string;
 	registerLabel: (id?: string) => () => void;
 	registerDescription: (id?: string) => () => void;
@@ -59,6 +60,9 @@ export function createFieldContext(
 		},
 		get invalid() {
 			return defaults.invalid();
+		},
+		get labelledBy() {
+			return mergeFieldIds(defaults.label?.() ? `${baseId}-label` : undefined, ...labels) ?? "";
 		},
 		get describedBy() {
 			return (

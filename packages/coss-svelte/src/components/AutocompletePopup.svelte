@@ -3,7 +3,7 @@ import { Combobox as ComboboxPrimitive } from "bits-ui";
 import type { ComponentProps, Snippet } from "svelte";
 import { cn } from "../utils.js";
 
-const popupInteractionStyle = "cursor: pointer; overflow: hidden; overscroll-behavior: contain;";
+const popupInteractionStyle = "overflow: hidden; overscroll-behavior: contain;";
 
 type PortalOptions = Omit<ComponentProps<typeof ComboboxPrimitive.Portal>, "children">;
 type Props = Omit<ComponentProps<typeof ComboboxPrimitive.Content>, "children" | "child"> & {
@@ -15,6 +15,8 @@ type Props = Omit<ComponentProps<typeof ComboboxPrimitive.Content>, "children" |
 let {
 	ref = $bindable(null),
 	portalProps = {},
+	sideOffset = 4,
+	collisionPadding = 8,
 	class: className = "",
 	children,
 	...rest
@@ -53,7 +55,9 @@ function handleWheel(event: Parameters<NonNullable<Props["onwheel"]>>[0]) {
 
 <ComboboxPrimitive.Portal {...portalProps}>
 	<ComboboxPrimitive.Content
-	bind:ref
+		bind:ref
+		{sideOffset}
+		{collisionPadding}
 		{...rest}
 		data-slot="autocomplete-popup"
 		class={cn("cn-autocomplete-popup", className)}

@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { HTMLInputAttributes } from "svelte/elements";
+import { mergeFieldIds } from "../internal/field-context.svelte.js";
 import { getNumberFieldContext } from "../internal/number-field-context.svelte.js";
 import { cn } from "../utils.js";
 
@@ -28,9 +29,7 @@ type Props = Omit<
 let { ref = $bindable(null), class: className = "", ...rest }: Props = $props();
 
 const state = getNumberFieldContext();
-let describedBy = $derived(
-	[rest["aria-describedby"], state.describedBy].filter(Boolean).join(" ") || undefined
-);
+let describedBy = $derived(mergeFieldIds(rest["aria-describedby"], state.describedBy));
 let resolvedInvalid = $derived(
 	rest["aria-invalid"] === true || rest["aria-invalid"] === "true" || state.invalid
 		? true

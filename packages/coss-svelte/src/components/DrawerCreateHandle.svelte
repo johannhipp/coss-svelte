@@ -1,14 +1,33 @@
 <script lang="ts">
 import { Dialog as DialogPrimitive } from "bits-ui";
-import type { ComponentProps } from "svelte";
+import { type ComponentProps, onDestroy } from "svelte";
 import { cn } from "../utils.js";
 
 type Props = Omit<ComponentProps<typeof DialogPrimitive.Close>, "child" | "children">;
 
-let { ref = $bindable(null), class: className = "", ...rest }: Props = $props();
+let {
+	ref = $bindable(null),
+	class: className = "",
+	onpointerdown: userPointerDown,
+	onpointermove: userPointerMove,
+	onpointerup: userPointerUp,
+	onpointercancel: userPointerCancel,
+	onlostpointercapture: userLostPointerCapture,
+	onclick: userClick,
+	...rest
+}: Props = $props();
 
-type DragState = { pointerId: number; popup: HTMLElement; startY: number; distance: number } | null;
+type DragState = {
+	pointerId: number;
+	popup: HTMLElement;
+	startY: number;
+	startTime: number;
+	distance: number;
+	moved: boolean;
+} | null;
+
 let dragState: DragState = null;
+let suppressNextClick = false;
 
 function getPopup(target: EventTarget | null): HTMLElement | null {
 	return target instanceof Element
@@ -16,10 +35,15 @@ function getPopup(target: EventTarget | null): HTMLElement | null {
 		: null;
 }
 
-function resetDrag(popup: HTMLElement): void {
+function applyDampedOffset(deltaY: number): number {
+	if (deltaY >= 0) return deltaY;
+	return -Math.min(28, (-deltaY) ** 0.72 * 0.7);
+}
+
+function resetDrag(popup: HTMLElement | null): void {
 	if (!popup) return;
 	popup.removeAttribute("data-dragging");
-	popup.style.removeProperty("--cn-drawer-drag-offset");
+	popup.style.removeProperty("transform");
 }
 
 function capturePointer(target: EventTarget | null, pointerId: number): void {
@@ -38,56 +62,113 @@ function releasePointer(target: EventTarget | null, pointerId: number): void {
 	}
 }
 
-function handlePointerDown(event: PointerEvent): void {
+function handlePointerDown(
+	event: PointerEvent & { currentTarget: EventTarget & HTMLButtonElement }
+): void {
+	userPointerDown?.(event);
+	if (event.defaultPrevented) return;
+	if (dragState || event.isPrimary === false) return;
 	if (event.pointerType === "mouse" && event.button !== 0) return;
 
 	const popup = getPopup(event.currentTarget);
 	if (!popup) return;
 
+	suppressNextClick = false;
 	dragState = {
 		pointerId: event.pointerId,
 		popup,
 		startY: event.clientY,
+		startTime: performance.now(),
 		distance: 0,
+		moved: false,
 	};
 	popup.setAttribute("data-dragging", "");
 	capturePointer(event.currentTarget, event.pointerId);
 	event.preventDefault();
 }
 
-function handlePointerMove(event: PointerEvent): void {
+function handlePointerMove(
+	event: PointerEvent & { currentTarget: EventTarget & HTMLButtonElement }
+): void {
+	userPointerMove?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	dragState.distance = Math.max(0, event.clientY - dragState.startY);
-	dragState.popup.style.setProperty("--cn-drawer-drag-offset", `${dragState.distance}px`);
+	const deltaY = event.clientY - dragState.startY;
+	if (Math.abs(deltaY) > 4) dragState.moved = true;
+	dragState.distance = Math.max(0, deltaY);
+	const visualOffset = applyDampedOffset(deltaY);
+	dragState.popup.style.transform = `translateY(${visualOffset}px)`;
 }
 
-function handlePointerUp(event: PointerEvent): void {
+function handlePointerUp(
+	event: PointerEvent & { currentTarget: EventTarget & HTMLButtonElement }
+): void {
+	userPointerUp?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	const { popup, distance } = dragState;
+	const { popup, distance, startTime, moved } = dragState;
 	dragState = null;
-	const shouldClose = distance >= 72 || distance >= popup.getBoundingClientRect().height * 0.35;
+	const elapsed = Math.max(1, performance.now() - startTime);
+	const velocity = distance / elapsed;
+	const shouldClose =
+		distance >= 72 || distance >= popup.getBoundingClientRect().height * 0.35 || velocity > 0.11;
 
 	releasePointer(event.currentTarget, event.pointerId);
+	resetDrag(popup);
+
 	if (shouldClose) {
-		resetDrag(popup);
+		suppressNextClick = false;
 		if (event.currentTarget instanceof HTMLElement) event.currentTarget.click();
 		event.preventDefault();
 		return;
 	}
 
-	resetDrag(popup);
+	if (moved) {
+		suppressNextClick = true;
+	}
 }
 
-function handlePointerCancel(event: PointerEvent): void {
+function handlePointerCancel(
+	event: PointerEvent & { currentTarget: EventTarget & HTMLButtonElement }
+): void {
+	userPointerCancel?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	const { popup } = dragState;
+	const { popup, moved } = dragState;
 	dragState = null;
+	suppressNextClick = moved;
 	releasePointer(event.currentTarget, event.pointerId);
 	resetDrag(popup);
 }
+
+function handleLostPointerCapture(
+	event: PointerEvent & { currentTarget: EventTarget & HTMLButtonElement }
+): void {
+	userLostPointerCapture?.(event);
+	if (!dragState || event.pointerId !== dragState.pointerId) return;
+
+	const { popup, moved } = dragState;
+	dragState = null;
+	suppressNextClick = moved;
+	resetDrag(popup);
+}
+
+function handleClick(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }): void {
+	if (suppressNextClick) {
+		suppressNextClick = false;
+		event.preventDefault();
+		event.stopPropagation();
+		return;
+	}
+	userClick?.(event);
+}
+
+onDestroy(() => {
+	if (dragState) {
+		resetDrag(dragState.popup);
+		dragState = null;
+	}
+});
 </script>
 
 <DialogPrimitive.Close
@@ -95,9 +176,11 @@ function handlePointerCancel(event: PointerEvent): void {
 	data-slot="drawer-create-handle"
 	class={cn("cn-drawer-handle", className)}
 	aria-label="Close drawer"
+	{...rest}
 	onpointerdown={handlePointerDown}
 	onpointermove={handlePointerMove}
 	onpointerup={handlePointerUp}
 	onpointercancel={handlePointerCancel}
-	{...rest}
+	onlostpointercapture={handleLostPointerCapture}
+	onclick={handleClick}
 ></DialogPrimitive.Close>

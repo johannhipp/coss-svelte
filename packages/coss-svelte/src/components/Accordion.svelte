@@ -105,9 +105,17 @@ function multipleRootProps(props: Omit<MultipleProps, "value">) {
 					class="cn-accordion-content"
 					forceMount
 				>
-					<div class="cn-accordion-content-inner">
-						{item.content}
-					</div>
+					{#snippet child({ props, open })}
+						<div
+							{...props}
+							inert={!open ? true : undefined}
+							aria-hidden={!open ? "true" : undefined}
+						>
+							<div class="cn-accordion-content-inner">
+								{item.content}
+							</div>
+						</div>
+					{/snippet}
 				</AccordionPrimitive.Content>
 			</AccordionPrimitive.Item>
 		{/each}

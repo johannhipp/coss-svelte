@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Tooltip as TooltipPrimitive } from "bits-ui";
 import type { ComponentProps } from "svelte";
+import { hasTooltipProviderContext } from "../internal/tooltip-context.js";
 import TooltipPopup from "./TooltipPopup.svelte";
 
 type RootProps = ComponentProps<typeof TooltipPrimitive.Root>;
@@ -20,9 +21,22 @@ let {
 	children,
 	...rest
 }: Props = $props();
+
+const hasProvider = hasTooltipProviderContext();
 </script>
 
-{#if children}
+{#if hasProvider}
+	{#if children}
+		<TooltipPrimitive.Root bind:open bind:triggerId {children} {...rest} />
+	{:else}
+		<TooltipPrimitive.Root bind:open bind:triggerId {...rest}>
+			<TooltipPrimitive.Trigger data-slot="tooltip-trigger" class="cn-tooltip-trigger">
+				{label}
+			</TooltipPrimitive.Trigger>
+			<TooltipPopup class={className}>{tip}</TooltipPopup>
+		</TooltipPrimitive.Root>
+	{/if}
+{:else if children}
 	<TooltipPrimitive.Provider>
 		<TooltipPrimitive.Root bind:open bind:triggerId {children} {...rest} />
 	</TooltipPrimitive.Provider>

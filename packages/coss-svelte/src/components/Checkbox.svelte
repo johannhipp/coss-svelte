@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Checkbox as CheckboxPrimitive, Label as LabelPrimitive, useId } from "bits-ui";
 import type { ComponentProps } from "svelte";
+import { isInCheckboxGroup } from "../internal/checkbox-group-context.js";
 import { getFieldContext, mergeFieldIds } from "../internal/field-context.svelte.js";
 import { cn } from "../utils.js";
 
@@ -25,7 +26,8 @@ let {
 
 const generatedId = useId();
 const field = getFieldContext();
-let resolvedId = $derived(id ?? field?.controlId ?? generatedId);
+const inGroup = isInCheckboxGroup();
+let resolvedId = $derived(id ?? (inGroup ? undefined : field?.controlId) ?? generatedId);
 let resolvedDisabled = $derived(disabled ?? field?.disabled ?? false);
 let resolvedRequired = $derived(required ?? field?.required ?? false);
 let describedBy = $derived(mergeFieldIds(rest["aria-describedby"], field?.describedBy));

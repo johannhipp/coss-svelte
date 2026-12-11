@@ -1,16 +1,21 @@
 <script lang="ts">
-import Block from "../internal/Block.svelte";
-import type { NativeProps } from "../internal/props.js";
+import type { Snippet } from "svelte";
+import type { HTMLButtonAttributes } from "svelte/elements";
 import { cn } from "../utils.js";
 
-let { class: className = "", children, ...rest }: NativeProps = $props();
+let {
+	type = "button",
+	class: className = "",
+	children,
+	...rest
+}: HTMLButtonAttributes & { class?: string; children?: Snippet } = $props();
 </script>
 
-<Block
-	as="button"
-	dataSlot="combobox-clear"
+<button
+	data-slot="combobox-clear"
 	class={cn("cn-combobox-clear", className)}
+	{type}
 	{...rest}
 >
 	{@render children?.()}
-</Block>
+</button>

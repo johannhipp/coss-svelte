@@ -8,7 +8,7 @@
 			"path": "packages/coss-svelte/src/components/Spinner.svelte",
 			"target": "components/Spinner.svelte",
 			"type": "registry:ui",
-			"content": "<script lang=\"ts\">\nimport type { NativeProps } from \"../internal/props.js\";\nimport { cn } from \"../utils.js\";\n\ntype Props = NativeProps & { label?: string };\n\nlet { label = \"Loading\", class: className = \"\", ...rest }: Props = $props();\n</script>\n\n<span data-slot=\"spinner\" class={cn(\"cn-spinner\", className)} role=\"status\" {...rest}>\n\t<span class=\"cn-sr-only\">{label}</span>\n</span>\n"
+			"content": "<script lang=\"ts\">\nimport type { NativeProps } from \"../internal/props.js\";\nimport { cn } from \"../utils.js\";\n\ntype Props = NativeProps & { label?: string; decorative?: boolean };\n\nlet { label = \"Loading\", decorative = false, class: className = \"\", ...rest }: Props = $props();\n</script>\n\n{#if decorative || !label}\n\t<span data-slot=\"spinner\" class={cn(\"cn-spinner\", className)} aria-hidden=\"true\" {...rest}></span>\n{:else}\n\t<span data-slot=\"spinner\" class={cn(\"cn-spinner\", className)} role=\"status\" {...rest}>\n\t\t<span class=\"cn-sr-only\">{label}</span>\n\t</span>\n{/if}\n"
 		},
 		{
 			"path": "packages/coss-svelte/src/internal/props.ts",

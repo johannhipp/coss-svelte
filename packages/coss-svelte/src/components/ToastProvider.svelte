@@ -11,27 +11,42 @@ let { children }: Props = $props();
 let toasts = $state<ToastData[]>([]);
 
 $effect(() => toastManager.subscribe((current) => (toasts = current)));
+
+$effect(() => {
+	if (typeof document === "undefined") return;
+
+	function handleVisibilityChange() {
+		if (document.hidden) {
+			toastManager.pauseAll("visibility");
+		} else {
+			toastManager.resumeAll("visibility");
+		}
+	}
+
+	document.addEventListener("visibilitychange", handleVisibilityChange);
+	return () => {
+		document.removeEventListener("visibilitychange", handleVisibilityChange);
+	};
+});
 </script>
 
 {@render children?.()}
 
-{#if toasts.length > 0}
-	<div class="cn-toast-viewport" data-slot="toast-viewport" aria-label="Notifications">
-		{#each toasts as toast (toast.id)}
-			<Toast
-				title={toast.title}
-				description={toast.description}
-				dismissible={toast.dismissible}
-				ondismiss={() => toastManager.close(toast.id)}
-				onmouseenter={() => toastManager.pause(toast.id, "hover")}
-				onmouseleave={() => toastManager.resume(toast.id, "hover")}
-				onfocusin={() => toastManager.pause(toast.id, "focus")}
-				onfocusout={(event) => {
-					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-						toastManager.resume(toast.id, "focus");
-					}
-				}}
-			/>
-		{/each}
-	</div>
-{/if}
+<div class="cn-toast-viewport" data-slot="toast-viewport" role="region" aria-label="Notifications">
+	{#each toasts as toast (toast.id)}
+		<Toast
+			title={toast.title}
+			description={toast.description}
+			dismissible={toast.dismissible}
+			ondismiss={() => toastManager.close(toast.id)}
+			onmouseenter={() => toastManager.pause(toast.id, "hover")}
+			onmouseleave={() => toastManager.resume(toast.id, "hover")}
+			onfocusin={() => toastManager.pause(toast.id, "focus")}
+			onfocusout={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+					toastManager.resume(toast.id, "focus");
+				}
+			}}
+		/>
+	{/each}
+</div>

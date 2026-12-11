@@ -116,6 +116,7 @@ const state = createNumberFieldState({
 setNumberFieldContext(state);
 
 $effect(() => {
+	void form;
 	const formElement = state.inputElement?.form;
 	if (!formElement) return;
 

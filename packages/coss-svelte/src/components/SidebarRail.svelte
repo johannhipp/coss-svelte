@@ -3,8 +3,20 @@ import type { HTMLButtonAttributes } from "svelte/elements";
 import { getSidebarContext } from "../internal/sidebar-context.svelte.js";
 import { cn } from "../utils.js";
 
-let { type = "button", class: className = "", ...rest }: HTMLButtonAttributes = $props();
+let {
+	type = "button",
+	class: className = "",
+	onclick: userOnClick,
+	...rest
+}: HTMLButtonAttributes = $props();
 const sidebar = getSidebarContext();
+
+function handleClick(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+	userOnClick?.(event);
+	if (!event.defaultPrevented) {
+		sidebar?.toggle();
+	}
+}
 </script>
 
 <button
@@ -13,9 +25,9 @@ const sidebar = getSidebarContext();
 	class={cn("cn-sidebar-rail", className)}
 	aria-label="Toggle Sidebar"
 	aria-expanded={sidebar?.open}
-	onclick={() => sidebar?.toggle()}
 	tabindex="-1"
 	title="Toggle Sidebar"
 	{type}
 	{...rest}
+	onclick={handleClick}
 ></button>

@@ -1,8 +1,12 @@
 <script lang="ts">
-import type { NativeProps } from "../internal/props.js";
+import type { HTMLInputAttributes } from "svelte/elements";
 import { cn } from "../utils.js";
 
-let { class: className = "", ...rest }: NativeProps = $props();
+type Props = Omit<HTMLInputAttributes, "class"> & {
+	class?: string;
+};
+
+let { class: className = "", ...rest }: Props = $props();
 </script>
 
 <input

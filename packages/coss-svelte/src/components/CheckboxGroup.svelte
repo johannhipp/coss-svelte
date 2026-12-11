@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Checkbox as CheckboxPrimitive } from "bits-ui";
 import type { ComponentProps, Snippet } from "svelte";
+import { setCheckboxGroupContext } from "../internal/checkbox-group-context.js";
 import { cn } from "../utils.js";
 
 type Props = Omit<ComponentProps<typeof CheckboxPrimitive.Group>, "children" | "child" | "name"> & {
@@ -17,6 +18,8 @@ let {
 	children,
 	...rest
 }: Props = $props();
+
+setCheckboxGroupContext();
 </script>
 
 <CheckboxPrimitive.Group

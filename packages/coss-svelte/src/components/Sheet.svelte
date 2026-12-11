@@ -41,9 +41,11 @@ let {
 				interactOutsideBehavior="close"
 			>
 				<header data-slot="sheet-header" class="cn-sheet-header">
-					<DialogPrimitive.Title data-slot="sheet-title" class="cn-sheet-title">
-						{title}
-					</DialogPrimitive.Title>
+					{#if title}
+						<DialogPrimitive.Title data-slot="sheet-title" class="cn-sheet-title">
+							{title}
+						</DialogPrimitive.Title>
+					{/if}
 					{#if description}
 						<DialogPrimitive.Description data-slot="sheet-description" class="cn-sheet-description">
 							{description}

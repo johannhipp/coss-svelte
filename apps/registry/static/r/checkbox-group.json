@@ -8,7 +8,13 @@
 			"path": "packages/coss-svelte/src/components/CheckboxGroup.svelte",
 			"target": "components/CheckboxGroup.svelte",
 			"type": "registry:ui",
-			"content": "<script lang=\"ts\">\nimport { Checkbox as CheckboxPrimitive } from \"bits-ui\";\nimport type { ComponentProps, Snippet } from \"svelte\";\nimport { cn } from \"../utils.js\";\n\ntype Props = Omit<ComponentProps<typeof CheckboxPrimitive.Group>, \"children\" | \"child\" | \"name\"> & {\n\tname?: string;\n\tlabel?: string;\n\tchildren?: Snippet;\n};\n\nlet {\n\tref = $bindable(null),\n\tvalue = $bindable([]),\n\tlabel = \"\",\n\tclass: className = \"\",\n\tchildren,\n\t...rest\n}: Props = $props();\n</script>\n\n<CheckboxPrimitive.Group\n\tbind:ref\n\tdata-slot=\"checkbox-group\"\n\tclass={cn(\"cn-choice-group\", className)}\n\tbind:value\n\t{...rest}\n>\n\t{#if label}\n\t\t<CheckboxPrimitive.GroupLabel class=\"cn-choice-label\">{label}</CheckboxPrimitive.GroupLabel>\n\t{/if}\n\t<div class=\"cn-choice-stack\">\n\t\t{@render children?.()}\n\t</div>\n</CheckboxPrimitive.Group>\n"
+			"content": "<script lang=\"ts\">\nimport { Checkbox as CheckboxPrimitive } from \"bits-ui\";\nimport type { ComponentProps, Snippet } from \"svelte\";\nimport { setCheckboxGroupContext } from \"../internal/checkbox-group-context.js\";\nimport { cn } from \"../utils.js\";\n\ntype Props = Omit<ComponentProps<typeof CheckboxPrimitive.Group>, \"children\" | \"child\" | \"name\"> & {\n\tname?: string;\n\tlabel?: string;\n\tchildren?: Snippet;\n};\n\nlet {\n\tref = $bindable(null),\n\tvalue = $bindable([]),\n\tlabel = \"\",\n\tclass: className = \"\",\n\tchildren,\n\t...rest\n}: Props = $props();\n\nsetCheckboxGroupContext();\n</script>\n\n<CheckboxPrimitive.Group\n\tbind:ref\n\tdata-slot=\"checkbox-group\"\n\tclass={cn(\"cn-choice-group\", className)}\n\tbind:value\n\t{...rest}\n>\n\t{#if label}\n\t\t<CheckboxPrimitive.GroupLabel class=\"cn-choice-label\">{label}</CheckboxPrimitive.GroupLabel>\n\t{/if}\n\t<div class=\"cn-choice-stack\">\n\t\t{@render children?.()}\n\t</div>\n</CheckboxPrimitive.Group>\n"
+		},
+		{
+			"path": "packages/coss-svelte/src/internal/checkbox-group-context.ts",
+			"target": "internal/checkbox-group-context.ts",
+			"type": "registry:ui",
+			"content": "import { getContext, setContext } from \"svelte\";\n\nconst checkboxGroupContextKey = Symbol(\"coss-svelte-checkbox-group\");\n\nexport function setCheckboxGroupContext(): void {\n\tsetContext(checkboxGroupContextKey, true);\n}\n\nexport function isInCheckboxGroup(): boolean {\n\treturn getContext<boolean | undefined>(checkboxGroupContextKey) === true;\n}\n"
 		},
 		{
 			"path": "packages/coss-svelte/src/utils.ts",

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { onDestroy } from "svelte";
+import { untrack } from "svelte";
 import { getFieldContext } from "../internal/field-context.svelte.js";
 import type { NativeProps } from "../internal/props.js";
 import { cn } from "../utils.js";
@@ -17,9 +17,17 @@ let {
 } = $props();
 const field = getFieldContext();
 let labelId = $derived(id ?? field?.labelId);
+// Register during initialization so server-rendered controls can reference the label.
 // svelte-ignore state_referenced_locally
-const unregisterLabel = field?.registerLabel(labelId);
-onDestroy(() => unregisterLabel?.());
+let unregister = field?.registerLabel(labelId);
+$effect(() => {
+	const currentId = labelId;
+	untrack(() => {
+		unregister?.();
+		unregister = field?.registerLabel(currentId);
+	});
+	return () => untrack(() => unregister?.());
+});
 </script>
 
 <label data-slot="field-label" id={labelId} for={htmlFor ?? field?.controlId} class={cn("cn-field-label", className)} {...rest}>

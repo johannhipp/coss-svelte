@@ -9,6 +9,7 @@ let { class: className = "", children, ref = $bindable(null), ...rest }: Props =
 
 let indicatorStyle = $state("");
 let indicatorReady = $state(false);
+let hasActiveTab = $state(false);
 
 function updateIndicator() {
 	if (!ref) return;
@@ -16,15 +17,18 @@ function updateIndicator() {
 	const activeTrigger = ref.querySelector<HTMLElement>(
 		'[data-state="active"], [data-active], [aria-selected="true"]'
 	);
-	if (!activeTrigger) return;
+	if (!activeTrigger) {
+		hasActiveTab = false;
+		indicatorStyle = "";
+		return;
+	}
 
-	const listRect = ref.getBoundingClientRect();
-	const triggerRect = activeTrigger.getBoundingClientRect();
+	hasActiveTab = true;
 	indicatorStyle = [
-		`--cn-tabs-indicator-x: ${triggerRect.left - listRect.left}px`,
-		`--cn-tabs-indicator-y: ${triggerRect.top - listRect.top}px`,
-		`--cn-tabs-indicator-width: ${triggerRect.width}px`,
-		`--cn-tabs-indicator-height: ${triggerRect.height}px`,
+		`--cn-tabs-indicator-x: ${activeTrigger.offsetLeft}px`,
+		`--cn-tabs-indicator-y: ${activeTrigger.offsetTop}px`,
+		`--cn-tabs-indicator-width: ${activeTrigger.offsetWidth}px`,
+		`--cn-tabs-indicator-height: ${activeTrigger.offsetHeight}px`,
 	].join(";");
 }
 
@@ -38,19 +42,32 @@ $effect(() => {
 		});
 	});
 
-	const mutationObserver = new MutationObserver(updateIndicator);
+	const resizeObserver =
+		typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateIndicator);
+
+	function observeTriggers() {
+		if (!ref || !resizeObserver) return;
+		resizeObserver.disconnect();
+		resizeObserver.observe(ref);
+		for (const trigger of ref.querySelectorAll<HTMLElement>('[data-slot="tabs-trigger"]')) {
+			resizeObserver.observe(trigger);
+		}
+	}
+
+	observeTriggers();
+
+	const mutationObserver = new MutationObserver((mutations) => {
+		if (mutations.some((mutation) => mutation.type === "childList")) {
+			observeTriggers();
+		}
+		updateIndicator();
+	});
 	mutationObserver.observe(ref, {
 		attributes: true,
 		attributeFilter: ["aria-selected", "data-active", "data-state"],
+		childList: true,
 		subtree: true,
 	});
-
-	const resizeObserver =
-		typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateIndicator);
-	resizeObserver?.observe(ref);
-	for (const trigger of ref.querySelectorAll<HTMLElement>('[data-slot="tabs-trigger"]')) {
-		resizeObserver?.observe(trigger);
-	}
 
 	return () => {
 		cancelAnimationFrame(readyFrame);
@@ -70,7 +87,7 @@ $effect(() => {
 	<span
 		aria-hidden="true"
 		class="cn-tabs-indicator"
-		data-ready={indicatorReady ? "" : undefined}
+		data-ready={indicatorReady && hasActiveTab ? "" : undefined}
 		data-slot="tabs-indicator"
 		style={indicatorStyle}
 	></span>

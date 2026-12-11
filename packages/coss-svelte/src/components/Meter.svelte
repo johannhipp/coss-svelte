@@ -28,7 +28,12 @@ let {
 }: Props = $props();
 
 let percentage = $derived(clampPercentage(value, min, max));
-let meterStyle = $derived(`${style}; --meter-value: ${percentage}%`);
+let scale = $derived(percentage / 100);
+let meterTokens = $derived(`--meter-value: ${percentage}%; --meter-scale: ${scale}`);
+let meterStyle = $derived(style ? `${style}; ${meterTokens}` : meterTokens);
+let resolvedAriaLabel = $derived(
+	rest["aria-label"] ?? (rest["aria-labelledby"] ? undefined : label || "Meter")
+);
 
 setMeterContext({
 	get value() {
@@ -46,20 +51,25 @@ setMeterContext({
 <MeterPrimitive.Root
 	bind:ref
 	data-slot="meter"
-	class={cn(children ? "cn-meter-root" : "cn-meter", className)}
+	class={cn(children || label ? "cn-meter-root" : "cn-meter", className)}
 	style={meterStyle}
 	{value}
 	{min}
 	{max}
-	aria-label={label || rest["aria-label"] || "Meter"}
 	{...rest}
+	aria-label={resolvedAriaLabel}
 >
 	{#if children}
 		{@render children?.()}
-	{:else}
-		<span class="cn-meter-indicator" style={`width: ${percentage}%`}></span>
-	{/if}
-	{#if label}
+		{#if label}
+			<span class="cn-meter-label">{label}</span>
+		{/if}
+	{:else if label}
 		<span class="cn-meter-label">{label}</span>
+		<span class="cn-meter-track">
+			<span class="cn-meter-indicator" style={`transform: scaleX(${scale})`}></span>
+		</span>
+	{:else}
+		<span class="cn-meter-indicator" style={`transform: scaleX(${scale})`}></span>
 	{/if}
 </MeterPrimitive.Root>

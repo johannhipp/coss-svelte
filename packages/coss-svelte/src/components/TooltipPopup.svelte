@@ -16,6 +16,8 @@ let {
 	id = generatedId,
 	role = "tooltip",
 	portalProps = {},
+	sideOffset = 4,
+	collisionPadding = 8,
 	class: className = "",
 	children,
 	...rest
@@ -24,10 +26,12 @@ let {
 
 <TooltipPrimitive.Portal {...portalProps}>
 	<TooltipPrimitive.Content
-	bind:ref
+		bind:ref
 		{...rest}
 		{id}
 		{role}
+		{sideOffset}
+		{collisionPadding}
 		data-slot="tooltip-popup"
 		class={cn("cn-tooltip-content", className)}
 	>
