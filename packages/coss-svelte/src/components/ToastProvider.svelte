@@ -9,8 +9,16 @@ type Props = {
 
 let { children }: Props = $props();
 let toasts = $state<ToastData[]>([]);
+let viewport = $state<HTMLDivElement>();
 
 $effect(() => toastManager.subscribe((current) => (toasts = current)));
+
+$effect(() => {
+	if (toasts.length === 0 || !viewport) return;
+	requestAnimationFrame(() => {
+		if (viewport) viewport.scrollTop = viewport.scrollHeight;
+	});
+});
 
 $effect(() => {
 	if (typeof document === "undefined") return;
@@ -32,7 +40,13 @@ $effect(() => {
 
 {@render children?.()}
 
-<div class="cn-toast-viewport" data-slot="toast-viewport" role="region" aria-label="Notifications">
+<div
+	bind:this={viewport}
+	class="cn-toast-viewport"
+	data-slot="toast-viewport"
+	role="region"
+	aria-label="Notifications"
+>
 	{#each toasts as toast (toast.id)}
 		<Toast
 			title={toast.title}

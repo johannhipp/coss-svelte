@@ -5141,14 +5141,14 @@
 	inset-inline-end: 1rem;
 	bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 	display: flex;
-	flex-direction: column-reverse;
+	flex-direction: column;
 	align-items: flex-end;
 	gap: 0.75rem;
 	width: min(22.5rem, calc(100vw - 2rem));
 	max-height: calc(100vh - 2rem - env(safe-area-inset-bottom, 0px));
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	pointer-events: none;
+	pointer-events: auto;
 }
 
 @supports (height: 100dvh) {
