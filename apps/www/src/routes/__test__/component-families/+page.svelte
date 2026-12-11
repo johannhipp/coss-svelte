@@ -167,6 +167,7 @@ let sheetCompletedChanges = $state(0);
 
 let drawerOpen = $state(false);
 let nestedDrawerOpen = $state(false);
+let deeplyNestedDrawerOpen = $state(false);
 let toastActionCount = $state(0);
 let drawerPreventOutside = $state(false);
 let drawerOpenChanges = $state(0);
@@ -418,6 +419,16 @@ function openFixtureToastStack() {
 								<DrawerCreateHandle data-testid="nested-drawer-handle" />
 								<DrawerTitle>Nested Drawer fixture</DrawerTitle>
 								<DrawerDescription>Nested Drawer focus and Escape behavior.</DrawerDescription>
+								<Drawer bind:open={deeplyNestedDrawerOpen}>
+									<DrawerTrigger data-testid="deeply-nested-drawer-trigger">
+										Open deeply nested Drawer
+									</DrawerTrigger>
+									<DrawerPopup>
+										<DrawerCreateHandle data-testid="deeply-nested-drawer-handle" />
+										<DrawerTitle>Deeply nested Drawer fixture</DrawerTitle>
+										<DrawerDescription>Deep nested focus restoration.</DrawerDescription>
+									</DrawerPopup>
+								</Drawer>
 							</DrawerPopup>
 						</Drawer>
 						<div aria-hidden="true" style="height: 24rem"></div>

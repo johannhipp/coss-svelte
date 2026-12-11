@@ -588,41 +588,55 @@ async function drawerModal(arguments_) {
 	);
 	const nestedTrigger = page.getByTestId("nested-drawer-trigger");
 	await nestedTrigger.click();
+	const deeplyNestedTrigger = page.getByTestId("deeply-nested-drawer-trigger");
+	await deeplyNestedTrigger.click();
 	const drawerPopups = page.locator('[data-slot="drawer-popup"]');
 	assert(
-		(await drawerPopups.count()) === 2,
-		"Opening the nested Drawer did not show both dialogs."
+		(await drawerPopups.count()) === 3,
+		"Opening a third-level nested Drawer did not show all three dialogs."
 	);
 	const drawerOverlays = page.locator('[data-slot="drawer-overlay"]');
 	assert(
-		(await drawerOverlays.count()) === 2,
-		"Opening the nested Drawer did not show both backdrops."
+		(await drawerOverlays.count()) === 3,
+		"Opening a third-level nested Drawer did not show all three backdrops."
 	);
-	await drawerOverlays.nth(1).click({ position: { x: 10, y: 10 } });
-	await drawerPopups.nth(1).waitFor({ state: "hidden" });
+	await drawerOverlays.nth(2).click({ position: { x: 10, y: 10 } });
+	await drawerPopups.nth(2).waitFor({ state: "hidden" });
 	assert(
-		(await drawer.getAttribute("data-state")) === "open",
-		"Clicking the nested Drawer backdrop also closed its parent."
+		(await drawerPopups.nth(0).getAttribute("data-state")) === "open" &&
+			(await drawerPopups.nth(1).getAttribute("data-state")) === "open",
+		"Clicking the deepest Drawer backdrop also closed a parent Drawer."
 	);
 	assert(
-		await nestedTrigger.evaluate((element) => element === document.activeElement),
-		"Backdrop dismissal did not restore focus to the nested Drawer trigger."
+		await deeplyNestedTrigger.evaluate((element) => element === document.activeElement),
+		"Deepest Drawer backdrop dismissal did not restore focus to its trigger."
 	);
 	assert(
 		JSON.stringify(await getScrollLockState()) === JSON.stringify(lockedScrollState),
-		"Closing the nested Drawer released the parent Drawer scroll lock."
+		"Closing the deepest Drawer released the parent Drawer scroll lock."
 	);
-	await nestedTrigger.click();
-	await drawerPopups.nth(1).waitFor({ state: "visible" });
+	await deeplyNestedTrigger.click();
+	await drawerPopups.nth(2).waitFor({ state: "visible" });
+	await page.keyboard.press("Escape");
+	await drawerPopups.nth(2).waitFor({ state: "hidden" });
+	assert(
+		(await drawerPopups.nth(0).getAttribute("data-state")) === "open" &&
+			(await drawerPopups.nth(1).getAttribute("data-state")) === "open",
+		"Escape from the deepest Drawer also closed a parent Drawer."
+	);
+	assert(
+		await deeplyNestedTrigger.evaluate((element) => element === document.activeElement),
+		"Closing the deepest Drawer did not restore focus to its trigger."
+	);
 	await page.keyboard.press("Escape");
 	await drawerPopups.nth(1).waitFor({ state: "hidden" });
 	assert(
-		(await drawer.getAttribute("data-state")) === "open",
-		"Escape from the nested Drawer also closed its parent."
+		(await drawerPopups.nth(0).getAttribute("data-state")) === "open",
+		"Escape from the middle Drawer also closed its parent."
 	);
 	assert(
 		await nestedTrigger.evaluate((element) => element === document.activeElement),
-		"Closing the nested Drawer did not restore focus to its trigger."
+		"Closing the middle Drawer did not restore focus to its trigger."
 	);
 	await page.keyboard.press("Escape");
 	await drawer.waitFor({ state: "hidden" });
