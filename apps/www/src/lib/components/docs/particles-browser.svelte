@@ -69,7 +69,7 @@ let filteredParticles = $derived(
 
 				return matchesSelectedComponents && matchesQuery;
 			})
-		: []
+		: particles
 );
 
 function toggleParticle(slug: string) {

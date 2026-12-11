@@ -9,6 +9,7 @@
 		"pnpm": ">=11.0.0"
 	},
 	"scripts": {
+		"prepare": "node scripts/setup-githooks.mjs",
 		"predev": "pnpm package:prepare",
 		"dev": "pnpm --parallel --filter coss-svelte --filter @coss-svelte/www run dev",
 		"format": "biome format .",
@@ -18,6 +19,8 @@
 		"biome:check": "biome check .",
 		"biome:ci": "biome ci .",
 		"check": "pnpm -r --if-present check",
+		"check:changed": "node scripts/check-changed.mjs --staged",
+		"check:pr": "node scripts/check-changed.mjs --pr",
 		"test": "node scripts/validate-cn-classes.mjs && node --test tests/*.test.mjs && pnpm -r --if-present test",
 		"pack:dry-run": "node scripts/check-package-tarballs.mjs",
 		"release:check": "pnpm package:prepare && pnpm api:check && pnpm biome:ci && pnpm check && pnpm package:index:check && pnpm registry:check && pnpm theme:check && pnpm examples:check && pnpm test:type-consumer && pnpm test:consumer && pnpm test && pnpm --filter coss-svelte test:ssr && pnpm docs:release-gate && pnpm pack:dry-run",

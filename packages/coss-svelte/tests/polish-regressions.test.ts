@@ -1,11 +1,11 @@
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { dotMatrixGrid } from "../src/internal/dot-matrix.js";
 import PolishRegressionsFixture from "./PolishRegressionsFixture.svelte";
 
 describe("Polish regression suite", () => {
 	afterEach(() => {
 		vi.useRealTimers();
+		vi.restoreAllMocks();
 	});
 
 	test("Tooltip omits extra wrapper when inside TooltipProvider", () => {
@@ -44,15 +44,6 @@ describe("Polish regression suite", () => {
 		expect(wrapper).toHaveTextContent("July 28, 2026");
 	});
 
-	test("DotMatrixText clamps --dm-cols to >= 1 and dotMatrixGrid normalizes CRLF and gaps", () => {
-		const { getByTestId } = render(PolishRegressionsFixture, { drawerOpen: false });
-		const emptyMatrix = getByTestId("empty-dot-matrix");
-
-		expect(emptyMatrix.getAttribute("style")).toMatch(/--dm-cols:\s*1\b/);
-		expect(emptyMatrix).toHaveAttribute("aria-hidden", "true");
-		expect(dotMatrixGrid("HI\r\nYO", -2, -3)).toEqual(dotMatrixGrid("HI\nYO", 0, 0));
-	});
-
 	test("Button exposes aria-busy during loading and preserves caller aria-disabled", () => {
 		const { getByTestId } = render(PolishRegressionsFixture, { drawerOpen: false });
 		const loadingButton = getByTestId("loading-busy-button");
@@ -66,7 +57,7 @@ describe("Polish regression suite", () => {
 		expect(disabledButton).toHaveAttribute("aria-disabled", "true");
 	});
 
-	test("DrawerCreateHandle writes inline transform, supports velocity dismissal, and cleans up lostpointercapture", async () => {
+	test("DrawerCreateHandle avoids tiny flick dismissals and cleans up lostpointercapture", async () => {
 		const { getByTestId } = render(PolishRegressionsFixture, { drawerOpen: true });
 		const popup = await waitFor(() => getByTestId("drag-drawer-popup"));
 		const handle = getByTestId("drag-drawer-handle");
@@ -81,10 +72,34 @@ describe("Polish regression suite", () => {
 		expect(popup).not.toHaveAttribute("data-dragging");
 		expect(popup.style.transform).toBe("");
 
-		// Velocity dismissal (< 72px distance with fast downward release).
+		// A fast but tiny movement is incidental noise, not an intentional flick.
+		await fireEvent.pointerDown(handle, { button: 0, clientY: 100, isPrimary: true, pointerId: 2 });
+		await fireEvent.pointerMove(handle, { clientY: 112, isPrimary: true, pointerId: 2 });
+		await fireEvent.pointerUp(handle, { clientY: 112, isPrimary: true, pointerId: 2 });
+		expect(document.querySelector('[data-testid="drag-drawer-popup"]')).not.toBeNull();
+
+		// A purposeful fast flick still dismisses below the distance threshold.
 		await fireEvent.pointerDown(handle, { button: 0, clientY: 100, isPrimary: true, pointerId: 2 });
 		await fireEvent.pointerMove(handle, { clientY: 145, isPrimary: true, pointerId: 2 });
 		await fireEvent.pointerUp(handle, { clientY: 145, isPrimary: true, pointerId: 2 });
+
+		await waitFor(() => {
+			expect(document.querySelector('[data-testid="drag-drawer-popup"]')).toBeNull();
+		});
+	});
+
+	test("DrawerCreateHandle detects a quick flick after a long press", async () => {
+		const { getByTestId } = render(PolishRegressionsFixture, { drawerOpen: true });
+		const handle = getByTestId("drag-drawer-handle");
+		const now = vi.spyOn(performance, "now").mockReturnValue(0);
+
+		await fireEvent.pointerDown(handle, { button: 0, clientY: 100, isPrimary: true, pointerId: 3 });
+		now.mockReturnValue(1000);
+		await fireEvent.pointerMove(handle, { clientY: 100, isPrimary: true, pointerId: 3 });
+		now.mockReturnValue(1010);
+		await fireEvent.pointerMove(handle, { clientY: 130, isPrimary: true, pointerId: 3 });
+		now.mockReturnValue(1011);
+		await fireEvent.pointerUp(handle, { clientY: 130, isPrimary: true, pointerId: 3 });
 
 		await waitFor(() => {
 			expect(document.querySelector('[data-testid="drag-drawer-popup"]')).toBeNull();

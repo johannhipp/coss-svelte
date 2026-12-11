@@ -291,22 +291,6 @@
 			"path": "date-picker.json"
 		},
 		{
-			"name": "DotMatrixText",
-			"title": "Dot Matrix Text",
-			"description": "Text rendered as a configurable animated dot matrix.",
-			"type": "registry:ui",
-			"categories": ["Feedback & Status"],
-			"docs": "/docs/components/dot-matrix-text",
-			"meta": {
-				"status": "experimental",
-				"foundation": "native",
-				"particlePriority": "mvp",
-				"slug": "dot-matrix-text",
-				"styleImport": "@coss-svelte/theme/style-coss.css"
-			},
-			"path": "dot-matrix-text.json"
-		},
-		{
 			"name": "Dialog",
 			"title": "Dialog",
 			"description": "A modal overlay for displaying content that requires user interaction.",
@@ -869,12 +853,12 @@
 		{
 			"name": "Drawer",
 			"title": "Drawer",
-			"description": "A panel that slides in from the edge of the screen with swipe gestures, snap points, and nested drawer support.",
+			"description": "A modal bottom drawer with a draggable close handle, backdrop dismissal, and dialog keyboard and focus management.",
 			"type": "registry:ui",
 			"categories": ["Overlays & Popups"],
 			"docs": "/docs/components/drawer",
 			"meta": {
-				"status": "experimental",
+				"status": "stable",
 				"foundation": "custom",
 				"particlePriority": "later",
 				"slug": "drawer",
@@ -890,7 +874,7 @@
 			"categories": ["Layout & Navigation"],
 			"docs": "/docs/components/sidebar",
 			"meta": {
-				"status": "experimental",
+				"status": "stable",
 				"foundation": "compound",
 				"particlePriority": "later",
 				"slug": "sidebar",
@@ -906,7 +890,7 @@
 			"categories": ["Feedback & Status"],
 			"docs": "/docs/components/toast",
 			"meta": {
-				"status": "experimental",
+				"status": "stable",
 				"foundation": "custom",
 				"particlePriority": "later",
 				"slug": "toast",

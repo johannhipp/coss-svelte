@@ -1109,7 +1109,7 @@
 .cn-alert-dialog-trigger.cn-button-destructive-outline {
 	border-color: color-mix(in srgb, var(--destructive) 26%, var(--border));
 	background: transparent;
-	color: var(--destructive);
+	color: var(--destructive-foreground);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2729,78 +2729,6 @@
 	min-height: 1rem;
 }
 
-.cn-dot-matrix {
-	display: grid;
-	grid-template-columns: repeat(var(--dm-cols), var(--dm-dot));
-	grid-auto-rows: var(--dm-dot);
-	gap: var(--dm-gap);
-}
-
-.cn-dot-matrix-dot {
-	width: var(--dm-dot);
-	height: var(--dm-dot);
-	border-radius: 50%;
-	background: var(--dm-color);
-}
-
-.cn-dot-matrix[data-motion="reveal"] .cn-dot-matrix-dot {
-	animation: cn-dot-reveal var(--dm-duration) var(--ease-out) both;
-	animation-delay: calc(var(--dm-order) * var(--dm-stagger));
-}
-
-.cn-dot-matrix[data-motion="wave"] .cn-dot-matrix-dot {
-	animation: cn-dot-wave var(--dm-duration) var(--ease-in-out) infinite;
-	animation-delay: calc(var(--dm-order) * var(--dm-stagger) * -1);
-}
-
-.cn-dot-matrix[data-motion="scan"] .cn-dot-matrix-dot {
-	animation: cn-dot-scan var(--dm-duration) var(--ease-in-out) infinite;
-	animation-delay: calc(var(--dm-order) * var(--dm-stagger) * -1);
-}
-
-.cn-dot-matrix[data-paused="true"] .cn-dot-matrix-dot {
-	animation-play-state: paused;
-}
-
-@keyframes cn-dot-reveal {
-	from {
-		opacity: 0;
-		transform: scale(0.65);
-	}
-	62% {
-		opacity: 1;
-		transform: scale(1.1);
-	}
-	to {
-		opacity: 1;
-		transform: scale(1);
-	}
-}
-
-@keyframes cn-dot-wave {
-	0%,
-	100% {
-		opacity: 0.7;
-		transform: scale(0.86);
-	}
-	50% {
-		opacity: 1;
-		transform: scale(1);
-	}
-}
-
-@keyframes cn-dot-scan {
-	0%,
-	100% {
-		opacity: 0.5;
-		transform: scale(0.82);
-	}
-	50% {
-		opacity: 1;
-		transform: scale(1.06);
-	}
-}
-
 .cn-spinner {
 	display: inline-block;
 	width: 1.5rem;
@@ -2869,10 +2797,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.cn-dot-matrix[data-motion] .cn-dot-matrix-dot {
-		animation: none;
-	}
-
 	.cn-spinner {
 		animation: cn-spinner-pulse 1.6s ease-in-out infinite;
 	}
@@ -2934,6 +2858,10 @@
 	.cn-date-picker-popup,
 	.cn-toast {
 		transition: opacity 150ms ease;
+	}
+
+	.cn-drawer {
+		transition: none;
 	}
 
 	.cn-dialog[data-state="closed"]:not(.cn-command-dialog-popup),
@@ -4859,7 +4787,7 @@
 	flex-shrink: 0;
 	align-items: center;
 	border-radius: var(--radius-md);
-	color: color-mix(in srgb, var(--sidebar-foreground) 70%, transparent);
+	color: var(--muted-foreground);
 	padding: 0 0.5rem;
 	font-size: 0.75rem;
 	font-weight: 500;
@@ -5296,9 +5224,14 @@
 	font-size: 0.875rem;
 	opacity: 1;
 	transform: translateY(0) scale(1);
+	touch-action: pan-y;
 	transition:
 		opacity 280ms var(--ease-out),
 		transform 280ms var(--ease-out);
+}
+
+.cn-toast[data-swiping="true"] {
+	transition: none;
 }
 
 .cn-toast::after {
@@ -5332,11 +5265,20 @@
 	inset-inline-end: 1rem;
 	bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 	display: flex;
-	flex-direction: column-reverse;
+	flex-direction: column;
 	align-items: flex-end;
 	gap: 0.75rem;
 	width: min(22.5rem, calc(100vw - 2rem));
-	pointer-events: none;
+	max-height: calc(100vh - 2rem - env(safe-area-inset-bottom, 0px));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	pointer-events: auto;
+}
+
+@supports (height: 100dvh) {
+	.cn-toast-viewport {
+		max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom, 0px));
+	}
 }
 
 .cn-toast-viewport .cn-toast {
@@ -5373,6 +5315,33 @@
 		transform 140ms var(--ease-out);
 }
 
+.cn-toast-action {
+	width: fit-content;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: var(--accent);
+	color: var(--accent-foreground);
+	padding: 0.25rem 0.5rem;
+	font: inherit;
+	cursor: pointer;
+	outline: none;
+	transition:
+		background-color 140ms var(--ease-out),
+		transform 140ms var(--ease-out);
+}
+
+.cn-toast-action:hover {
+	background: color-mix(in srgb, var(--accent) 84%, var(--foreground));
+}
+
+.cn-toast-action:focus-visible {
+	box-shadow: 0 0 0 2px var(--ring);
+}
+
+.cn-toast-action:active {
+	transform: scale(0.97);
+}
+
 @media (hover: hover) and (pointer: fine) {
 	.cn-toast-close:hover {
 		background: var(--accent);
@@ -5386,6 +5355,33 @@
 
 .cn-toast-close:active {
 	transform: scale(0.95);
+}
+
+.cn-toast-action {
+	width: fit-content;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: var(--accent);
+	color: var(--accent-foreground);
+	padding: 0.25rem 0.5rem;
+	font: inherit;
+	cursor: pointer;
+	outline: none;
+	transition:
+		background-color 140ms var(--ease-out),
+		transform 140ms var(--ease-out);
+}
+
+.cn-toast-action:hover {
+	background: color-mix(in srgb, var(--accent) 84%, var(--foreground));
+}
+
+.cn-toast-action:focus-visible {
+	box-shadow: 0 0 0 2px var(--ring);
+}
+
+.cn-toast-action:active {
+	transform: scale(0.97);
 }
 
 /* Composer */
@@ -6839,7 +6835,13 @@
 	.cn-chat-reply-scrim,
 	.cn-chat-reply-avatar,
 	.cn-chat-reply-label-row,
-	.cn-chat-reply-cancel-wrap {
+	.cn-chat-reply-cancel-wrap,
+	.cn-toast,
+	.cn-toast-action {
 		transition: none;
+	}
+
+	.cn-toast {
+		animation: none;
 	}
 }

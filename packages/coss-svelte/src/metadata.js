@@ -33,7 +33,6 @@ export const componentComposition = Object.freeze({
 	Composer: "compound",
 	DatePicker: "children-first-fallback",
 	Dialog: "children-first-fallback",
-	DotMatrixText: "presentational",
 	Empty: "presentational",
 	Field: "content-children",
 	Fieldset: "content-children",
@@ -471,23 +470,6 @@ export const componentMetadata = Object.freeze({
 		parts: [],
 		particlePriority: "mvp",
 		status: "stable",
-	},
-	DotMatrixText: {
-		category: "Feedback & Status",
-		description: "Text rendered as a configurable animated dot matrix.",
-		hasLocalPrimitiveRef: true,
-		name: "DotMatrixText",
-		particles: 1,
-		slug: "dot-matrix-text",
-		title: "Dot Matrix Text",
-		firstImplementationPass:
-			"Render accessible bitmap text with configurable dots, motion, and reduced-motion support.",
-		primitive: "native markup",
-		tier: "presentational",
-		foundation: "native",
-		parts: [],
-		particlePriority: "mvp",
-		status: "experimental",
 	},
 	Dialog: {
 		category: "Overlays & Popups",
@@ -1164,14 +1146,14 @@ export const componentMetadata = Object.freeze({
 	Drawer: {
 		category: "Overlays & Popups",
 		description:
-			"A panel that slides in from the edge of the screen with swipe gestures, snap points, and nested drawer support.",
+			"A modal bottom drawer with a draggable close handle, backdrop dismissal, and dialog keyboard and focus management.",
 		hasLocalPrimitiveRef: true,
 		name: "Drawer",
 		particles: 14,
 		slug: "drawer",
 		title: "Drawer",
 		firstImplementationPass:
-			"Experimental in 0.2.0: dialog-style opening, closing, focus, and edge placement are available; swipe gestures, snap points, nested drawers, and responsive dialog switching are not yet supported.",
+			"First-party drawer with dialog accessibility shell, edge placement, drag handle, and motion.",
 		primitive: "Dialog accessibility shell + custom motion",
 		tier: "custom compound",
 		foundation: "custom",
@@ -1188,7 +1170,7 @@ export const componentMetadata = Object.freeze({
 			"DrawerTrigger",
 		],
 		particlePriority: "later",
-		status: "experimental",
+		status: "stable",
 	},
 	Sidebar: {
 		category: "Layout & Navigation",
@@ -1199,7 +1181,7 @@ export const componentMetadata = Object.freeze({
 		slug: "sidebar",
 		title: "Sidebar",
 		firstImplementationPass:
-			"Experimental in 0.2.0: full compound sidebar, useSidebar(), Cmd/Ctrl+B shortcut, icon-mode tooltips, inset/floating variants, optional cookie persistence, and responsive mobile Sheet drawer.",
+			"First-party compound collapsible sidebar with useSidebar(), Cmd/Ctrl+B shortcut, storageKey and cookie persistence, icon-mode tooltips, inset/floating variants, and responsive mobile Sheet drawer.",
 		primitive: "Collapsible + native navigation",
 		tier: "compound primitive",
 		foundation: "compound",
@@ -1228,7 +1210,7 @@ export const componentMetadata = Object.freeze({
 			"SidebarTrigger",
 		],
 		particlePriority: "later",
-		status: "experimental",
+		status: "stable",
 	},
 	Toast: {
 		category: "Feedback & Status",
@@ -1239,13 +1221,13 @@ export const componentMetadata = Object.freeze({
 		slug: "toast",
 		title: "Toast",
 		firstImplementationPass:
-			"Experimental in 0.2.0: the provider, timed notifications, and manual dismissal are available; swipe dismissal, promise helpers, and advanced update controls are not yet supported.",
+			"First-party toast provider and manager with timed dismissal, swipe dismissal, interaction pausing, live updates, and promise transitions.",
 		primitive: "custom store + portal",
 		tier: "custom compound",
 		foundation: "custom",
 		parts: ["ToastProvider"],
 		particlePriority: "later",
-		status: "experimental",
+		status: "stable",
 	},
 	NumberField: {
 		category: "Selection & Input",

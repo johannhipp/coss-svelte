@@ -6,10 +6,17 @@ export type ToastOptions = {
 	description?: string;
 	duration?: number;
 	dismissible?: boolean;
+	politeness?: "polite" | "assertive";
+	action?: ToastAction;
+};
+
+export type ToastAction = {
+	label: string;
+	onClick: () => void;
 };
 
 export type ToastMessage = Pick<ToastOptions, "title"> &
-	Partial<Pick<ToastOptions, "description" | "duration" | "dismissible">>;
+	Partial<Pick<ToastOptions, "description" | "duration" | "dismissible" | "politeness" | "action">>;
 
 export type ToastPromiseOptions<T> = {
 	loading: ToastMessage;
@@ -23,6 +30,8 @@ export type ToastData = {
 	description?: string;
 	duration: number;
 	dismissible: boolean;
+	politeness: "polite" | "assertive";
+	action?: ToastAction;
 };
 
 let toastId = 0;
@@ -34,11 +43,13 @@ type ToastTimer = {
 const timers = new Map<string, ToastTimer>();
 const pausedTimers = new Map<string, { remaining: number; reasons: Set<string> }>();
 const toasts = writable<ToastData[]>([]);
+const isBrowser = typeof window !== "undefined";
 // Larger delays overflow signed 32-bit timeout implementations and may fire
 // immediately. Schedule them in supported chunks instead.
 const MAX_TIMEOUT = 2_147_483_647;
 
 function close(id: string) {
+	if (!isBrowser) return;
 	const timer = timers.get(id);
 	if (timer) {
 		clearTimeout(timer.handle);
@@ -49,6 +60,7 @@ function close(id: string) {
 }
 
 function closeAll() {
+	if (!isBrowser) return;
 	for (const timer of timers.values()) {
 		clearTimeout(timer.handle);
 	}
@@ -73,6 +85,7 @@ function scheduleClose(id: string, remaining: number) {
 }
 
 function pause(id: string, reason = "default") {
+	if (!isBrowser) return;
 	const timer = timers.get(id);
 	if (timer) {
 		clearTimeout(timer.handle);
@@ -87,6 +100,7 @@ function pause(id: string, reason = "default") {
 }
 
 function resume(id: string, reason = "default") {
+	if (!isBrowser) return;
 	const paused = pausedTimers.get(id);
 	if (!paused) return;
 	paused.reasons.delete(reason);
@@ -97,6 +111,7 @@ function resume(id: string, reason = "default") {
 }
 
 function pauseAll(reason = "all") {
+	if (!isBrowser) return;
 	const ids = new Set([...timers.keys(), ...pausedTimers.keys()]);
 	for (const id of ids) {
 		pause(id, reason);
@@ -104,6 +119,7 @@ function pauseAll(reason = "all") {
 }
 
 function resumeAll(reason = "all") {
+	if (!isBrowser) return;
 	for (const id of [...pausedTimers.keys()]) {
 		resume(id, reason);
 	}
@@ -111,6 +127,7 @@ function resumeAll(reason = "all") {
 
 function add(options: ToastOptions) {
 	let id = options.id;
+	if (!isBrowser) return id ?? "toast-ssr";
 	if (id === undefined) {
 		const current = get(toasts);
 		do {
@@ -123,6 +140,8 @@ function add(options: ToastOptions) {
 		description: options.description,
 		duration: options.duration ?? 5000,
 		dismissible: options.dismissible ?? true,
+		politeness: options.politeness ?? "polite",
+		action: options.action,
 	};
 
 	toasts.update((current) => [...current.filter((item) => item.id !== id), toast]);
@@ -140,8 +159,14 @@ function add(options: ToastOptions) {
 
 function update(
 	id: string,
-	options: Partial<Pick<ToastOptions, "title" | "description" | "duration" | "dismissible">>
+	options: Partial<
+		Pick<
+			ToastOptions,
+			"title" | "description" | "duration" | "dismissible" | "politeness" | "action"
+		>
+	>
 ) {
+	if (!isBrowser) return false;
 	const current = get(toasts);
 	const existing = current.find((toast) => toast.id === id);
 	if (!existing) return false;

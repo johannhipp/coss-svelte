@@ -6,6 +6,25 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Keep the Sidebar keyboard shortcut from intercepting editing shortcuts inside Shadow DOM inputs.
+- Keep the newest Toast visible when the notification stack overflows, while allowing older notifications to be reached by scrolling.
+- Keep large Toast stacks within the viewport and scrollable so older notifications remain reachable.
+- Support accessible action buttons in managed and standalone Toast notifications.
+- Allow Toast notifications to select polite or assertive live-region announcements.
+- Disable Drawer transitions when the user requests reduced motion.
+- Detect Drawer flick dismissal from recent pointer movement instead of press duration.
+- Keep SidebarProvider storage persistence safe when the browser exposes no `localStorage` object.
+- Restore SidebarProvider state when its `storageKey` changes instead of writing stale state into the new key.
+- Allow SidebarProvider open state to opt in to SSR-safe localStorage persistence with `storageKey`.
+- Clear Toast swipe state when its active pointer is canceled or capture is lost.
+- Keep server-side Toast manager calls from storing notifications across rendered requests; notification lifecycle remains client-only.
+- Add an overridable Ctrl/Cmd+B shortcut to toggle `SidebarProvider`, while leaving editable fields and editors untouched.
+- Require a minimum travel distance before Drawer gesture velocity can dismiss it.
+- Keep the Drawer close handle responsive after a canceled drag gesture.
+- Improve destructive outline button text contrast against light backgrounds.
+- Support horizontal swipe dismissal for Toast notifications.
+- Remove the `DotMatrixText` component.
+- Promote `Drawer`, `Sidebar`, and `Toast` to stable first-party components.
 - Add `toastManager.promise` for loading, success, and error notification transitions.
 - Add `toastManager.update` to change active Toast content and timeout.
 - Pause Toast auto-dismiss while a notification is hovered or contains keyboard focus.

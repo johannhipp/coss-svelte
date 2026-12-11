@@ -157,8 +157,8 @@ function addBookmark() {
 						{/each}
 
 						{#if !normalizedQuery || filteredProjects.length > 0 || "projects".includes(normalizedQuery)}
-							<Collapsible bind:open={projectsOpen}>
-								<SidebarMenuItem>
+							<SidebarMenuItem>
+								<Collapsible bind:open={projectsOpen}>
 									<CollapsibleTrigger
 										class="cn-sidebar-menu-button w-full"
 										aria-label="Toggle Projects submenu"
@@ -185,8 +185,8 @@ function addBookmark() {
 											{/each}
 										</SidebarMenuSub>
 									</CollapsibleContent>
-								</SidebarMenuItem>
-							</Collapsible>
+								</Collapsible>
+							</SidebarMenuItem>
 						{/if}
 					</SidebarMenu>
 				</SidebarGroupContent>

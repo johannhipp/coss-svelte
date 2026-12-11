@@ -191,17 +191,6 @@ const customPropsByElement = {
 	ComposerStatus: ["ref"],
 	ComposerSubmit: ["ref", "variant", "size", "disabled"],
 	ComposerToken: ["variant", "token", "icon"],
-	DotMatrixText: [
-		"text",
-		"dot",
-		"gap",
-		"color",
-		"motion",
-		"duration",
-		"stagger",
-		"playing",
-		"label",
-	],
 	ContextMenu: ["open", "dir"],
 	ContextMenuCheckboxItem: [
 		"checked",
@@ -334,6 +323,7 @@ const customPropsByElement = {
 	SidebarMenuAction: ["type", "showOnHover"],
 	SidebarMenuButton: ["href", "type", "isActive", "size", "variant", "tooltip"],
 	SidebarMenuSkeleton: ["showIcon", "width"],
+	SidebarMenuSubButton: ["href", "isActive", "size"],
 	SidebarProvider: [
 		"defaultOpen",
 		"open",
@@ -342,6 +332,7 @@ const customPropsByElement = {
 		"onOpenMobileChange",
 		"mobileBreakpoint",
 		"keyboardShortcut",
+		"storageKey",
 		"cookieName",
 		"cookieMaxAge",
 	],
@@ -394,6 +385,10 @@ const propMetadata = {
 		default: "true",
 		description: "Initial open state for the sidebar provider.",
 	},
+	keyboardShortcut: {
+		default: "true",
+		description: "Enables the Ctrl/Cmd+B shortcut to toggle the SidebarProvider.",
+	},
 	defaultValue: {
 		default: "null",
 		description: "Initial value and the captured native form-reset baseline.",
@@ -405,6 +400,10 @@ const propMetadata = {
 	dismissible: {
 		default: "true",
 		description: "Shows a dismiss button that hides the toast when activated.",
+	},
+	storageKey: {
+		description:
+			"Opts in to localStorage persistence for the open state. The saved value is read after mount to avoid SSR hydration mismatches.",
 	},
 	dir: {
 		default: '"ltr"',
@@ -768,20 +767,6 @@ const propOverridesByElement = {
 		sideOffset: { default: "0" },
 	},
 	DatePicker: { label: { default: '"Pick a date"' }, value: { default: undefined } },
-	DotMatrixText: {
-		text: { description: "Text to render; unsupported characters appear as a box." },
-		dot: { default: "8", description: "Dot diameter as pixels or a CSS length." },
-		gap: { default: "2", description: "Gap between dots as pixels or a CSS length." },
-		color: { default: '"currentColor"', description: "CSS color of each dot." },
-		motion: { default: '"reveal"', description: "Reveal, wave, scan, or still motion." },
-		duration: { default: "2.4", description: "Animation duration in seconds." },
-		stagger: { default: "0.045", description: "Delay between neighbouring dots in seconds." },
-		playing: { default: "true", description: "Whether animation is enabled." },
-		label: {
-			default: "text",
-			description: "Accessible label; pass an empty string for decoration.",
-		},
-	},
 	DrawerPopup: {
 		position: {
 			default: '"bottom"',
@@ -895,9 +880,9 @@ const propOverridesByElement = {
 				"Viewport width threshold in pixels below which the sidebar renders inside a Sheet.",
 		},
 		keyboardShortcut: {
-			default: '"b"',
+			default: "true",
 			description:
-				"Modifier key letter (`Cmd/Ctrl + key`) that toggles the sidebar, or `false` to disable.",
+				"Enables the Ctrl/Cmd+B shortcut (`true`), specifies a custom key string, or disables it (`false`).",
 		},
 		cookieName: {
 			default: "false",

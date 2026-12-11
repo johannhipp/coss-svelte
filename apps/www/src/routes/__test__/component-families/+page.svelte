@@ -51,7 +51,10 @@ import {
 	DialogTitle,
 	DialogTrigger,
 	Drawer,
+	DrawerCreateHandle,
 	DrawerDescription,
+	DrawerHeader,
+	DrawerPanel,
 	DrawerPopup,
 	DrawerTitle,
 	DrawerTrigger,
@@ -163,6 +166,9 @@ let sheetOpenChanges = $state(0);
 let sheetCompletedChanges = $state(0);
 
 let drawerOpen = $state(false);
+let nestedDrawerOpen = $state(false);
+let deeplyNestedDrawerOpen = $state(false);
+let toastActionCount = $state(0);
 let drawerPreventOutside = $state(false);
 let drawerOpenChanges = $state(0);
 let drawerCompletedChanges = $state(0);
@@ -238,6 +244,34 @@ function openFixtureToast() {
 		description: "The managed feedback surface is open.",
 		duration: 0,
 	});
+}
+
+function openFixtureAlertToast() {
+	toastManager.add({
+		id: "component-family-alert-toast",
+		title: "Connection lost",
+		duration: 0,
+		politeness: "assertive",
+	});
+}
+
+function openFixtureActionToast() {
+	toastManager.add({
+		id: "component-family-action-toast",
+		title: "Item deleted",
+		duration: 0,
+		action: { label: "Undo", onClick: () => (toastActionCount += 1) },
+	});
+}
+
+function openFixtureToastStack() {
+	for (let index = 1; index <= 24; index += 1) {
+		toastManager.add({
+			id: `component-family-stack-${index}`,
+			title: `Stacked fixture ${index}`,
+			duration: 0,
+		});
+	}
 }
 </script>
 
@@ -370,9 +404,35 @@ function openFixtureToast() {
 						if (drawerPreventOutside) event.preventDefault();
 					}}
 				>
-					<DrawerTitle>Drawer fixture</DrawerTitle>
-					<DrawerDescription>Drawer backdrop behavior.</DrawerDescription>
-					<Button data-testid="drawer-content-action">Drawer content action</Button>
+					<DrawerCreateHandle data-testid="drawer-handle" />
+					<DrawerHeader>
+						<DrawerTitle>Drawer fixture</DrawerTitle>
+						<DrawerDescription>Drawer backdrop behavior.</DrawerDescription>
+					</DrawerHeader>
+					<DrawerPanel data-testid="drawer-scroll-region" style="max-height: 14rem">
+						<Button data-testid="drawer-content-action">Drawer content action</Button>
+						<Drawer bind:open={nestedDrawerOpen}>
+							<DrawerTrigger data-testid="nested-drawer-trigger">
+								Open nested Drawer
+							</DrawerTrigger>
+							<DrawerPopup>
+								<DrawerCreateHandle data-testid="nested-drawer-handle" />
+								<DrawerTitle>Nested Drawer fixture</DrawerTitle>
+								<DrawerDescription>Nested Drawer focus and Escape behavior.</DrawerDescription>
+								<Drawer bind:open={deeplyNestedDrawerOpen}>
+									<DrawerTrigger data-testid="deeply-nested-drawer-trigger">
+										Open deeply nested Drawer
+									</DrawerTrigger>
+									<DrawerPopup>
+										<DrawerCreateHandle data-testid="deeply-nested-drawer-handle" />
+										<DrawerTitle>Deeply nested Drawer fixture</DrawerTitle>
+										<DrawerDescription>Deep nested focus restoration.</DrawerDescription>
+									</DrawerPopup>
+								</Drawer>
+							</DrawerPopup>
+						</Drawer>
+						<div aria-hidden="true" style="height: 24rem"></div>
+					</DrawerPanel>
 				</DrawerPopup>
 			</Drawer>
 			<Button
@@ -631,7 +691,7 @@ function openFixtureToast() {
 				{ value: "second", label: "Second Tab fixture", content: "Second tab content" },
 			]}
 		/>
-		<SidebarProvider bind:open={sidebarOpen}>
+		<SidebarProvider bind:open={sidebarOpen} storageKey="coss-svelte-sidebar-browser-persistence">
 			<SidebarTrigger>Sidebar fixture trigger</SidebarTrigger>
 			<Sidebar label="Sidebar fixture" items={[{ label: "Fixture navigation", href: "#modal-family-title" }]} />
 		</SidebarProvider>
@@ -747,6 +807,16 @@ function openFixtureToast() {
 		<h2 id="managed-feedback-family-title">Managed feedback family</h2>
 		<ToastProvider>
 			<Button data-testid="toast-trigger" onclick={openFixtureToast}>Open Toast fixture</Button>
+			<Button data-testid="toast-stack-trigger" onclick={openFixtureToastStack}>
+				Open Toast stack fixture
+			</Button>
+			<Button data-testid="toast-alert-trigger" onclick={openFixtureAlertToast}>
+				Open assertive Toast fixture
+			</Button>
+			<Button data-testid="toast-action-trigger" onclick={openFixtureActionToast}>
+				Open Toast action fixture
+			</Button>
+			<span data-testid="toast-action-count">{toastActionCount}</span>
 		</ToastProvider>
 	</section>
 

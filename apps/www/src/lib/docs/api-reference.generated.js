@@ -4001,83 +4001,6 @@ export const componentApiReference = {
 			signatures: [],
 		},
 	],
-	DotMatrixText: [
-		{
-			name: "DotMatrixText",
-			description: "Text rendered as a configurable animated dot matrix.",
-			inherited: {
-				label: "Svelte <div> attributes",
-				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
-			},
-			props: [
-				{
-					name: "text",
-					type: "string",
-					description: "Text to render; unsupported characters appear as a box.",
-					bindable: false,
-				},
-				{
-					name: "dot",
-					type: "string | number",
-					default: "8",
-					description: "Dot diameter as pixels or a CSS length.",
-					bindable: false,
-				},
-				{
-					name: "gap",
-					type: "string | number",
-					default: "2",
-					description: "Gap between dots as pixels or a CSS length.",
-					bindable: false,
-				},
-				{
-					name: "color",
-					type: "string",
-					default: '"currentColor"',
-					description: "CSS color of each dot.",
-					bindable: false,
-				},
-				{
-					name: "motion",
-					type: "DotMotion",
-					default: '"reveal"',
-					description: "Reveal, wave, scan, or still motion.",
-					bindable: false,
-				},
-				{
-					name: "duration",
-					type: "number",
-					default: "2.4",
-					description: "Animation duration in seconds.",
-					bindable: false,
-				},
-				{
-					name: "stagger",
-					type: "number",
-					default: "0.045",
-					description: "Delay between neighbouring dots in seconds.",
-					bindable: false,
-				},
-				{
-					name: "playing",
-					type: "boolean",
-					default: "true",
-					description: "Whether animation is enabled.",
-					bindable: false,
-				},
-				{
-					name: "label",
-					type: "string",
-					default: "text",
-					description: "Accessible label; pass an empty string for decoration.",
-					bindable: false,
-				},
-			],
-			facts: [],
-			bindings: [],
-			signatures: [],
-		},
-	],
 	Dialog: [
 		{
 			name: "Dialog",
@@ -8755,7 +8678,7 @@ export const componentApiReference = {
 		{
 			name: "Drawer",
 			description:
-				"A panel that slides in from the edge of the screen with swipe gestures, snap points, and nested drawer support.",
+				"A modal bottom drawer with a draggable close handle, backdrop dismissal, and dialog keyboard and focus management.",
 			inherited: {
 				label: "Bits UI Dialog.Root",
 				url: "https://bits-ui.com/docs/components/dialog#root",
@@ -9494,7 +9417,29 @@ export const componentApiReference = {
 				label: "Svelte <a> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
-			props: [],
+			props: [
+				{
+					name: "href",
+					type: "string",
+					default: '"#"',
+					description: "Renders the component as a link target when provided.",
+					bindable: false,
+				},
+				{
+					name: "isActive",
+					type: "boolean",
+					default: "false",
+					description: "Marks the item as the current or selected navigation target.",
+					bindable: false,
+				},
+				{
+					name: "size",
+					type: '"md" | "sm" | "lg"',
+					default: '"md"',
+					description: "Size variant for the component.",
+					bindable: false,
+				},
+			],
 			facts: [
 				{
 					name: "children",
@@ -9575,10 +9520,17 @@ export const componentApiReference = {
 				},
 				{
 					name: "keyboardShortcut",
-					type: "string | false",
-					default: '"b"',
+					type: "string | boolean",
+					default: "true",
 					description:
-						"Modifier key letter (`Cmd/Ctrl + key`) that toggles the sidebar, or `false` to disable.",
+						"Enables the Ctrl/Cmd+B shortcut (`true`), specifies a custom key string, or disables it (`false`).",
+					bindable: false,
+				},
+				{
+					name: "storageKey",
+					type: "string",
+					description:
+						"Opts in to localStorage persistence for the open state. The saved value is read after mount to avoid SSR hydration mismatches.",
 					bindable: false,
 				},
 				{

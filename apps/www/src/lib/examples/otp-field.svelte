@@ -4,11 +4,8 @@ import { OTPField, OTPFieldInput } from "coss-svelte";
 
 <OTPField aria-label="One-time password" length={6}>
 	{#snippet children({ cells })}
-		{#each cells as cell, index}
-			<OTPFieldInput
-				{cell}
-				aria-label={index === 0 ? undefined : `Character ${index + 1} of 6`}
-			>
+		{#each cells as cell}
+			<OTPFieldInput {cell}>
 				{cell.char ?? ""}
 			</OTPFieldInput>
 		{/each}

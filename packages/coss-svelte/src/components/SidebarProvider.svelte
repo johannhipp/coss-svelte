@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { Snippet } from "svelte";
+import { onMount, type Snippet } from "svelte";
 import type { NativeProps } from "../internal/props.js";
 import { type SidebarState, setSidebarContext } from "../internal/sidebar-context.svelte.js";
 import { hasTooltipProviderContext } from "../internal/tooltip-context.js";
@@ -13,7 +13,9 @@ type Props = NativeProps & {
 	openMobile?: boolean;
 	onOpenMobileChange?: (open: boolean) => void;
 	mobileBreakpoint?: number;
-	keyboardShortcut?: string | false;
+	keyboardShortcut?: boolean | string;
+	/** Opt in to persisting the open state in localStorage under this key. */
+	storageKey?: string;
 	cookieName?: string | false;
 	cookieMaxAge?: number;
 	children?: Snippet;
@@ -26,7 +28,8 @@ let {
 	openMobile = $bindable(false),
 	onOpenMobileChange,
 	mobileBreakpoint = 768,
-	keyboardShortcut = "b",
+	keyboardShortcut = true,
+	storageKey,
 	cookieName = false,
 	cookieMaxAge = 60 * 60 * 24 * 7,
 	class: className = "",
@@ -35,6 +38,8 @@ let {
 }: Props = $props();
 
 let isMobile = $state(false);
+let persistenceReady = $state(false);
+let activeStorageKey: string | undefined;
 let sidebarState: SidebarState = $derived(open ? "expanded" : "collapsed");
 const hasTooltipProvider = hasTooltipProviderContext();
 
@@ -62,6 +67,42 @@ function toggleSidebar() {
 	setOpen((current) => !current);
 }
 
+onMount(() => {
+	persistenceReady = true;
+});
+
+$effect(() => {
+	if (!persistenceReady) return;
+	const currentOpen = open;
+	if (!storageKey) {
+		activeStorageKey = undefined;
+		return;
+	}
+	if (activeStorageKey !== storageKey) {
+		activeStorageKey = storageKey;
+		try {
+			const persistedOpen = window.localStorage?.getItem(storageKey);
+			if (persistedOpen === "true") {
+				open = true;
+				return;
+			}
+			if (persistedOpen === "false") {
+				open = false;
+				return;
+			}
+			window.localStorage?.setItem(storageKey, String(currentOpen));
+		} catch {
+			// Storage may be disabled by the browser or the current document's policy.
+		}
+		return;
+	}
+	try {
+		window.localStorage?.setItem(storageKey, String(currentOpen));
+	} catch {
+		// Keep the in-memory state usable when storage is unavailable or full.
+	}
+});
+
 $effect(() => {
 	if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
 		isMobile = false;
@@ -79,24 +120,45 @@ $effect(() => {
 });
 
 $effect(() => {
-	if (typeof window === "undefined" || typeof keyboardShortcut !== "string" || !keyboardShortcut) {
+	if (typeof window === "undefined" || !keyboardShortcut) {
 		return;
 	}
-	const targetKey = keyboardShortcut.toLowerCase();
-	const onKeyDown = (event: KeyboardEvent) => {
+	const targetKey = typeof keyboardShortcut === "string" ? keyboardShortcut.toLowerCase() : "b";
+	if (!targetKey) {
+		return;
+	}
+	const handleKeydown = (event: KeyboardEvent) => {
 		if (
-			event.key.toLowerCase() === targetKey &&
-			(event.metaKey || event.ctrlKey) &&
-			!event.altKey &&
-			!event.shiftKey
+			event.defaultPrevented ||
+			event.repeat ||
+			event.isComposing ||
+			event.key.toLowerCase() !== targetKey ||
+			!(event.ctrlKey || event.metaKey) ||
+			event.altKey ||
+			event.shiftKey
 		) {
-			event.preventDefault();
-			toggleSidebar();
+			return;
 		}
+
+		const isEditing = event
+			.composedPath()
+			.some(
+				(target) =>
+					target instanceof Element &&
+					target.matches(
+						'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+					)
+			);
+		if (isEditing) {
+			return;
+		}
+
+		event.preventDefault();
+		toggleSidebar();
 	};
-	window.addEventListener("keydown", onKeyDown);
+	window.addEventListener("keydown", handleKeydown);
 	return () => {
-		window.removeEventListener("keydown", onKeyDown);
+		window.removeEventListener("keydown", handleKeydown);
 	};
 });
 

@@ -310,7 +310,7 @@ async function exerciseModal({ browser, page, baseUrl }, name) {
 		openChanges += 1;
 		await modalTransition(page, name, trigger, popup, openChanges, completedChanges);
 		await assertModalPortal(page, name, popup, configuration.portal);
-		await popup.click({ position: { x: 20, y: 20 } });
+		await popup.click({ position: { x: 20, y: name === "drawer" ? 56 : 20 } });
 		await waitForFixtureState(page, `${name}-state`, `open:${openChanges}:${completedChanges}`);
 		await overlay.click({ position: { x: 6, y: 6 } });
 		await waitForFixtureState(page, `${name}-state`, `open:${openChanges}:${completedChanges}`);
@@ -329,7 +329,7 @@ async function exerciseModal({ browser, page, baseUrl }, name) {
 	openChanges += 1;
 	await modalTransition(page, name, trigger, popup, openChanges, completedChanges);
 	await assertModalPortal(page, name, popup, configuration.portal);
-	await popup.click({ position: { x: 20, y: 20 } });
+	await popup.click({ position: { x: 20, y: name === "drawer" ? 56 : 20 } });
 	await waitForFixtureState(page, `${name}-state`, `open:${openChanges}:${completedChanges}`);
 	await overlay.click({ position: { x: 6, y: 6 } });
 	await popup.waitFor({ state: "hidden" });
@@ -416,6 +416,256 @@ async function sheetModal(arguments_) {
 
 async function drawerModal(arguments_) {
 	await exerciseModal(arguments_, "drawer");
+	const { browser, page, baseUrl } = arguments_;
+	const reducedContext = await browser.newContext({ reducedMotion: "reduce" });
+	try {
+		const reducedPage = await reducedContext.newPage();
+		await gotoFixture(reducedPage, baseUrl);
+		await reducedPage.getByTestId("drawer-trigger").click();
+		const reducedDrawer = reducedPage.locator('[data-slot="drawer-popup"]');
+		await reducedDrawer.waitFor();
+		const reducedTransition = await reducedDrawer.evaluate(
+			(element) => getComputedStyle(element).transitionProperty
+		);
+		assert(
+			reducedTransition === "none",
+			`Drawer retained transitions under reduced motion: ${reducedTransition}`
+		);
+		await reducedPage.keyboard.press("Escape");
+		await reducedDrawer.waitFor({ state: "hidden" });
+	} finally {
+		await reducedContext.close();
+	}
+
+	await gotoFixture(page, baseUrl);
+	await page.getByTestId("drawer-trigger").click();
+	const drawer = page.locator('[data-slot="drawer-popup"]');
+	const handle = page.getByTestId("drawer-handle");
+	const settleDrawer = () =>
+		drawer.evaluate((element) =>
+			Promise.all(element.getAnimations().map((animation) => animation.finished.catch(() => {})))
+		);
+	await drawer.waitFor();
+	await settleDrawer();
+	const bounds = await handle.boundingBox();
+	assert(bounds, "Drawer handle has no browser geometry.");
+	await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 + 24);
+	await handle.evaluate((element) => {
+		element.dispatchEvent(
+			new PointerEvent("pointercancel", { bubbles: true, pointerId: 1, pointerType: "mouse" })
+		);
+	});
+	await page.mouse.up();
+	assert(
+		(await drawer.getAttribute("data-state")) === "open",
+		"Canceling a Drawer drag unexpectedly closed it."
+	);
+	const handleBounds = await handle.boundingBox();
+	assert(handleBounds, "Drawer handle has no browser geometry after cancellation.");
+	const handleX = handleBounds.x + handleBounds.width / 2;
+	const handleY = handleBounds.y + handleBounds.height / 2;
+	await page.mouse.move(handleX, handleY);
+	await page.mouse.down();
+	await page.mouse.move(handleX, handleY + 12);
+	await page.mouse.up();
+	assert(
+		(await drawer.getAttribute("data-state")) === "open",
+		"A short, fast Drawer gesture was mistaken for a dismissal flick."
+	);
+	const settledHandleBounds = await handle.boundingBox();
+	assert(settledHandleBounds, "Drawer handle has no browser geometry before dismissal drag.");
+	const dismissX = settledHandleBounds.x + settledHandleBounds.width / 2;
+	const dismissY = settledHandleBounds.y + settledHandleBounds.height / 2;
+	await page.mouse.move(dismissX, dismissY);
+	await page.mouse.down();
+	await page.mouse.move(dismissX, dismissY + 100);
+	await page.mouse.up();
+	await drawer.waitFor({ state: "hidden" });
+	await page.getByTestId("drawer-trigger").click();
+	await drawer.waitFor({ state: "visible" });
+	await settleDrawer();
+	const reopenedHandleBounds = await handle.boundingBox();
+	assert(reopenedHandleBounds, "Drawer handle has no browser geometry after reopening.");
+	const reopenedHandleX = reopenedHandleBounds.x + reopenedHandleBounds.width / 2;
+	const reopenedHandleY = reopenedHandleBounds.y + reopenedHandleBounds.height / 2;
+	await page.mouse.move(reopenedHandleX, reopenedHandleY);
+	await page.mouse.down();
+	await page.mouse.move(reopenedHandleX, reopenedHandleY + 24);
+	await page.keyboard.press("Escape");
+	await page.mouse.up();
+	await drawer.waitFor({ state: "hidden" });
+
+	const scrollContext = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		deviceScaleFactor: 1,
+		hasTouch: true,
+		isMobile: true,
+	});
+	try {
+		const scrollPage = await scrollContext.newPage();
+		await gotoFixture(scrollPage, baseUrl);
+		await scrollPage.getByTestId("drawer-trigger").click();
+		const scrollDrawer = scrollPage.locator('[data-slot="drawer-popup"]');
+		await scrollDrawer.waitFor({ state: "visible" });
+		await waitForAnimations(scrollDrawer);
+		const scrollRegion = scrollPage.getByTestId("drawer-scroll-region");
+		const scrollBounds = await scrollRegion.boundingBox();
+		assert(scrollBounds, "Drawer scroll region has no mobile-sized browser geometry.");
+		const x = scrollBounds.x + scrollBounds.width / 2;
+		const startY = scrollBounds.y + scrollBounds.height * 0.75;
+		await scrollPage.mouse.move(x, startY);
+		await scrollPage.mouse.wheel(0, 160);
+		await scrollPage.waitForFunction(
+			() => document.querySelector('[data-testid="drawer-scroll-region"]')?.scrollTop > 0
+		);
+		assert(
+			(await scrollDrawer.getAttribute("data-state")) === "open",
+			"Scrolling Drawer content started a dismiss gesture."
+		);
+		await scrollRegion.evaluate((element) => {
+			element.scrollTop = 0;
+		});
+		await scrollPage.waitForFunction(
+			() => document.querySelector('[data-testid="drawer-scroll-region"]')?.scrollTop === 0
+		);
+		const touch = await scrollContext.newCDPSession(scrollPage);
+		const touchX = Math.round(scrollBounds.x + scrollBounds.width / 2);
+		const touchStartY = Math.round(scrollBounds.y + scrollBounds.height * 0.75);
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: touchX, y: touchStartY, id: 1 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await touch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: touchX, y: touchStartY - step * 24, id: 1 }],
+			});
+		}
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await touch.detach();
+		await scrollPage.waitForFunction(
+			() => document.querySelector('[data-testid="drawer-scroll-region"]')?.scrollTop > 0
+		);
+		assert(
+			(await scrollDrawer.getAttribute("data-state")) === "open",
+			"Touch-scrolling Drawer content dismissed the Drawer."
+		);
+		const touchHandle = scrollPage.getByTestId("drawer-handle");
+		const touchHandleBounds = await touchHandle.boundingBox();
+		assert(touchHandleBounds, "Drawer handle has no mobile touch geometry.");
+		const handleTouch = await scrollContext.newCDPSession(scrollPage);
+		const handleTouchX = Math.round(touchHandleBounds.x + touchHandleBounds.width / 2);
+		const handleTouchStartY = Math.round(touchHandleBounds.y + touchHandleBounds.height / 2);
+		await handleTouch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: handleTouchX, y: handleTouchStartY, id: 2 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await handleTouch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: handleTouchX, y: handleTouchStartY + step * 20, id: 2 }],
+			});
+		}
+		await handleTouch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await handleTouch.detach();
+		await scrollDrawer.waitFor({ state: "hidden" });
+	} finally {
+		await scrollContext.close();
+	}
+
+	const outerTrigger = page.getByTestId("drawer-trigger");
+	const getScrollLockState = () =>
+		page.evaluate(() => ({
+			body: getComputedStyle(document.body).overflow,
+			html: getComputedStyle(document.documentElement).overflow,
+		}));
+	await page.waitForFunction(() => document.body.style.overflow !== "hidden");
+	const unlockedScrollState = await getScrollLockState();
+	await outerTrigger.click();
+	await drawer.waitFor({ state: "visible" });
+	const lockedScrollState = await getScrollLockState();
+	assert(
+		JSON.stringify(lockedScrollState) !== JSON.stringify(unlockedScrollState),
+		`Opening the modal Drawer did not lock document scrolling: ${JSON.stringify({ unlockedScrollState, lockedScrollState })}`
+	);
+	const nestedTrigger = page.getByTestId("nested-drawer-trigger");
+	await nestedTrigger.click();
+	const deeplyNestedTrigger = page.getByTestId("deeply-nested-drawer-trigger");
+	await deeplyNestedTrigger.click();
+	const drawerPopups = page.locator('[data-slot="drawer-popup"]');
+	assert(
+		(await drawerPopups.count()) === 3,
+		"Opening a third-level nested Drawer did not show all three dialogs."
+	);
+	const drawerOverlays = page.locator('[data-slot="drawer-overlay"]');
+	assert(
+		(await drawerOverlays.count()) === 3,
+		"Opening a third-level nested Drawer did not show all three backdrops."
+	);
+	await drawerOverlays.nth(2).click({ position: { x: 10, y: 10 } });
+	await drawerPopups.nth(2).waitFor({ state: "hidden" });
+	assert(
+		(await drawerPopups.nth(0).getAttribute("data-state")) === "open" &&
+			(await drawerPopups.nth(1).getAttribute("data-state")) === "open",
+		"Clicking the deepest Drawer backdrop also closed a parent Drawer."
+	);
+	assert(
+		await deeplyNestedTrigger.evaluate((element) => element === document.activeElement),
+		"Deepest Drawer backdrop dismissal did not restore focus to its trigger."
+	);
+	assert(
+		JSON.stringify(await getScrollLockState()) === JSON.stringify(lockedScrollState),
+		"Closing the deepest Drawer released the parent Drawer scroll lock."
+	);
+	await deeplyNestedTrigger.click();
+	await drawerPopups.nth(2).waitFor({ state: "visible" });
+	await page.keyboard.press("Escape");
+	await drawerPopups.nth(2).waitFor({ state: "hidden" });
+	assert(
+		(await drawerPopups.nth(0).getAttribute("data-state")) === "open" &&
+			(await drawerPopups.nth(1).getAttribute("data-state")) === "open",
+		"Escape from the deepest Drawer also closed a parent Drawer."
+	);
+	assert(
+		await deeplyNestedTrigger.evaluate((element) => element === document.activeElement),
+		"Closing the deepest Drawer did not restore focus to its trigger."
+	);
+	await page.keyboard.press("Escape");
+	await drawerPopups.nth(1).waitFor({ state: "hidden" });
+	assert(
+		(await drawerPopups.nth(0).getAttribute("data-state")) === "open",
+		"Escape from the middle Drawer also closed its parent."
+	);
+	assert(
+		await nestedTrigger.evaluate((element) => element === document.activeElement),
+		"Closing the middle Drawer did not restore focus to its trigger."
+	);
+	await page.keyboard.press("Escape");
+	await drawer.waitFor({ state: "hidden" });
+	assert(
+		await outerTrigger.evaluate((element) => element === document.activeElement),
+		"Closing the parent Drawer did not restore focus to its trigger."
+	);
+	await page.waitForFunction(
+		(unlockedState) =>
+			JSON.stringify({
+				body: getComputedStyle(document.body).overflow,
+				html: getComputedStyle(document.documentElement).overflow,
+			}) === JSON.stringify(unlockedState),
+		unlockedScrollState
+	);
+	assert(
+		JSON.stringify(await getScrollLockState()) === JSON.stringify(unlockedScrollState),
+		"Closing the final Drawer did not restore the original document scroll state."
+	);
 }
 
 async function commandDialogModal(arguments_) {
@@ -737,6 +987,8 @@ async function choiceBehavior({ page, baseUrl }) {
 }
 
 async function disclosureBehavior({ page, baseUrl }) {
+	await page.goto(baseUrl);
+	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
 	await gotoFixture(page, baseUrl);
 	const disclosure = page.getByTestId("disclosure-family");
 	await page.waitForFunction(() => {
@@ -798,6 +1050,41 @@ async function disclosureBehavior({ page, baseUrl }) {
 		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
 		"Sidebar binding did not propagate."
 	);
+	assert(
+		(await page.evaluate(() => localStorage.getItem("coss-svelte-sidebar-browser-persistence"))) ===
+			"false",
+		"Sidebar state was not persisted after a user toggle."
+	);
+	await page.reload({ waitUntil: "networkidle" });
+	await page.waitForFunction(
+		() =>
+			document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+			"collapsed"
+	);
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
+		"Sidebar did not restore its persisted collapsed state after reload."
+	);
+	await page.evaluate(() => {
+		const host = document.createElement("div");
+		host.id = "sidebar-shortcut-shadow-host";
+		const shadow = host.attachShadow({ mode: "open" });
+		shadow.innerHTML = '<input aria-label="Shadow editor">';
+		document.body.append(host);
+		shadow.querySelector("input")?.focus();
+	});
+	await page.keyboard.press("Control+B");
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
+		"Sidebar shortcut intercepted Ctrl+B from an input inside an open Shadow DOM editor."
+	);
+	await page.evaluate(() => document.getElementById("sidebar-shortcut-shadow-host")?.remove());
+	await page.keyboard.press("Control+B");
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
+		"Sidebar shortcut stopped working after focus left the Shadow DOM editor."
+	);
+	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
 }
 
 async function dateRangeBehavior({ browser, page, baseUrl }) {
@@ -1163,6 +1450,84 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	await dismiss.focus();
 	await page.keyboard.press("Enter");
 	await toast.waitFor({ state: "hidden" });
+	await page.getByTestId("toast-alert-trigger").click();
+	const alertToast = page.getByRole("alert");
+	await alertToast.waitFor();
+	assert(
+		(await alertToast.getAttribute("aria-live")) === "assertive",
+		"Assertive Toast did not expose assertive live-region politeness."
+	);
+	await alertToast.getByRole("button", { name: "Dismiss notification" }).click();
+	await alertToast.waitFor({ state: "hidden" });
+	await page.getByTestId("toast-action-trigger").click();
+	const actionToast = page.locator('[data-slot="toast"]').filter({ hasText: "Item deleted" });
+	await actionToast.getByRole("button", { name: "Undo" }).click();
+	assert(
+		(await page.getByTestId("toast-action-count").textContent())?.trim() === "1",
+		"Toast action callback did not run."
+	);
+	assert(await actionToast.isVisible(), "Using a Toast action unexpectedly dismissed the Toast.");
+	await actionToast.getByRole("button", { name: "Dismiss notification" }).click();
+	await actionToast.waitFor({ state: "hidden" });
+	await page.getByTestId("toast-stack-trigger").click();
+	const toastViewport = page.locator('[data-slot="toast-viewport"]');
+	const stackedToasts = page.locator('[data-slot="toast"]');
+	await stackedToasts.first().waitFor();
+	const stackDimensions = await toastViewport.evaluate((element) => ({
+		clientHeight: element.clientHeight,
+		scrollHeight: element.scrollHeight,
+		maxHeight: Number.parseFloat(getComputedStyle(element).maxHeight),
+	}));
+	assert(
+		stackDimensions.clientHeight <= stackDimensions.maxHeight &&
+			stackDimensions.scrollHeight > stackDimensions.clientHeight,
+		`Toast stack should stay viewport-bounded and scrollable: ${JSON.stringify(stackDimensions)}`
+	);
+	const newestStackedToast = page.getByText("Stacked fixture 24", { exact: true });
+	await page.waitForTimeout(700);
+	const newestToastBox = await newestStackedToast.boundingBox();
+	assert(newestToastBox, "The newest Toast should be present after opening the stack.");
+	const newestToastIsVisible = await newestStackedToast.evaluate((toast) => {
+		const viewport = toast.closest('[data-slot="toast-viewport"]');
+		if (!(viewport instanceof HTMLElement)) return false;
+		const toastRect = toast.getBoundingClientRect();
+		const viewportRect = viewport.getBoundingClientRect();
+		return toastRect.bottom > viewportRect.top && toastRect.top < viewportRect.bottom;
+	});
+	assert(newestToastIsVisible, "The newest Toast should be visible in an overflowing stack.");
+	const initialScrollTop = await toastViewport.evaluate((element) => element.scrollTop);
+	await page.mouse.move(
+		newestToastBox.x + newestToastBox.width / 2,
+		newestToastBox.y + newestToastBox.height / 2
+	);
+	await page.mouse.wheel(0, -1200);
+	await page.waitForTimeout(100);
+	const wheelScrollTop = await toastViewport.evaluate((element) => element.scrollTop);
+	assert(
+		wheelScrollTop !== initialScrollTop,
+		`Mouse wheel should scroll the Toast viewport, which remained at ${wheelScrollTop}.`
+	);
+	const oldestToastIsReachable = await page
+		.getByText("Stacked fixture 1", { exact: true })
+		.evaluate((toast) => {
+			const viewport = toast.closest('[data-slot="toast-viewport"]');
+			if (!(viewport instanceof HTMLElement)) return false;
+			const toastRect = toast.getBoundingClientRect();
+			const viewportRect = viewport.getBoundingClientRect();
+			return toastRect.bottom > viewportRect.top && toastRect.top < viewportRect.bottom;
+		});
+	assert(
+		oldestToastIsReachable,
+		"The oldest Toast should become visible after scrolling the overflowing stack with the mouse wheel."
+	);
+	await toastViewport
+		.getByRole("button", { name: "Dismiss notification" })
+		.evaluateAll((buttons) => {
+			buttons.forEach((button) => {
+				button.click();
+			});
+		});
+	await stackedToasts.first().waitFor({ state: "hidden" });
 
 	const reducedContext = await browser.newContext({ reducedMotion: "reduce" });
 	try {
@@ -1175,6 +1540,102 @@ async function managedFeedback({ browser, page, baseUrl }) {
 		await reducedToast.waitFor({ state: "hidden" });
 	} finally {
 		await reducedContext.close();
+	}
+
+	await trigger.click();
+	const swipeToast = page.locator('[data-slot="toast"]');
+	await swipeToast.evaluate((element) =>
+		Promise.all(element.getAnimations().map((animation) => animation.finished))
+	);
+	const bounds = await swipeToast.boundingBox();
+	assert(bounds, "Toast has no visible bounds for swipe regression.");
+	const startX = bounds.x + bounds.width / 2;
+	const centerY = bounds.y + bounds.height / 2;
+	await swipeToast.evaluate((element) => {
+		element.addEventListener(
+			"pointerdown",
+			(event) => {
+				element.dataset.testPointerId = String(event.pointerId);
+			},
+			{ once: true }
+		);
+	});
+	await page.mouse.move(startX, centerY);
+	await page.mouse.down();
+	await page.mouse.move(startX - 120, centerY, { steps: 4 });
+	await page.waitForFunction(
+		() => document.querySelector('[data-slot="toast"]')?.getAttribute("data-swiping") === "true"
+	);
+	const dragTransform = await swipeToast.evaluate((element) => element.style.transform);
+	assert(
+		dragTransform.includes("-"),
+		`Toast did not follow horizontal pointer movement: ${dragTransform}`
+	);
+	const pointerId = await swipeToast.evaluate((element) => Number(element.dataset.testPointerId));
+	await swipeToast.evaluate((element, id) => {
+		element.dispatchEvent(new PointerEvent("lostpointercapture", { bubbles: true, pointerId: id }));
+	}, pointerId);
+	await page.waitForFunction(
+		() => document.querySelector('[data-slot="toast"]')?.getAttribute("data-swiping") === "false"
+	);
+	assert(
+		(await swipeToast.getAttribute("data-swiping")) === "false",
+		"Toast continued tracking after losing pointer capture."
+	);
+	assert(
+		(await swipeToast.evaluate((element) => element.style.transform)) === "",
+		"Toast retained its drag offset after losing pointer capture."
+	);
+	await page.mouse.up();
+	await swipeToast.waitFor({ state: "visible" });
+	const retryBounds = await swipeToast.boundingBox();
+	assert(retryBounds, "Toast disappeared after a canceled swipe.");
+	const retryX = retryBounds.x + retryBounds.width / 2;
+	const retryY = retryBounds.y + retryBounds.height / 2;
+	await page.mouse.move(retryX, retryY);
+	await page.mouse.down();
+	await page.mouse.move(retryX - 120, retryY, { steps: 4 });
+	await page.mouse.up();
+	await swipeToast.waitFor({ state: "hidden" });
+
+	const touchContext = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		deviceScaleFactor: 1,
+		hasTouch: true,
+		isMobile: true,
+	});
+	try {
+		const touchPage = await touchContext.newPage();
+		await gotoFixture(touchPage, baseUrl);
+		await touchPage.getByTestId("toast-trigger").click();
+		const touchToast = touchPage.locator('[data-slot="toast"]');
+		await touchToast.waitFor();
+		await touchToast.evaluate((element) =>
+			Promise.all(element.getAnimations().map((animation) => animation.finished))
+		);
+		const touchBounds = await touchToast.boundingBox();
+		assert(touchBounds, "Mobile Toast has no visible bounds for touch dismissal.");
+		const touchStartX = Math.round(touchBounds.x + touchBounds.width * 0.75);
+		const touchY = Math.round(touchBounds.y + touchBounds.height / 2);
+		const touch = await touchContext.newCDPSession(touchPage);
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: touchStartX, y: touchY, id: 1 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await touch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: touchStartX - step * 24, y: touchY, id: 1 }],
+			});
+		}
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await touch.detach();
+		await touchToast.waitFor({ state: "hidden" });
+	} finally {
+		await touchContext.close();
 	}
 }
 
