@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Add an overridable Ctrl/Cmd+B shortcut to toggle `SidebarProvider`, while leaving editable fields and editors untouched.
 - Require a minimum travel distance before Drawer gesture velocity can dismiss it.
 - Keep the Drawer close handle responsive after a canceled drag gesture.
 - Improve destructive outline button text contrast against light backgrounds.

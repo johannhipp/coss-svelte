@@ -18,6 +18,23 @@ test("SidebarProvider owns toggle state consumed by Sidebar and SidebarTrigger",
 	expect(trigger).toHaveAttribute("aria-expanded", "false");
 });
 
+test("SidebarProvider keyboard shortcut toggles outside editable targets only", async () => {
+	const { container, getByLabelText } = render(SidebarFixture);
+	const sidebar = container.querySelector('[data-slot="sidebar"]');
+
+	await fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+	expect(sidebar).toHaveAttribute("data-state", "collapsed");
+
+	await fireEvent.keyDown(getByLabelText("Search"), { key: "b", ctrlKey: true });
+	expect(sidebar).toHaveAttribute("data-state", "collapsed");
+
+	await fireEvent.keyDown(getByLabelText("Rich text editor"), { key: "b", metaKey: true });
+	expect(sidebar).toHaveAttribute("data-state", "collapsed");
+
+	await fireEvent.keyDown(window, { key: "b", metaKey: true });
+	expect(sidebar).toHaveAttribute("data-state", "expanded");
+});
+
 test("Toast exposes a dismissible live region", async () => {
 	const { getByRole, queryByRole } = render(ToastFixture);
 	const toast = getByRole("status");
