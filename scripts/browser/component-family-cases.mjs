@@ -1142,6 +1142,43 @@ async function disclosureBehavior({ page, baseUrl }) {
 		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
 		"Sidebar shortcut stopped working after focus left the closed Shadow DOM editor."
 	);
+	const peerPage = await page.context().newPage();
+	try {
+		await gotoFixture(peerPage, baseUrl);
+		const peerSidebar = peerPage.getByLabel("Sidebar fixture");
+		await peerPage.waitForFunction(
+			() =>
+				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+				"expanded"
+		);
+		await page.getByRole("button", { name: "Toggle Sidebar" }).click();
+		await page.waitForFunction(
+			() =>
+				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+				"collapsed"
+		);
+		await peerPage.waitForFunction(
+			() =>
+				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+				"collapsed"
+		);
+		assert(
+			(await peerSidebar.getAttribute("data-state")) === "collapsed",
+			"Sidebar did not apply a persisted state change from another tab."
+		);
+		await peerPage.getByRole("button", { name: "Toggle Sidebar" }).click();
+		await page.waitForFunction(
+			() =>
+				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+				"expanded"
+		);
+		assert(
+			(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
+			"Sidebar changes made in another tab were not synchronized."
+		);
+	} finally {
+		await peerPage.close();
+	}
 	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
 }
 
