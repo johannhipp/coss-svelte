@@ -181,7 +181,7 @@ function omitButtonType(props: Record<string, unknown>): Record<string, unknown>
 		<span aria-live="polite" role="status">{notice}</span>
 		{#if showKeyboardHint && !touchInput}
 			<span class={notice ? "sr-only" : "ms-auto"} id={hintId}>
-				Enter to send <span class="px-1.5 opacity-40">/</span> Shift + Enter for a new line
+				Enter to send <span aria-hidden="true" class="px-1.5">/</span> Shift + Enter for a new line
 			</span>
 		{/if}
 	</div>

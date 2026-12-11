@@ -308,7 +308,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 										status={row.status}
 										label={DELIVERY_LABELS[row.status]}
 									/>
-									<span class={cn(row.status === "failed" && "text-destructive")}>
+									<span class={cn(row.status === "failed" && "text-destructive-foreground")}>
 										{DELIVERY_LABELS[row.status]}
 									</span>
 									{#if row.status === "failed"}

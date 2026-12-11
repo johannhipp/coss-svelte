@@ -134,7 +134,7 @@ function handleLeaveConfirm() {
 <Drawer bind:open>
 	<DrawerTrigger
 		bind:ref={triggerRef}
-		class="block max-w-full truncate text-start text-muted-foreground text-sm hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+		class="block max-w-full truncate border-0! bg-transparent! p-0! min-h-0! shadow-none! text-start text-muted-foreground text-sm font-normal hover:bg-transparent! hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
 		aria-label={`View group members: ${memberNames}`}
 	>
 		{previewNames}{activeMembers.length > 3 ? " and others" : ""}

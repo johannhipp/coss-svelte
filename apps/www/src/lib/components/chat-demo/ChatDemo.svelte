@@ -466,8 +466,8 @@ function handleReconnect() {
 			}}
 		>
 			<DrawerHeader class="shrink-0">
-				<div class="flex items-start justify-between gap-2">
-					<div class="min-w-0 flex-1">
+				<div class="flex min-w-0 items-start justify-between gap-2">
+					<div class="min-w-0 flex-1 overflow-hidden">
 						<DrawerTitle>The studio</DrawerTitle>
 						{#if scenario === "removed"}
 							<DrawerDescription>You were removed from this chat</DrawerDescription>

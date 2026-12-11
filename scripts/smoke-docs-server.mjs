@@ -149,6 +149,27 @@ try {
 		);
 	}
 
+	const [chatHtml, chatGuideHtml, chatGuideMd] = await Promise.all([
+		request(`${baseUrl}/chat`, "text/html"),
+		request(`${baseUrl}/docs/chat`, "text/html"),
+		request(`${baseUrl}/docs/chat.md`, "text/plain"),
+	]);
+	if (
+		!chatHtml.includes("Chat interfaces built to live inside your product") ||
+		!chatHtml.includes("Open full demo")
+	) {
+		throw new Error("/chat showcase HTML is missing expected Chat UI markers.");
+	}
+	if (
+		!chatGuideHtml.includes("Composer &amp; Triggers") ||
+		!chatGuideHtml.includes("Architecture")
+	) {
+		throw new Error("/docs/chat HTML is missing expected documentation sections.");
+	}
+	if (!chatGuideMd.includes("# Chat") || !chatGuideMd.includes("createChatScroll")) {
+		throw new Error("/docs/chat.md is missing expected Chat Markdown content.");
+	}
+
 	await crawlComponentRoutes(baseUrl, registryIndex);
 
 	console.log(
