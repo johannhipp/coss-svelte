@@ -662,6 +662,16 @@ async function drawerModal(arguments_) {
 			(await scrollDrawer.getAttribute("data-state")) === "open",
 			"Touch-scrolling Drawer content dismissed the Drawer."
 		);
+		await scrollRegion.evaluate(async (element) => {
+			let previous = element.scrollTop;
+			let stableFrames = 0;
+			for (let frame = 0; frame < 120 && stableFrames < 5; frame += 1) {
+				await new Promise(requestAnimationFrame);
+				const current = element.scrollTop;
+				stableFrames = Math.abs(current - previous) < 0.5 ? stableFrames + 1 : 0;
+				previous = current;
+			}
+		});
 		const scrolledOffset = await scrollRegion.evaluate((element) => {
 			element.scrollTop = 200;
 			return element.scrollTop;
@@ -775,6 +785,15 @@ async function drawerModal(arguments_) {
 			mobileRightHandleBounds.y + mobileRightHandleBounds.height / 2
 		);
 		const rightTouch = await scrollContext.newCDPSession(scrollPage);
+		await mobileRightHandle.evaluate((element) => {
+			element.addEventListener(
+				"gotpointercapture",
+				(event) => {
+					element.dataset.testCapturedPointerId = String(event.pointerId);
+				},
+				{ once: true }
+			);
+		});
 		await rightTouch.send("Input.dispatchTouchEvent", {
 			type: "touchStart",
 			touchPoints: [{ x: mobileRightHandleX, y: mobileRightHandleY, id: 5 }],
@@ -782,6 +801,52 @@ async function drawerModal(arguments_) {
 		await rightTouch.send("Input.dispatchTouchEvent", {
 			type: "touchMove",
 			touchPoints: [{ x: mobileRightHandleX + 30, y: mobileRightHandleY, id: 5 }],
+		});
+		const capturedTouchPointer = await mobileRightHandle.getAttribute(
+			"data-test-captured-pointer-id"
+		);
+		assert(capturedTouchPointer, "Mobile Drawer did not capture the touch pointer.");
+		assert(
+			(await mobileRightDrawer.evaluate((element) => element.style.transform)) ===
+				"translateX(30px)",
+			"Mobile Drawer did not track the touch before capture loss."
+		);
+		await mobileRightHandle.evaluate((element, pointerId) => {
+			element.dispatchEvent(
+				new PointerEvent("lostpointercapture", {
+					bubbles: true,
+					pointerId: Number(pointerId),
+					pointerType: "touch",
+				})
+			);
+			if (element.hasPointerCapture(Number(pointerId))) {
+				element.releasePointerCapture(Number(pointerId));
+			}
+		}, capturedTouchPointer);
+		await waitForAnimations(mobileRightDrawer);
+		const captureLossState = await mobileRightDrawer.evaluate((element) => ({
+			state: element.getAttribute("data-state"),
+			dragging: element.hasAttribute("data-dragging"),
+			transform: element.style.transform,
+		}));
+		assert(
+			captureLossState.state === "open" &&
+				!captureLossState.dragging &&
+				captureLossState.transform === "",
+			`Losing mobile pointer capture did not reset the drag while keeping the Drawer open: ${JSON.stringify(captureLossState)}`
+		);
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: mobileRightHandleX, y: mobileRightHandleY, id: 6 }],
+		});
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchMove",
+			touchPoints: [{ x: mobileRightHandleX + 30, y: mobileRightHandleY, id: 6 }],
 		});
 		assert(
 			(await mobileRightDrawer.evaluate((element) => element.style.transform)) ===
@@ -802,12 +867,12 @@ async function drawerModal(arguments_) {
 
 		await rightTouch.send("Input.dispatchTouchEvent", {
 			type: "touchStart",
-			touchPoints: [{ x: mobileRightHandleX, y: mobileRightHandleY, id: 6 }],
+			touchPoints: [{ x: mobileRightHandleX, y: mobileRightHandleY, id: 7 }],
 		});
 		for (let step = 1; step <= 6; step += 1) {
 			await rightTouch.send("Input.dispatchTouchEvent", {
 				type: "touchMove",
-				touchPoints: [{ x: mobileRightHandleX - step * 16, y: mobileRightHandleY, id: 6 }],
+				touchPoints: [{ x: mobileRightHandleX - step * 16, y: mobileRightHandleY, id: 7 }],
 			});
 		}
 		const inwardMobileTransform = await mobileRightDrawer.evaluate(
@@ -838,12 +903,12 @@ async function drawerModal(arguments_) {
 		);
 		await rightTouch.send("Input.dispatchTouchEvent", {
 			type: "touchStart",
-			touchPoints: [{ x: outwardMobileX, y: outwardMobileY, id: 7 }],
+			touchPoints: [{ x: outwardMobileX, y: outwardMobileY, id: 8 }],
 		});
 		for (let step = 1; step <= 6; step += 1) {
 			await rightTouch.send("Input.dispatchTouchEvent", {
 				type: "touchMove",
-				touchPoints: [{ x: outwardMobileX + step * 16, y: outwardMobileY, id: 7 }],
+				touchPoints: [{ x: outwardMobileX + step * 16, y: outwardMobileY, id: 8 }],
 			});
 		}
 		assert(
