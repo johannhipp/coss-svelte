@@ -21,6 +21,38 @@ let {
 	ondismiss?: () => void;
 } = $props();
 
+let swipeX = $state(0);
+let swipeStartX = 0;
+let swipeStartY = 0;
+let swipePointerId = $state<number | undefined>(undefined);
+
+function beginSwipe(event: PointerEvent) {
+	if (!dismissible || !event.isPrimary || event.button !== 0) return;
+	if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea"))
+		return;
+	swipePointerId = event.pointerId;
+	swipeStartX = event.clientX;
+	swipeStartY = event.clientY;
+	(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+}
+
+function moveSwipe(event: PointerEvent) {
+	if (event.pointerId !== swipePointerId) return;
+	swipeX = event.clientX - swipeStartX;
+}
+
+function endSwipe(event: PointerEvent) {
+	if (event.pointerId !== swipePointerId) return;
+	const deltaX = event.clientX - swipeStartX;
+	const deltaY = event.clientY - swipeStartY;
+	swipePointerId = undefined;
+	if (Math.abs(deltaX) >= 80 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+		dismiss();
+	} else {
+		swipeX = 0;
+	}
+}
+
 function dismiss() {
 	open = false;
 	ondismiss?.();
@@ -28,14 +60,36 @@ function dismiss() {
 </script>
 
 {#if open}
-	<aside data-slot="toast" class={cn("cn-toast", className)} role="status" aria-live="polite" {...rest}>
+	<aside
+		data-slot="toast"
+		data-swiping={swipePointerId !== undefined}
+		class={cn("cn-toast", className)}
+		role="status"
+		aria-live="polite"
+		style:transform={swipeX === 0 ? undefined : `translateX(${swipeX}px)`}
+		onpointerdown={beginSwipe}
+		onpointermove={moveSwipe}
+		onpointerup={endSwipe}
+		onpointercancel={() => {
+			swipePointerId = undefined;
+			swipeX = 0;
+		}}
+		{...rest}
+	>
 		<strong>{title}</strong>
 		{#if description}
 			<p>{description}</p>
 		{/if}
 		{@render children?.()}
 		{#if dismissible}
-			<button class="cn-toast-close" type="button" aria-label={closeLabel} onclick={dismiss}>×</button>
+			<button
+				class="cn-toast-close"
+				type="button"
+				aria-label={closeLabel}
+				onpointerdown={(event) => event.stopPropagation()}
+				onpointerup={(event) => event.stopPropagation()}
+				onclick={dismiss}>×</button
+			>
 		{/if}
 	</aside>
 {/if}

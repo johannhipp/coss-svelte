@@ -1147,6 +1147,23 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	} finally {
 		await reducedContext.close();
 	}
+
+	await trigger.click();
+	const swipeToast = page.locator('[data-slot="toast"]');
+	const bounds = await swipeToast.boundingBox();
+	assert(bounds, "Toast has no visible bounds for swipe regression.");
+	const startX = bounds.x + bounds.width / 2;
+	const centerY = bounds.y + bounds.height / 2;
+	await page.mouse.move(startX, centerY);
+	await page.mouse.down();
+	await page.mouse.move(startX - 120, centerY, { steps: 4 });
+	const dragTransform = await swipeToast.evaluate((element) => element.style.transform);
+	assert(
+		dragTransform.includes("-"),
+		`Toast did not follow horizontal pointer movement: ${dragTransform}`
+	);
+	await page.mouse.up();
+	await swipeToast.waitFor({ state: "hidden" });
 }
 
 async function actionBehavior({ page, baseUrl }) {

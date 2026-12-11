@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Support horizontal swipe dismissal for Toast notifications.
 - Remove the `DotMatrixText` component.
 - Promote `Drawer`, `Sidebar`, and `Toast` to stable first-party components.
 - Add `toastManager.promise` for loading, success, and error notification transitions.
