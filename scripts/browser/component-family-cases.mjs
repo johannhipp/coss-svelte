@@ -1176,6 +1176,30 @@ async function disclosureBehavior({ page, baseUrl }) {
 			(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
 			"Sidebar changes made in another tab were not synchronized."
 		);
+		await page.getByRole("button", { name: "Toggle Sidebar" }).click();
+		await page.waitForFunction(
+			() =>
+				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+				"collapsed"
+		);
+		await peerPage.waitForFunction(
+			() =>
+				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+				"collapsed"
+		);
+		await peerPage.evaluate(() =>
+			localStorage.removeItem("coss-svelte-sidebar-browser-persistence")
+		);
+		await page.waitForFunction(
+			() =>
+				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+				"expanded"
+		);
+		await peerPage.waitForFunction(
+			() =>
+				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+				"expanded"
+		);
 	} finally {
 		await peerPage.close();
 	}
