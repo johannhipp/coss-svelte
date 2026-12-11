@@ -110,8 +110,11 @@ function handlePointerUp(
 	dragState = null;
 	const elapsed = Math.max(1, performance.now() - startTime);
 	const velocity = distance / elapsed;
+	const proportionalThreshold = popup.getBoundingClientRect().height * 0.35;
 	const shouldClose =
-		distance >= 72 || distance >= popup.getBoundingClientRect().height * 0.35 || velocity > 0.11;
+		distance >= 72 ||
+		(proportionalThreshold > 0 && distance >= proportionalThreshold) ||
+		(distance >= 24 && velocity > 0.11);
 
 	releasePointer(event.currentTarget, event.pointerId);
 	resetDrag(popup);
