@@ -12,5 +12,7 @@ import SidebarTrigger from "../src/components/SidebarTrigger.svelte";
 			{/snippet}
 		</Sidebar>
 		<SidebarTrigger />
+		<input aria-label="Search" />
+		<div contenteditable="true" aria-label="Rich text editor"></div>
 	{/snippet}
 </SidebarProvider>
