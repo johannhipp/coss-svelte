@@ -106,9 +106,37 @@ function add(options: ToastOptions) {
 	return id;
 }
 
+function update(
+	id: string,
+	options: Partial<Pick<ToastOptions, "title" | "description" | "duration" | "dismissible">>
+) {
+	const current = get(toasts);
+	const existing = current.find((toast) => toast.id === id);
+	if (!existing) return false;
+
+	const next = { ...existing, ...options };
+	toasts.set(current.map((toast) => (toast.id === id ? next : toast)));
+
+	if (options.duration !== undefined) {
+		const timer = timers.get(id);
+		if (timer) clearTimeout(timer.handle);
+		timers.delete(id);
+		const paused = pausedTimers.get(id);
+		if (next.duration > 0) {
+			if (paused) paused.remaining = next.duration;
+			else scheduleClose(id, next.duration);
+		} else {
+			pausedTimers.delete(id);
+		}
+	}
+
+	return true;
+}
+
 export const toastManager = {
 	subscribe: toasts.subscribe,
 	add,
+	update,
 	close,
 	pause,
 	resume,
