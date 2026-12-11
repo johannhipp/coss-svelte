@@ -477,6 +477,23 @@ async function drawerModal(arguments_) {
 		(await drawerPopups.count()) === 2,
 		"Opening the nested Drawer did not show both dialogs."
 	);
+	const drawerOverlays = page.locator('[data-slot="drawer-overlay"]');
+	assert(
+		(await drawerOverlays.count()) === 2,
+		"Opening the nested Drawer did not show both backdrops."
+	);
+	await drawerOverlays.nth(1).click({ position: { x: 10, y: 10 } });
+	await drawerPopups.nth(1).waitFor({ state: "hidden" });
+	assert(
+		(await drawer.getAttribute("data-state")) === "open",
+		"Clicking the nested Drawer backdrop also closed its parent."
+	);
+	assert(
+		await nestedTrigger.evaluate((element) => element === document.activeElement),
+		"Backdrop dismissal did not restore focus to the nested Drawer trigger."
+	);
+	await nestedTrigger.click();
+	await drawerPopups.nth(1).waitFor({ state: "visible" });
 	await page.keyboard.press("Escape");
 	await drawerPopups.nth(1).waitFor({ state: "hidden" });
 	assert(
