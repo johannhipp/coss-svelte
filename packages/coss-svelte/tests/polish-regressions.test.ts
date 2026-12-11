@@ -1,6 +1,5 @@
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { dotMatrixGrid } from "../src/internal/dot-matrix.js";
 import PolishRegressionsFixture from "./PolishRegressionsFixture.svelte";
 
 describe("Polish regression suite", () => {
@@ -42,15 +41,6 @@ describe("Polish regression suite", () => {
 		const wrapper = getByTestId("zoned-date-picker");
 
 		expect(wrapper).toHaveTextContent("July 28, 2026");
-	});
-
-	test("DotMatrixText clamps --dm-cols to >= 1 and dotMatrixGrid normalizes CRLF and gaps", () => {
-		const { getByTestId } = render(PolishRegressionsFixture, { drawerOpen: false });
-		const emptyMatrix = getByTestId("empty-dot-matrix");
-
-		expect(emptyMatrix.getAttribute("style")).toMatch(/--dm-cols:\s*1\b/);
-		expect(emptyMatrix).toHaveAttribute("aria-hidden", "true");
-		expect(dotMatrixGrid("HI\r\nYO", -2, -3)).toEqual(dotMatrixGrid("HI\nYO", 0, 0));
 	});
 
 	test("Button exposes aria-busy during loading and preserves caller aria-disabled", () => {

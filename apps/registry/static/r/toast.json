@@ -47,7 +47,7 @@
 		"--cn-radius": "0.5rem"
 	},
 	"meta": {
-		"status": "experimental",
+		"status": "stable",
 		"foundation": "custom",
 		"particlePriority": "later",
 		"slug": "toast",
