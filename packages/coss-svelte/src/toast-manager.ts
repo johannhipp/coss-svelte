@@ -8,6 +8,15 @@ export type ToastOptions = {
 	dismissible?: boolean;
 };
 
+export type ToastMessage = Pick<ToastOptions, "title"> &
+	Partial<Pick<ToastOptions, "description" | "duration" | "dismissible">>;
+
+export type ToastPromiseOptions<T> = {
+	loading: ToastMessage;
+	success: ToastMessage | ((value: T) => ToastMessage);
+	error: ToastMessage | ((error: unknown) => ToastMessage);
+};
+
 export type ToastData = {
 	id: string;
 	title: string;
@@ -133,10 +142,28 @@ function update(
 	return true;
 }
 
+function promise<T>(value: PromiseLike<T>, options: ToastPromiseOptions<T>): Promise<T> {
+	const id = add({ ...options.loading, duration: options.loading.duration ?? 0 });
+	return Promise.resolve(value).then(
+		(result) => {
+			const message =
+				typeof options.success === "function" ? options.success(result) : options.success;
+			update(id, { ...message, duration: message.duration ?? 5000 });
+			return result;
+		},
+		(reason: unknown) => {
+			const message = typeof options.error === "function" ? options.error(reason) : options.error;
+			update(id, { ...message, duration: message.duration ?? 5000 });
+			throw reason;
+		}
+	);
+}
+
 export const toastManager = {
 	subscribe: toasts.subscribe,
 	add,
 	update,
+	promise,
 	close,
 	pause,
 	resume,

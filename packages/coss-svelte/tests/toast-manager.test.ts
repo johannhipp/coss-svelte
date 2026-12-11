@@ -127,3 +127,33 @@ test("update resets duration and retains a paused interaction state", () => {
 	vi.advanceTimersByTime(1);
 	expect(current).toEqual([]);
 });
+
+test("promise transitions its loading toast to success and returns the original value", async () => {
+	const result = await toastManager.promise(Promise.resolve("42"), {
+		loading: { title: "Saving", description: "Please wait" },
+		success: (value) => ({ title: "Saved", description: `Record ${value} saved` }),
+		error: { title: "Save failed" },
+	});
+	expect(result).toBe("42");
+	expect(current).toHaveLength(1);
+	expect(current[0]).toMatchObject({
+		title: "Saved",
+		description: "Record 42 saved",
+		duration: 5000,
+	});
+	vi.advanceTimersByTime(5000);
+	expect(current).toEqual([]);
+});
+
+test("promise shows its error message and preserves the rejection", async () => {
+	const error = new Error("offline");
+	await expect(
+		toastManager.promise(Promise.reject(error), {
+			loading: { title: "Submitting" },
+			success: { title: "Submitted" },
+			error: (reason) => ({ title: "Submission failed", description: String(reason) }),
+		})
+	).rejects.toBe(error);
+	expect(current).toHaveLength(1);
+	expect(current[0]).toMatchObject({ title: "Submission failed", description: error.toString() });
+});
