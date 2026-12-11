@@ -51,6 +51,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 	Drawer,
+	DrawerCreateHandle,
 	DrawerDescription,
 	DrawerPopup,
 	DrawerTitle,
@@ -370,6 +371,7 @@ function openFixtureToast() {
 						if (drawerPreventOutside) event.preventDefault();
 					}}
 				>
+					<DrawerCreateHandle data-testid="drawer-handle" />
 					<DrawerTitle>Drawer fixture</DrawerTitle>
 					<DrawerDescription>Drawer backdrop behavior.</DrawerDescription>
 					<Button data-testid="drawer-content-action">Drawer content action</Button>

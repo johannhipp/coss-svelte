@@ -310,7 +310,7 @@ async function exerciseModal({ browser, page, baseUrl }, name) {
 		openChanges += 1;
 		await modalTransition(page, name, trigger, popup, openChanges, completedChanges);
 		await assertModalPortal(page, name, popup, configuration.portal);
-		await popup.click({ position: { x: 20, y: 20 } });
+		await popup.click({ position: { x: 20, y: name === "drawer" ? 56 : 20 } });
 		await waitForFixtureState(page, `${name}-state`, `open:${openChanges}:${completedChanges}`);
 		await overlay.click({ position: { x: 6, y: 6 } });
 		await waitForFixtureState(page, `${name}-state`, `open:${openChanges}:${completedChanges}`);
@@ -329,7 +329,7 @@ async function exerciseModal({ browser, page, baseUrl }, name) {
 	openChanges += 1;
 	await modalTransition(page, name, trigger, popup, openChanges, completedChanges);
 	await assertModalPortal(page, name, popup, configuration.portal);
-	await popup.click({ position: { x: 20, y: 20 } });
+	await popup.click({ position: { x: 20, y: name === "drawer" ? 56 : 20 } });
 	await waitForFixtureState(page, `${name}-state`, `open:${openChanges}:${completedChanges}`);
 	await overlay.click({ position: { x: 6, y: 6 } });
 	await popup.waitFor({ state: "hidden" });
@@ -416,6 +416,29 @@ async function sheetModal(arguments_) {
 
 async function drawerModal(arguments_) {
 	await exerciseModal(arguments_, "drawer");
+	const { page, baseUrl } = arguments_;
+	await gotoFixture(page, baseUrl);
+	await page.getByTestId("drawer-trigger").click();
+	const drawer = page.locator('[data-slot="drawer-popup"]');
+	const handle = page.getByTestId("drawer-handle");
+	await drawer.waitFor();
+	const bounds = await handle.boundingBox();
+	assert(bounds, "Drawer handle has no browser geometry.");
+	await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 + 24);
+	await handle.evaluate((element) => {
+		element.dispatchEvent(
+			new PointerEvent("pointercancel", { bubbles: true, pointerId: 1, pointerType: "mouse" })
+		);
+	});
+	await page.mouse.up();
+	assert(
+		(await drawer.getAttribute("data-state")) === "open",
+		"Canceling a Drawer drag unexpectedly closed it."
+	);
+	await handle.click();
+	await drawer.waitFor({ state: "hidden" });
 }
 
 async function commandDialogModal(arguments_) {
@@ -1150,6 +1173,9 @@ async function managedFeedback({ browser, page, baseUrl }) {
 
 	await trigger.click();
 	const swipeToast = page.locator('[data-slot="toast"]');
+	await swipeToast.evaluate((element) =>
+		Promise.all(element.getAnimations().map((animation) => animation.finished))
+	);
 	const bounds = await swipeToast.boundingBox();
 	assert(bounds, "Toast has no visible bounds for swipe regression.");
 	const startX = bounds.x + bounds.width / 2;
@@ -1157,6 +1183,9 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	await page.mouse.move(startX, centerY);
 	await page.mouse.down();
 	await page.mouse.move(startX - 120, centerY, { steps: 4 });
+	await page.waitForFunction(
+		() => document.querySelector('[data-slot="toast"]')?.getAttribute("data-swiping") === "true"
+	);
 	const dragTransform = await swipeToast.evaluate((element) => element.style.transform);
 	assert(
 		dragTransform.includes("-"),

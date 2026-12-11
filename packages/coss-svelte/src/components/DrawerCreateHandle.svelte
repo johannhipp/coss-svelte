@@ -134,9 +134,11 @@ function handlePointerCancel(
 	userPointerCancel?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	const { popup, moved } = dragState;
+	const { popup } = dragState;
 	dragState = null;
-	suppressNextClick = moved;
+	// A canceled gesture has no corresponding click to suppress. Leaving this set
+	// would eat the next deliberate activation of the close handle.
+	suppressNextClick = false;
 	releasePointer(event.currentTarget, event.pointerId);
 	resetDrag(popup);
 }
@@ -147,9 +149,9 @@ function handleLostPointerCapture(
 	userLostPointerCapture?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	const { popup, moved } = dragState;
+	const { popup } = dragState;
 	dragState = null;
-	suppressNextClick = moved;
+	suppressNextClick = false;
 	resetDrag(popup);
 }
 

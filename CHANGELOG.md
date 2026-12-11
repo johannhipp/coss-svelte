@@ -6,6 +6,8 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Keep the Drawer close handle responsive after a canceled drag gesture.
+- Improve destructive outline button text contrast against light backgrounds.
 - Support horizontal swipe dismissal for Toast notifications.
 - Remove the `DotMatrixText` component.
 - Promote `Drawer`, `Sidebar`, and `Toast` to stable first-party components.
