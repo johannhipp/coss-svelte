@@ -662,6 +662,41 @@ async function drawerModal(arguments_) {
 			(await scrollDrawer.getAttribute("data-state")) === "open",
 			"Touch-scrolling Drawer content dismissed the Drawer."
 		);
+		const scrolledOffset = await scrollRegion.evaluate((element) => {
+			element.scrollTop = 200;
+			return element.scrollTop;
+		});
+		assert(
+			scrolledOffset > 0,
+			"Drawer content did not reach a scrollable offset for reverse scrolling."
+		);
+		const reverseScrollTouch = await scrollContext.newCDPSession(scrollPage);
+		const reverseTouchX = Math.round(scrollBounds.x + scrollBounds.width / 2);
+		const reverseTouchStartY = Math.round(scrollBounds.y + scrollBounds.height / 2);
+		await reverseScrollTouch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: reverseTouchX, y: reverseTouchStartY, id: 4 }],
+		});
+		for (let step = 1; step <= 4; step += 1) {
+			await reverseScrollTouch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: reverseTouchX, y: reverseTouchStartY + step * 20, id: 4 }],
+			});
+		}
+		await reverseScrollTouch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await reverseScrollTouch.detach();
+		const reverseScrollOffset = await scrollRegion.evaluate((element) => element.scrollTop);
+		assert(
+			reverseScrollOffset < scrolledOffset && reverseScrollOffset >= 0,
+			`Touch-scrolling back toward the top of Drawer content did not scroll normally: ${reverseScrollOffset}`
+		);
+		assert(
+			(await scrollDrawer.getAttribute("data-state")) === "open",
+			"Reverse-scrolling Drawer content started a dismiss gesture."
+		);
 		const touchHandle = scrollPage.getByTestId("drawer-handle");
 		const touchHandleBounds = await touchHandle.boundingBox();
 		assert(touchHandleBounds, "Drawer handle has no mobile touch geometry.");
