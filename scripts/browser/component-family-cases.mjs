@@ -779,10 +779,35 @@ async function drawerModal(arguments_) {
 			type: "touchStart",
 			touchPoints: [{ x: mobileRightHandleX, y: mobileRightHandleY, id: 5 }],
 		});
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchMove",
+			touchPoints: [{ x: mobileRightHandleX + 30, y: mobileRightHandleY, id: 5 }],
+		});
+		assert(
+			(await mobileRightDrawer.evaluate((element) => element.style.transform)) ===
+				"translateX(30px)",
+			"Mobile Drawer did not track the touch before cancellation."
+		);
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchCancel",
+			touchPoints: [],
+		});
+		await waitForAnimations(mobileRightDrawer);
+		assert(
+			(await mobileRightDrawer.getAttribute("data-state")) === "open" &&
+				!(await mobileRightDrawer.getAttribute("data-dragging")) &&
+				(await mobileRightDrawer.evaluate((element) => element.style.transform)) === "",
+			"Canceling a real mobile Drawer touch did not reset the gesture while leaving the drawer open."
+		);
+
+		await rightTouch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: mobileRightHandleX, y: mobileRightHandleY, id: 6 }],
+		});
 		for (let step = 1; step <= 6; step += 1) {
 			await rightTouch.send("Input.dispatchTouchEvent", {
 				type: "touchMove",
-				touchPoints: [{ x: mobileRightHandleX - step * 16, y: mobileRightHandleY, id: 5 }],
+				touchPoints: [{ x: mobileRightHandleX - step * 16, y: mobileRightHandleY, id: 6 }],
 			});
 		}
 		const inwardMobileTransform = await mobileRightDrawer.evaluate(
@@ -813,12 +838,12 @@ async function drawerModal(arguments_) {
 		);
 		await rightTouch.send("Input.dispatchTouchEvent", {
 			type: "touchStart",
-			touchPoints: [{ x: outwardMobileX, y: outwardMobileY, id: 6 }],
+			touchPoints: [{ x: outwardMobileX, y: outwardMobileY, id: 7 }],
 		});
 		for (let step = 1; step <= 6; step += 1) {
 			await rightTouch.send("Input.dispatchTouchEvent", {
 				type: "touchMove",
-				touchPoints: [{ x: outwardMobileX + step * 16, y: outwardMobileY, id: 6 }],
+				touchPoints: [{ x: outwardMobileX + step * 16, y: outwardMobileY, id: 7 }],
 			});
 		}
 		assert(
