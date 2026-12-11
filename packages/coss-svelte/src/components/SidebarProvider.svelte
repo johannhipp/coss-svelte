@@ -140,15 +140,25 @@ $effect(() => {
 			return;
 		}
 
-		const isEditing = event
-			.composedPath()
-			.some(
-				(target) =>
-					target instanceof Element &&
-					target.matches(
-						'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
-					)
+		const isEditing = event.composedPath().some((target) => {
+			if (!(target instanceof Element)) return false;
+
+			if (
+				target.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')
+			) {
+				return true;
+			}
+
+			// Closed shadow roots retarget events to their host and hide that host's
+			// shadowRoot. Restrict the focus-within fallback to this retargeted host;
+			// ordinary light-DOM descendants inside custom elements remain shortcut-safe.
+			return (
+				target === event.target &&
+				target.localName.includes("-") &&
+				target.shadowRoot === null &&
+				target.matches(":focus-within")
 			);
+		});
 		if (isEditing) {
 			return;
 		}
