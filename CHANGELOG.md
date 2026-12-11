@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Keep the newest Toast visible when the notification stack overflows, while allowing older notifications to be reached by scrolling.
 - Keep large Toast stacks within the viewport and scrollable so older notifications remain reachable.
 - Support accessible action buttons in managed and standalone Toast notifications.
 - Allow Toast notifications to select polite or assertive live-region announcements.

@@ -1411,12 +1411,42 @@ async function managedFeedback({ browser, page, baseUrl }) {
 			stackDimensions.scrollHeight > stackDimensions.clientHeight,
 		`Toast stack should stay viewport-bounded and scrollable: ${JSON.stringify(stackDimensions)}`
 	);
-	await toastViewport.evaluate((element) => {
-		element.scrollTop = -element.scrollHeight;
+	const newestStackedToast = page.getByText("Stacked fixture 24", { exact: true });
+	await page.waitForTimeout(700);
+	const newestToastBox = await newestStackedToast.boundingBox();
+	assert(newestToastBox, "The newest Toast should be present after opening the stack.");
+	const newestToastIsVisible = await newestStackedToast.evaluate((toast) => {
+		const viewport = toast.closest('[data-slot="toast-viewport"]');
+		if (!(viewport instanceof HTMLElement)) return false;
+		const toastRect = toast.getBoundingClientRect();
+		const viewportRect = viewport.getBoundingClientRect();
+		return toastRect.bottom > viewportRect.top && toastRect.top < viewportRect.bottom;
 	});
+	assert(newestToastIsVisible, "The newest Toast should be visible in an overflowing stack.");
+	const initialScrollTop = await toastViewport.evaluate((element) => element.scrollTop);
+	await page.mouse.move(
+		newestToastBox.x + newestToastBox.width / 2,
+		newestToastBox.y + newestToastBox.height / 2
+	);
+	await page.mouse.wheel(0, -1200);
+	await page.waitForTimeout(100);
+	const wheelScrollTop = await toastViewport.evaluate((element) => element.scrollTop);
 	assert(
-		await page.getByText("Stacked fixture 1", { exact: true }).isVisible(),
-		"The oldest Toast should remain reachable by scrolling an overflowing stack."
+		wheelScrollTop !== initialScrollTop,
+		`Mouse wheel should scroll the Toast viewport, which remained at ${wheelScrollTop}.`
+	);
+	const oldestToastIsReachable = await page
+		.getByText("Stacked fixture 1", { exact: true })
+		.evaluate((toast) => {
+			const viewport = toast.closest('[data-slot="toast-viewport"]');
+			if (!(viewport instanceof HTMLElement)) return false;
+			const toastRect = toast.getBoundingClientRect();
+			const viewportRect = viewport.getBoundingClientRect();
+			return toastRect.bottom > viewportRect.top && toastRect.top < viewportRect.bottom;
+		});
+	assert(
+		oldestToastIsReachable,
+		"The oldest Toast should become visible after scrolling the overflowing stack with the mouse wheel."
 	);
 	await toastViewport
 		.getByRole("button", { name: "Dismiss notification" })
