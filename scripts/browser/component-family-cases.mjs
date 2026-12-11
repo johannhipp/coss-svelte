@@ -1427,6 +1427,46 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	await page.mouse.move(retryX - 120, retryY, { steps: 4 });
 	await page.mouse.up();
 	await swipeToast.waitFor({ state: "hidden" });
+
+	const touchContext = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		deviceScaleFactor: 1,
+		hasTouch: true,
+		isMobile: true,
+	});
+	try {
+		const touchPage = await touchContext.newPage();
+		await gotoFixture(touchPage, baseUrl);
+		await touchPage.getByTestId("toast-trigger").click();
+		const touchToast = touchPage.locator('[data-slot="toast"]');
+		await touchToast.waitFor();
+		await touchToast.evaluate((element) =>
+			Promise.all(element.getAnimations().map((animation) => animation.finished))
+		);
+		const touchBounds = await touchToast.boundingBox();
+		assert(touchBounds, "Mobile Toast has no visible bounds for touch dismissal.");
+		const touchStartX = Math.round(touchBounds.x + touchBounds.width * 0.75);
+		const touchY = Math.round(touchBounds.y + touchBounds.height / 2);
+		const touch = await touchContext.newCDPSession(touchPage);
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: touchStartX, y: touchY, id: 1 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await touch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: touchStartX - step * 24, y: touchY, id: 1 }],
+			});
+		}
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await touch.detach();
+		await touchToast.waitFor({ state: "hidden" });
+	} finally {
+		await touchContext.close();
+	}
 }
 
 async function actionBehavior({ page, baseUrl }) {
