@@ -27,13 +27,18 @@ let swipeStartY = 0;
 let swipePointerId = $state<number | undefined>(undefined);
 
 function beginSwipe(event: PointerEvent) {
-	if (!dismissible || !event.isPrimary || event.button !== 0) return;
+	if (!dismissible || swipePointerId !== undefined || !event.isPrimary || event.button !== 0)
+		return;
 	if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea"))
 		return;
 	swipePointerId = event.pointerId;
 	swipeStartX = event.clientX;
 	swipeStartY = event.clientY;
-	(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+	try {
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+	} catch {
+		// Synthetic pointer events used by test harnesses cannot be captured.
+	}
 }
 
 function moveSwipe(event: PointerEvent) {
@@ -53,6 +58,12 @@ function endSwipe(event: PointerEvent) {
 	}
 }
 
+function cancelSwipe(event: PointerEvent) {
+	if (event.pointerId !== swipePointerId) return;
+	swipePointerId = undefined;
+	swipeX = 0;
+}
+
 function dismiss() {
 	open = false;
 	ondismiss?.();
@@ -70,10 +81,8 @@ function dismiss() {
 		onpointerdown={beginSwipe}
 		onpointermove={moveSwipe}
 		onpointerup={endSwipe}
-		onpointercancel={() => {
-			swipePointerId = undefined;
-			swipeX = 0;
-		}}
+		onpointercancel={cancelSwipe}
+		onlostpointercapture={cancelSwipe}
 		{...rest}
 	>
 		<strong>{title}</strong>

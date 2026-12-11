@@ -45,6 +45,36 @@ test("Toast exposes a dismissible live region", async () => {
 	expect(queryByRole("status")).not.toBeInTheDocument();
 });
 
+test("Toast swipe capture loss cancels only the active pointer and clears its offset", async () => {
+	const { getByRole } = render(ToastFixture);
+	const toast = getByRole("status");
+
+	await fireEvent.pointerDown(toast, {
+		pointerId: 7,
+		pointerType: "touch",
+		button: 0,
+		isPrimary: true,
+		clientX: 100,
+		clientY: 20,
+	});
+	await fireEvent.pointerMove(toast, { pointerId: 7, clientX: 160, clientY: 22 });
+	expect(toast).toHaveAttribute("data-swiping", "true");
+	expect(toast.style.transform).toBe("translateX(60px)");
+
+	await fireEvent.pointerCancel(toast, { pointerId: 8 });
+	expect(toast).toHaveAttribute("data-swiping", "true");
+
+	await fireEvent(
+		toast,
+		Object.assign(new Event("lostpointercapture", { bubbles: true }), { pointerId: 7 })
+	);
+	expect(toast).toHaveAttribute("data-swiping", "false");
+	expect(toast.style.transform).toBe("");
+	await fireEvent.pointerMove(toast, { pointerId: 7, clientX: 220, clientY: 22 });
+	await fireEvent.pointerUp(toast, { pointerId: 7, clientX: 220, clientY: 22 });
+	expect(toast).toBeInTheDocument();
+});
+
 test("ToastProvider renders notifications added through toastManager", async () => {
 	const { getByRole, queryByRole } = render(ToastManagerFixture);
 
