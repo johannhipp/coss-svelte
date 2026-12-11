@@ -33,6 +33,14 @@ test("generated IDs preserve existing custom-ID toasts and their lifetimes", () 
 	expect(current.map(({ title }) => title)).toEqual(["Persistent"]);
 });
 
+test("Toast politeness defaults to polite and can be updated to assertive", () => {
+	const id = toastManager.add({ id: "live-region", title: "Saved", duration: 0 });
+	expect(current).toEqual([expect.objectContaining({ id, politeness: "polite" })]);
+
+	expect(toastManager.update(id, { politeness: "assertive" })).toBe(true);
+	expect(current).toEqual([expect.objectContaining({ id, politeness: "assertive" })]);
+});
+
 test("replacing a timed toast with a persistent toast cancels its timer", () => {
 	toastManager.add({ id: "same", title: "Timed", duration: 100 });
 	vi.advanceTimersByTime(50);

@@ -7,6 +7,7 @@ let {
 	description = "",
 	open = $bindable(true),
 	dismissible = true,
+	politeness = "polite",
 	closeLabel = "Dismiss notification",
 	ondismiss,
 	class: className = "",
@@ -17,6 +18,7 @@ let {
 	description?: string;
 	open?: boolean;
 	dismissible?: boolean;
+	politeness?: "polite" | "assertive";
 	closeLabel?: string;
 	ondismiss?: () => void;
 } = $props();
@@ -75,8 +77,8 @@ function dismiss() {
 		data-slot="toast"
 		data-swiping={swipePointerId !== undefined}
 		class={cn("cn-toast", className)}
-		role="status"
-		aria-live="polite"
+		role={politeness === "assertive" ? "alert" : "status"}
+		aria-live={politeness}
 		style:transform={swipeX === 0 ? undefined : `translateX(${swipeX}px)`}
 		onpointerdown={beginSwipe}
 		onpointermove={moveSwipe}

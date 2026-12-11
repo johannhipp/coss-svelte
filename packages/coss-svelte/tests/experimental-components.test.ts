@@ -181,4 +181,7 @@ test("ToastProvider renders notifications added through toastManager", async () 
 
 	await fireEvent.click(getByRole("button", { name: "Dismiss notification" }));
 	expect(queryByRole("status")).not.toBeInTheDocument();
+
+	await fireEvent.click(getByRole("button", { name: "Assertive Toast" }));
+	expect(getByRole("alert")).toHaveAttribute("aria-live", "assertive");
 });
