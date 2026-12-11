@@ -645,7 +645,34 @@ async function drawerModal(arguments_) {
 		for (let step = 1; step <= 6; step += 1) {
 			await handleTouch.send("Input.dispatchTouchEvent", {
 				type: "touchMove",
-				touchPoints: [{ x: handleTouchX, y: handleTouchStartY + step * 20, id: 2 }],
+				touchPoints: [{ x: handleTouchX + step * 20, y: handleTouchStartY, id: 2 }],
+			});
+		}
+		const crossAxisTouchTransform = await scrollDrawer.evaluate(
+			(element) => element.style.transform
+		);
+		assert(
+			crossAxisTouchTransform === "translateY(0px)",
+			`A mobile cross-axis gesture moved a bottom Drawer: ${crossAxisTouchTransform}`
+		);
+		await handleTouch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await scrollDrawer.waitFor({ state: "visible" });
+		assert(
+			(await scrollDrawer.getAttribute("data-state")) === "open",
+			"A horizontal mobile touch gesture on a bottom Drawer handle triggered the close button."
+		);
+
+		await handleTouch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: handleTouchX, y: handleTouchStartY, id: 3 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await handleTouch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: handleTouchX, y: handleTouchStartY + step * 20, id: 3 }],
 			});
 		}
 		await handleTouch.send("Input.dispatchTouchEvent", {
