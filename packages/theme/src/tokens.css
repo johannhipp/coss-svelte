@@ -1,6 +1,11 @@
 :root {
 	color-scheme: light;
 	--radius: 0.625rem;
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+	--radius-2xl: calc(var(--radius) + 8px);
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -56,14 +61,20 @@
 	--cn-warning-surface: color-mix(in srgb, var(--warning) 8%, transparent);
 	--cn-info: var(--info-foreground);
 	--cn-info-surface: color-mix(in srgb, var(--info) 8%, transparent);
+	--cn-success: var(--success-foreground);
+	--cn-success-surface: color-mix(in srgb, var(--success) 8%, transparent);
 	--cn-radius: var(--radius-lg);
 	--cn-radius-sm: var(--radius-md);
-	--cn-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 0 rgb(0 0 0 / 0.04) inset;
-	--font-sans:
+	--cn-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 -1px 0 rgb(0 0 0 / 0.04) inset;
+	--cn-shadow-floating: 0 16px 48px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.06);
+	--cn-font-sans:
 		"Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
 		"Segoe UI", sans-serif;
-	--font-mono: "Geist Mono", "SFMono-Regular", Consolas, monospace;
-	--font-heading: var(--font-sans);
+	--cn-font-mono: "Geist Mono Variable", "Geist Mono", "SFMono-Regular", Consolas, monospace;
+	--cn-font-heading: var(--cn-font-sans);
+	--font-sans: var(--cn-font-sans);
+	--font-mono: var(--cn-font-mono);
+	--font-heading: var(--cn-font-heading);
 	color: var(--cn-foreground);
 	background: var(--cn-background);
 	font-family: var(--font-sans);
@@ -85,7 +96,7 @@
 	--muted-foreground: color-mix(in srgb, var(--color-neutral-500) 80%, var(--color-white));
 	--accent: color-mix(in srgb, var(--color-white) 4%, transparent);
 	--accent-foreground: var(--color-neutral-100);
-	--destructive: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
+	--destructive: var(--color-red-600);
 	--destructive-foreground: var(--color-red-400);
 	--info: var(--color-blue-500);
 	--info-foreground: var(--color-blue-400);
@@ -101,7 +112,7 @@
 	--sidebar-accent: color-mix(in srgb, var(--color-white) 4%, transparent);
 	--sidebar-accent-foreground: var(--color-neutral-100);
 	--sidebar-border: color-mix(in srgb, var(--color-white) 5%, transparent);
-	--sidebar-ring: var(--color-neutral-400);
+	--sidebar-ring: var(--ring);
 	--code: color-mix(in srgb, var(--background) 98%, var(--color-white));
 	--code-foreground: var(--foreground);
 	--code-highlight: color-mix(in srgb, var(--color-white) 4%, transparent);
@@ -123,5 +134,12 @@
 	--cn-warning-surface: color-mix(in srgb, var(--warning) 14%, transparent);
 	--cn-info: var(--info-foreground);
 	--cn-info-surface: color-mix(in srgb, var(--info) 14%, transparent);
-	--cn-shadow: 0 1px 2px rgb(0 0 0 / 0.38), 0 -1px 0 rgb(255 255 255 / 0.04) inset;
+	--cn-success: var(--success-foreground);
+	--cn-success-surface: color-mix(in srgb, var(--success) 14%, transparent);
+	--cn-shadow: 0 1px 2px rgb(0 0 0 / 0.38), 0 1px 0 rgb(255 255 255 / 0.05) inset;
+	--cn-shadow-floating:
+		0 20px 60px rgb(0 0 0 / 0.52), 0 1px 2px rgb(0 0 0 / 0.32),
+		0 1px 0 rgb(255 255 255 / 0.06) inset;
+	color: var(--cn-foreground);
+	background: var(--cn-background);
 }
