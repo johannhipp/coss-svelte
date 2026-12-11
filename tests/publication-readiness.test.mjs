@@ -119,18 +119,25 @@ test("tracked content does not reference upstream coss domains", async () => {
 	assert.deepEqual(offenders, [], "all coss links should stay within coss-svelte");
 });
 
-test("ci validates the repo without publishing to npm", async () => {
-	const workflowPath = ".github/workflows/ci.yml";
-	assert.equal(existsSync(workflowPath), true, "CI workflow exists");
+test("repository replaces GitHub CI with a changed-files pre-commit hook without publishing to npm", async () => {
+	assert.equal(existsSync(".github/workflows/ci.yml"), false, "CI workflow is removed");
 
-	const workflow = await readFile(workflowPath, "utf8");
-	assert.match(workflow, /pnpm install --frozen-lockfile/);
-	assert.match(workflow, /playwright install --with-deps chromium/);
-	assert.match(workflow, /pnpm release:check/);
-	assert.doesNotMatch(workflow, /\bnpm publish\b/);
-	assert.doesNotMatch(workflow, /\bpnpm publish\b/);
+	const cloudflareWorkflowPath = ".github/workflows/cloudflare.yml";
+	if (existsSync(cloudflareWorkflowPath)) {
+		const cloudflareWorkflow = await readFile(cloudflareWorkflowPath, "utf8");
+		assert.doesNotMatch(cloudflareWorkflow, /\bnpm publish\b/);
+		assert.doesNotMatch(cloudflareWorkflow, /\bpnpm publish\b/);
+	}
+
+	const preCommitHookPath = ".githooks/pre-commit";
+	assert.equal(existsSync(preCommitHookPath), true, "pre-commit hook exists");
+	const preCommitHook = await readFile(preCommitHookPath, "utf8");
+	assert.match(preCommitHook, /scripts\/check-changed\.mjs/);
 
 	const rootPackage = await readJson("package.json");
+	assert.equal(rootPackage.scripts.prepare, "node scripts/setup-githooks.mjs");
+	assert.equal(rootPackage.scripts["check:changed"], "node scripts/check-changed.mjs --staged");
+	assert.equal(rootPackage.scripts["check:pr"], "node scripts/check-changed.mjs --pr");
 	assert.equal(rootPackage.scripts["pack:dry-run"], "node scripts/check-package-tarballs.mjs");
 	assert.equal(
 		rootPackage.scripts["test:consumer"],
