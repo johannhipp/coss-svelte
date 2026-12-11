@@ -467,7 +467,12 @@ async function drawerModal(arguments_) {
 	await page.mouse.up();
 	await drawer.waitFor({ state: "hidden" });
 
-	const scrollContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+	const scrollContext = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		deviceScaleFactor: 1,
+		hasTouch: true,
+		isMobile: true,
+	});
 	try {
 		const scrollPage = await scrollContext.newPage();
 		await gotoFixture(scrollPage, baseUrl);
@@ -488,6 +493,37 @@ async function drawerModal(arguments_) {
 		assert(
 			(await scrollDrawer.getAttribute("data-state")) === "open",
 			"Scrolling Drawer content started a dismiss gesture."
+		);
+		await scrollRegion.evaluate((element) => {
+			element.scrollTop = 0;
+		});
+		await scrollPage.waitForFunction(
+			() => document.querySelector('[data-testid="drawer-scroll-region"]')?.scrollTop === 0
+		);
+		const touch = await scrollContext.newCDPSession(scrollPage);
+		const touchX = Math.round(scrollBounds.x + scrollBounds.width / 2);
+		const touchStartY = Math.round(scrollBounds.y + scrollBounds.height * 0.75);
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: touchX, y: touchStartY, id: 1 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await touch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: touchX, y: touchStartY - step * 24, id: 1 }],
+			});
+		}
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await touch.detach();
+		await scrollPage.waitForFunction(
+			() => document.querySelector('[data-testid="drawer-scroll-region"]')?.scrollTop > 0
+		);
+		assert(
+			(await scrollDrawer.getAttribute("data-state")) === "open",
+			"Touch-scrolling Drawer content dismissed the Drawer."
 		);
 	} finally {
 		await scrollContext.close();
