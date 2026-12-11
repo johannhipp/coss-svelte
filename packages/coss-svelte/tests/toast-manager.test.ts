@@ -61,6 +61,14 @@ test("manual close cancels the timer", () => {
 	expect(current).toEqual([]);
 });
 
+test("durations beyond the platform timeout limit do not overflow", () => {
+	const id = toastManager.add({ title: "Long lived", duration: 2_147_483_648 });
+	vi.advanceTimersByTime(2_147_483_647);
+	expect(current).toEqual([expect.objectContaining({ id, title: "Long lived" })]);
+	vi.advanceTimersByTime(1);
+	expect(current).toEqual([]);
+});
+
 test("replacing one toast preserves independent timers and order", () => {
 	toastManager.add({ id: "first", title: "First", duration: 100 });
 	toastManager.add({ id: "second", title: "Second", duration: 200 });
