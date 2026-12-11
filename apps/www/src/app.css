@@ -477,6 +477,12 @@
 		}
 	}
 
+	.docs-preview-surface[data-preview-slug="sidebar"] {
+		padding: 0;
+		align-items: stretch;
+		justify-content: stretch;
+	}
+
 	.docs-code-token-comment {
 		color: var(--muted-foreground);
 		font-style: italic;
