@@ -839,6 +839,12 @@ async function drawerModal(arguments_) {
 			type: "touchEnd",
 			touchPoints: [],
 		});
+		assert(
+			(await mobileRightDrawer.getAttribute("data-state")) === "open" &&
+				!(await mobileRightDrawer.getAttribute("data-dragging")) &&
+				(await mobileRightDrawer.evaluate((element) => element.style.transform)) === "",
+			"Ending a touch after pointer capture loss dismissed the Drawer or left a stale drag."
+		);
 
 		await rightTouch.send("Input.dispatchTouchEvent", {
 			type: "touchStart",
