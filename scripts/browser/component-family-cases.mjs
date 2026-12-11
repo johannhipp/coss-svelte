@@ -454,6 +454,18 @@ async function drawerModal(arguments_) {
 	await page.mouse.move(handleX, handleY + 100);
 	await page.mouse.up();
 	await drawer.waitFor({ state: "hidden" });
+	await page.getByTestId("drawer-trigger").click();
+	await drawer.waitFor({ state: "visible" });
+	const reopenedHandleBounds = await handle.boundingBox();
+	assert(reopenedHandleBounds, "Drawer handle has no browser geometry after reopening.");
+	const reopenedHandleX = reopenedHandleBounds.x + reopenedHandleBounds.width / 2;
+	const reopenedHandleY = reopenedHandleBounds.y + reopenedHandleBounds.height / 2;
+	await page.mouse.move(reopenedHandleX, reopenedHandleY);
+	await page.mouse.down();
+	await page.mouse.move(reopenedHandleX, reopenedHandleY + 24);
+	await page.keyboard.press("Escape");
+	await page.mouse.up();
+	await drawer.waitFor({ state: "hidden" });
 }
 
 async function commandDialogModal(arguments_) {
