@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Restore SidebarProvider state when its `storageKey` changes instead of writing stale state into the new key.
 - Allow SidebarProvider open state to opt in to SSR-safe localStorage persistence with `storageKey`.
 - Clear Toast swipe state when its active pointer is canceled or capture is lost.
 - Keep server-side Toast manager calls from storing notifications across rendered requests; notification lifecycle remains client-only.

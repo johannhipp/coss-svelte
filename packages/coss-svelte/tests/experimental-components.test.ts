@@ -58,6 +58,23 @@ test("SidebarProvider optionally restores and persists its open state", async ()
 	localStorage.removeItem(storageKey);
 });
 
+test("SidebarProvider restores the selected storage key when its key changes", async () => {
+	const storageKey = "coss-svelte-sidebar-switch-test";
+	localStorage.setItem(storageKey, "false");
+	localStorage.setItem(`${storageKey}-next`, "true");
+	const view = render(SidebarFixture, { props: { storageKey, defaultOpen: true } });
+	const sidebar = view.container.querySelector('[data-slot="sidebar"]');
+
+	await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "collapsed"));
+	await fireEvent.click(view.getByRole("button", { name: "Switch storage key" }));
+	await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "expanded"));
+	expect(localStorage.getItem(`${storageKey}-next`)).toBe("true");
+
+	view.unmount();
+	localStorage.removeItem(storageKey);
+	localStorage.removeItem(`${storageKey}-next`);
+});
+
 test("Toast exposes a dismissible live region", async () => {
 	const { getByRole, queryByRole } = render(ToastFixture);
 	const toast = getByRole("status");

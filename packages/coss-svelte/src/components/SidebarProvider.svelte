@@ -24,21 +24,13 @@ let {
 
 let sidebarState = $derived(open ? "expanded" : "collapsed");
 let persistenceReady = $state(false);
+let activeStorageKey: string | undefined;
 
 function toggle() {
 	open = !open;
 }
 
 onMount(() => {
-	if (storageKey) {
-		try {
-			const persistedOpen = window.localStorage.getItem(storageKey);
-			if (persistedOpen === "true") open = true;
-			if (persistedOpen === "false") open = false;
-		} catch {
-			// Storage may be disabled by the browser or the current document's policy.
-		}
-	}
 	persistenceReady = true;
 
 	if (!keyboardShortcut) return;
@@ -73,9 +65,32 @@ onMount(() => {
 });
 
 $effect(() => {
-	if (!persistenceReady || !storageKey) return;
+	if (!persistenceReady) return;
+	const currentOpen = open;
+	if (!storageKey) {
+		activeStorageKey = undefined;
+		return;
+	}
+	if (activeStorageKey !== storageKey) {
+		activeStorageKey = storageKey;
+		try {
+			const persistedOpen = window.localStorage.getItem(storageKey);
+			if (persistedOpen === "true") {
+				open = true;
+				return;
+			}
+			if (persistedOpen === "false") {
+				open = false;
+				return;
+			}
+			window.localStorage.setItem(storageKey, String(currentOpen));
+		} catch {
+			// Storage may be disabled by the browser or the current document's policy.
+		}
+		return;
+	}
 	try {
-		window.localStorage.setItem(storageKey, String(open));
+		window.localStorage.setItem(storageKey, String(currentOpen));
 	} catch {
 		// Keep the in-memory state usable when storage is unavailable or full.
 	}
