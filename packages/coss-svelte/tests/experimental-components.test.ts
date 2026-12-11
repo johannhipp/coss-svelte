@@ -110,6 +110,28 @@ test("SidebarProvider restores the selected storage key when its key changes", a
 	});
 });
 
+test("SidebarProvider resets to its default when persisted storage is removed in another tab", async () => {
+	await withMockStorage(async (storage) => {
+		const storageKey = "coss-svelte-sidebar-storage-removal-test";
+		storage.setItem(storageKey, "true");
+		const view = render(SidebarFixture, { props: { storageKey, defaultOpen: false } });
+		const sidebar = view.container.querySelector('[data-slot="sidebar"]');
+
+		await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "expanded"));
+		const storageEvent = new Event("storage");
+		Object.defineProperties(storageEvent, {
+			key: { value: storageKey },
+			newValue: { value: null },
+			storageArea: { value: storage },
+		});
+		window.dispatchEvent(storageEvent);
+
+		await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "collapsed"));
+		expect(storage.getItem(storageKey)).toBe("false");
+		view.unmount();
+	});
+});
+
 test("SidebarProvider remains interactive when localStorage is unavailable", async () => {
 	const originalDescriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
 	Object.defineProperty(window, "localStorage", { configurable: true, value: undefined });
