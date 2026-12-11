@@ -1,13 +1,19 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { NativeProps } from "../internal/props.js";
-import { getSidebarContext } from "../internal/sidebar-context.svelte.js";
+import { getSidebarContext, setSidebarSideContext } from "../internal/sidebar-context.svelte.js";
 import { cn } from "../utils.js";
+import Sheet from "./Sheet.svelte";
+import SheetDescription from "./SheetDescription.svelte";
+import SheetPopup from "./SheetPopup.svelte";
+import SheetTitle from "./SheetTitle.svelte";
 
 type SidebarItem = string | { label?: string; href?: string };
 type Props = NativeProps & {
 	items?: SidebarItem[];
 	label?: string;
+	mobileTitle?: string;
+	mobileDescription?: string;
 	side?: "left" | "right";
 	variant?: "sidebar" | "floating" | "inset";
 	collapsible?: "offcanvas" | "icon" | "none";
@@ -18,6 +24,8 @@ type Props = NativeProps & {
 let {
 	items = [],
 	label = "Sidebar",
+	mobileTitle = "Sidebar",
+	mobileDescription = "Displays the mobile sidebar navigation.",
 	side = "left",
 	variant = "sidebar",
 	collapsible = "offcanvas",
@@ -27,21 +35,15 @@ let {
 	...rest
 }: Props = $props();
 
+setSidebarSideContext(() => side);
+
 const sidebar = getSidebarContext();
-let effectiveState = $derived(sidebar ? (sidebar.open ? "expanded" : "collapsed") : state);
+let effectiveState = $derived(
+	collapsible === "none" ? "expanded" : sidebar ? sidebar.state : state
+);
 </script>
 
-<aside
-	data-slot="sidebar"
-	data-sidebar="sidebar"
-	data-side={side}
-	data-variant={variant}
-	data-collapsible={collapsible}
-	data-state={effectiveState}
-	class={cn("cn-sidebar", className)}
-	aria-label={label}
-	{...rest}
->
+{#snippet sidebarBody()}
 	{#if items.length}
 		<nav class="cn-sidebar-legacy-nav">
 			{#each items as item}
@@ -51,4 +53,43 @@ let effectiveState = $derived(sidebar ? (sidebar.open ? "expanded" : "collapsed"
 		</nav>
 	{/if}
 	{@render children?.()}
-</aside>
+{/snippet}
+
+{#if sidebar?.isMobile && collapsible !== "none"}
+	<Sheet open={sidebar.openMobile} onOpenChange={(next) => sidebar.setOpenMobile(next)}>
+		<SheetPopup {side} showCloseButton={false} class="cn-sidebar-mobile-sheet">
+			<div class="sr-only">
+				<SheetTitle>{mobileTitle}</SheetTitle>
+				<SheetDescription>{mobileDescription}</SheetDescription>
+			</div>
+			<aside
+				data-slot="sidebar"
+				data-sidebar="sidebar"
+				data-mobile="true"
+				data-side={side}
+				data-variant={variant}
+				data-collapsible={collapsible}
+				data-state="expanded"
+				class={cn("cn-sidebar cn-sidebar-mobile-panel", className)}
+				aria-label={label}
+				{...rest}
+			>
+				{@render sidebarBody()}
+			</aside>
+		</SheetPopup>
+	</Sheet>
+{:else}
+	<aside
+		data-slot="sidebar"
+		data-sidebar="sidebar"
+		data-side={side}
+		data-variant={variant}
+		data-collapsible={collapsible}
+		data-state={effectiveState}
+		class={cn("cn-sidebar", className)}
+		aria-label={label}
+		{...rest}
+	>
+		{@render sidebarBody()}
+	</aside>
+{/if}

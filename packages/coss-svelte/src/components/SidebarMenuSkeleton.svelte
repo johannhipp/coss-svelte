@@ -2,9 +2,12 @@
 import type { NativeProps } from "../internal/props.js";
 import { cn } from "../utils.js";
 
-type Props = NativeProps & { showIcon?: boolean };
+type Props = NativeProps & {
+	showIcon?: boolean;
+	width?: string;
+};
 
-let { showIcon = false, class: className = "", ...rest }: Props = $props();
+let { showIcon = false, width, class: className = "", ...rest }: Props = $props();
 </script>
 
 <div
@@ -16,5 +19,9 @@ let { showIcon = false, class: className = "", ...rest }: Props = $props();
 	{#if showIcon}
 		<span data-sidebar="menu-skeleton-icon" class="cn-sidebar-menu-skeleton-icon"></span>
 	{/if}
-	<span data-sidebar="menu-skeleton-text" class="cn-sidebar-menu-skeleton-text"></span>
+	<span
+		data-sidebar="menu-skeleton-text"
+		class="cn-sidebar-menu-skeleton-text"
+		style={width ? `--skeleton-width: ${width};` : undefined}
+	></span>
 </div>

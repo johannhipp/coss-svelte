@@ -1199,7 +1199,7 @@ export const componentMetadata = Object.freeze({
 		slug: "sidebar",
 		title: "Sidebar",
 		firstImplementationPass:
-			"Experimental in 0.2.0: the compound sidebar and controlled collapsed state are available; responsive drawer behavior and persisted layout state are not yet complete.",
+			"Experimental in 0.2.0: full compound sidebar, useSidebar(), Cmd/Ctrl+B shortcut, icon-mode tooltips, inset/floating variants, optional cookie persistence, and responsive mobile Sheet drawer.",
 		primitive: "Collapsible + native navigation",
 		tier: "compound primitive",
 		foundation: "compound",

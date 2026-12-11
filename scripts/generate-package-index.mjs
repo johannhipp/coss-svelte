@@ -38,6 +38,7 @@ const generated = `${[
 	"	experimentalComponents,",
 	"	stableComponents,",
 	'} from "./metadata.js";',
+	'export * from "./sidebar-utils.js";',
 	'export { toastManager } from "./toast-manager.js";',
 	'export { cn } from "./utils.js";',
 ].join("\n")}\n`;

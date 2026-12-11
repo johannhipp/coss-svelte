@@ -319,13 +319,32 @@ const customPropsByElement = {
 	Separator: ["orientation"],
 	Sheet: ["open", "side", "trigger", "title", "description"],
 	SheetPopup: ["side", "portalProps"],
-	Sidebar: ["items", "label", "side", "variant", "collapsible", "state"],
+	Sidebar: [
+		"items",
+		"label",
+		"mobileTitle",
+		"mobileDescription",
+		"side",
+		"variant",
+		"collapsible",
+		"state",
+	],
 	SidebarGroupAction: ["type"],
+	SidebarInput: ["value"],
 	SidebarMenuAction: ["type", "showOnHover"],
-	SidebarMenuButton: ["href", "type", "isActive", "size", "variant"],
-	SidebarMenuSkeleton: ["showIcon"],
-	SidebarMenuSubButton: ["href", "isActive", "size"],
-	SidebarProvider: ["defaultOpen", "open"],
+	SidebarMenuButton: ["href", "type", "isActive", "size", "variant", "tooltip"],
+	SidebarMenuSkeleton: ["showIcon", "width"],
+	SidebarProvider: [
+		"defaultOpen",
+		"open",
+		"onOpenChange",
+		"openMobile",
+		"onOpenMobileChange",
+		"mobileBreakpoint",
+		"keyboardShortcut",
+		"cookieName",
+		"cookieMaxAge",
+	],
 	SidebarRail: ["type"],
 	SidebarTrigger: ["type"],
 	Slider: ["type", "value", "min", "max", "step"],
@@ -827,13 +846,69 @@ const propOverridesByElement = {
 	Select: { placeholder: { default: '"Select"' }, type: { default: '"single"' } },
 	Sidebar: {
 		label: { default: '"Sidebar"' },
+		mobileTitle: {
+			default: '"Sidebar"',
+			description: "Accessible sheet title announced when the sidebar opens on mobile viewports.",
+		},
+		mobileDescription: {
+			default: '"Displays the mobile sidebar navigation."',
+			description:
+				"Accessible sheet description announced when the sidebar opens on mobile viewports.",
+		},
 		side: { default: '"left"' },
 		state: { default: '"expanded"' },
 		variant: { default: '"sidebar"' },
 	},
-	SidebarMenuButton: { href: { default: "undefined" } },
+	SidebarInput: { value: { default: undefined } },
+	SidebarMenuButton: {
+		href: { default: "undefined" },
+		tooltip: {
+			default: "undefined",
+			description:
+				"Tooltip label shown automatically when the sidebar is collapsed to icons on desktop.",
+		},
+	},
+	SidebarMenuSkeleton: {
+		width: {
+			default: "undefined",
+			description: "Optional CSS width override applied to the skeleton text line.",
+		},
+	},
 	SidebarMenuSubButton: { href: { default: '"#"' }, size: { default: '"md"' } },
-	SidebarProvider: { defaultOpen: { default: "true" }, open: { default: "defaultOpen" } },
+	SidebarProvider: {
+		defaultOpen: { default: "true" },
+		open: { default: "defaultOpen" },
+		onOpenChange: {
+			description: "Callback invoked whenever the desktop expanded state changes.",
+		},
+		openMobile: {
+			default: "false",
+			description:
+				"Controls whether the mobile sidebar sheet is open. Bindable with `bind:openMobile`.",
+		},
+		onOpenMobileChange: {
+			description: "Callback invoked whenever the mobile sidebar sheet open state changes.",
+		},
+		mobileBreakpoint: {
+			default: "768",
+			description:
+				"Viewport width threshold in pixels below which the sidebar renders inside a Sheet.",
+		},
+		keyboardShortcut: {
+			default: '"b"',
+			description:
+				"Modifier key letter (`Cmd/Ctrl + key`) that toggles the sidebar, or `false` to disable.",
+		},
+		cookieName: {
+			default: "false",
+			description:
+				"Cookie name used to persist expanded/collapsed state across reloads, or `false` to disable.",
+		},
+		cookieMaxAge: {
+			default: "604800",
+			description: "Lifetime in seconds for the persisted sidebar state cookie.",
+		},
+	},
 	Slider: { type: { default: '"single"' } },
 	Switch: { id: { default: "useId()" } },
 	Tabs: { value: { default: '"tab-1"' }, tabs: { default: '["Overview", "Details"]' } },

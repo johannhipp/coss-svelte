@@ -9037,7 +9037,7 @@ export const componentApiReference = {
 			name: "Sidebar",
 			description: "A collapsible side panel for navigation and secondary content.",
 			inherited: {
-				label: "Svelte <aside> attributes",
+				label: "Svelte <nav> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [
@@ -9053,6 +9053,22 @@ export const componentApiReference = {
 					type: "string",
 					default: '"Sidebar"',
 					description: "Accessible label or fallback visible label for the control.",
+					bindable: false,
+				},
+				{
+					name: "mobileTitle",
+					type: "string",
+					default: '"Sidebar"',
+					description:
+						"Accessible sheet title announced when the sidebar opens on mobile viewports.",
+					bindable: false,
+				},
+				{
+					name: "mobileDescription",
+					type: "string",
+					default: '"Displays the mobile sidebar navigation."',
+					description:
+						"Accessible sheet description announced when the sidebar opens on mobile viewports.",
 					bindable: false,
 				},
 				{
@@ -9235,7 +9251,14 @@ export const componentApiReference = {
 				label: "Svelte <input> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
-			props: [],
+			props: [
+				{
+					name: "value",
+					type: "any",
+					description: "Current value for the component. Bind with `bind:value` when supported.",
+					bindable: true,
+				},
+			],
 			facts: [
 				{
 					name: "children",
@@ -9243,7 +9266,7 @@ export const componentApiReference = {
 					bindable: false,
 				},
 			],
-			bindings: [],
+			bindings: ["value"],
 			signatures: [],
 		},
 		{
@@ -9376,6 +9399,14 @@ export const componentApiReference = {
 					description: "Visual variant for the component.",
 					bindable: false,
 				},
+				{
+					name: "tooltip",
+					type: "string",
+					default: "undefined",
+					description:
+						"Tooltip label shown automatically when the sidebar is collapsed to icons on desktop.",
+					bindable: false,
+				},
 			],
 			facts: [
 				{
@@ -9420,6 +9451,13 @@ export const componentApiReference = {
 					description: "Shows the icon placeholder in the sidebar skeleton row.",
 					bindable: false,
 				},
+				{
+					name: "width",
+					type: "string",
+					default: "undefined",
+					description: "Optional CSS width override applied to the skeleton text line.",
+					bindable: false,
+				},
 			],
 			facts: [
 				{
@@ -9456,29 +9494,7 @@ export const componentApiReference = {
 				label: "Svelte <a> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
-			props: [
-				{
-					name: "href",
-					type: "string",
-					default: '"#"',
-					description: "Renders the component as a link target when provided.",
-					bindable: false,
-				},
-				{
-					name: "isActive",
-					type: "boolean",
-					default: "false",
-					description: "Marks the item as the current or selected navigation target.",
-					bindable: false,
-				},
-				{
-					name: "size",
-					type: '"md" | "sm" | "lg"',
-					default: '"md"',
-					description: "Size variant for the component.",
-					bindable: false,
-				},
-			],
+			props: [],
 			facts: [
 				{
 					name: "children",
@@ -9529,6 +9545,57 @@ export const componentApiReference = {
 					description: "Open state for the popup or disclosure. Bind with `bind:open`.",
 					bindable: true,
 				},
+				{
+					name: "onOpenChange",
+					type: "((open: boolean) => void)",
+					description: "Callback invoked whenever the desktop expanded state changes.",
+					bindable: false,
+				},
+				{
+					name: "openMobile",
+					type: "boolean",
+					default: "false",
+					description:
+						"Controls whether the mobile sidebar sheet is open. Bindable with `bind:openMobile`.",
+					bindable: true,
+				},
+				{
+					name: "onOpenMobileChange",
+					type: "((open: boolean) => void)",
+					description: "Callback invoked whenever the mobile sidebar sheet open state changes.",
+					bindable: false,
+				},
+				{
+					name: "mobileBreakpoint",
+					type: "number",
+					default: "768",
+					description:
+						"Viewport width threshold in pixels below which the sidebar renders inside a Sheet.",
+					bindable: false,
+				},
+				{
+					name: "keyboardShortcut",
+					type: "string | false",
+					default: '"b"',
+					description:
+						"Modifier key letter (`Cmd/Ctrl + key`) that toggles the sidebar, or `false` to disable.",
+					bindable: false,
+				},
+				{
+					name: "cookieName",
+					type: "string | false",
+					default: "false",
+					description:
+						"Cookie name used to persist expanded/collapsed state across reloads, or `false` to disable.",
+					bindable: false,
+				},
+				{
+					name: "cookieMaxAge",
+					type: "number",
+					default: "604800",
+					description: "Lifetime in seconds for the persisted sidebar state cookie.",
+					bindable: false,
+				},
 			],
 			facts: [
 				{
@@ -9537,7 +9604,7 @@ export const componentApiReference = {
 					bindable: false,
 				},
 			],
-			bindings: ["open"],
+			bindings: ["open", "openMobile"],
 			signatures: [],
 		},
 		{
