@@ -18,11 +18,16 @@ let {
 } = $props();
 let selected = $state("preview");
 let hasCode = $derived(Boolean(code?.trim()));
+
+$effect(() => {
+	void slug;
+	selected = "preview";
+});
 </script>
 
 <Tabs
 	bind:value={selected}
-	class="docs-component-preview-tabs mt-4 mb-12"
+	class="docs-component-preview-tabs scroll-mt-20 mt-4 mb-12"
 	id="preview"
 	data-preview-tabs={slug}
 >

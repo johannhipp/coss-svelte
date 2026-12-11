@@ -143,8 +143,13 @@ function updateSelectedParticleSlugs(nextSlugs: string[]) {
 	void goto(`${nextUrl.pathname}${nextUrl.search}`, {
 		keepFocus: true,
 		noScroll: true,
-		replaceState: false,
+		replaceState: true,
 	});
+}
+
+function clearFilters() {
+	query = "";
+	updateSelectedParticleSlugs([]);
 }
 
 $effect(() => {
@@ -167,19 +172,19 @@ onDestroy(() => {
 			class="!w-full"
 			onValueChange={handleSelectedParticleSlugsChange}
 		>
-			<div class="flex min-h-13 items-center gap-1.5 rounded-xl border border-border bg-card p-1.5 px-3 shadow-sm">
-				<Search class="size-4.5 shrink-0 text-muted-foreground" strokeWidth={2.25} />
+			<div class="flex min-h-13 items-center gap-1.5 rounded-xl border border-border bg-card p-1.5 px-3 shadow-sm transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/25">
+				<Search class="size-4.5 shrink-0 text-muted-foreground" strokeWidth={2.25} aria-hidden="true" />
 				<div class="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-					{#each selectedParticles as particle}
+					{#each selectedParticles as particle (particle.slug)}
 						<button
-							class="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-muted px-1.5 font-medium text-foreground text-xs"
+							class="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-border bg-muted px-1.5 font-medium text-foreground text-xs transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
 							type="button"
 							aria-label={`Remove ${particle.title} filter`}
 							onclick={() => toggleParticle(particle.slug)}
 						>
-							<Tag class="size-3 shrink-0 text-muted-foreground" strokeWidth={2.25} />
+							<Tag class="size-3 shrink-0 text-muted-foreground" strokeWidth={2.25} aria-hidden="true" />
 							{particle.title}
-							<X class="size-3" strokeWidth={2.25} />
+							<X class="size-3" strokeWidth={2.25} aria-hidden="true" />
 						</button>
 					{/each}
 					<label class="sr-only" for="particle-search">Search particles</label>
@@ -188,6 +193,7 @@ onDestroy(() => {
 						id="particle-search"
 						class="!min-h-7 !h-7 !min-w-28 !flex-1 !border-0 !bg-transparent !px-1 !text-sm !shadow-none !outline-none placeholder:text-muted-foreground"
 						type="search"
+						placeholder="Filter by component..."
 						showTrigger={false}
 						aria-label="Search particles"
 						aria-controls={particleFilterPopupId}
@@ -218,14 +224,14 @@ onDestroy(() => {
 				<ComboboxList>
 					<ComboboxGroup>
 						<ComboboxGroupLabel>Filter particles</ComboboxGroupLabel>
-						{#each matchingParticleOptions as option, index}
+						{#each matchingParticleOptions as option, index (option.value)}
 							<ComboboxItem
 								value={option.value}
 								label={option.label}
 								tabindex={index === 0 ? 0 : -1}
 								class="min-h-9 font-medium"
 							>
-								<Tag class="size-4 shrink-0" strokeWidth={2.25} />
+								<Tag class="size-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
 								<span class="truncate">{option.label}</span>
 							</ComboboxItem>
 						{/each}
@@ -241,15 +247,15 @@ onDestroy(() => {
 		class="grid flex-1 items-stretch gap-9 pb-12 lg:grid-cols-2 lg:gap-6 xl:gap-9"
 		aria-label="Local particles"
 	>
-		{#each filteredParticles as particle}
+		{#each filteredParticles as particle (particle.slug)}
 			<article class="relative flex min-w-0" aria-labelledby={`${particle.slug}-particle-title`}>
-				<Card class="w-full after:pointer-events-none after:absolute after:-inset-[5px] after:-z-1 after:rounded-[calc(var(--radius-xl)+4px)] after:border after:border-border/60">
+				<Card class="w-full after:pointer-events-none after:absolute after:-inset-[5px] after:-z-1 after:rounded-[calc(var(--radius-xl)+5px)] after:border after:border-border/60">
 					<CardPanel class="flex min-h-44 flex-1 items-center justify-center overflow-x-auto bg-background p-5 lg:px-8 lg:py-10">
 						<ComponentPreviewRenderer slug={particle.slug} />
 					</CardPanel>
 					<CardFooter class="flex min-h-12 items-center gap-3 border-border border-t bg-muted/35 p-2.5">
 						<p class="flex min-w-0 flex-1 gap-1.5 truncate text-muted-foreground text-xs">
-							<Info class="mt-0.5 size-3.5 shrink-0" strokeWidth={2.25} />
+							<Info class="mt-0.5 size-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
 							<span class="truncate">{particle.description}</span>
 						</p>
 						<div class="flex shrink-0 items-center gap-1.5">
@@ -257,17 +263,28 @@ onDestroy(() => {
 								size="icon-sm"
 								variant="outline"
 								type="button"
-								aria-label="Copy Registry URL"
+								aria-label={copiedParticle === particle.slug ? "Copied Registry URL" : "Copy Registry URL"}
 								title="Copy Registry URL"
-								aria-live="polite"
 								onclick={() => copyRegistryUrl(particle)}
 							>
-								{#if copiedParticle === particle.slug}
-									<Check size={15} strokeWidth={2.25} />
-								{:else}
-									<Link2 size={15} strokeWidth={2.25} />
-								{/if}
+								<span class="docs-copy-icon-stack" aria-hidden="true">
+									<span
+										class="docs-copy-icon"
+										data-visible={copiedParticle === particle.slug ? "false" : "true"}
+									>
+										<Link2 size={15} strokeWidth={2.25} aria-hidden="true" />
+									</span>
+									<span
+										class="docs-copy-icon"
+										data-visible={copiedParticle === particle.slug ? "true" : "false"}
+									>
+										<Check size={15} strokeWidth={2.25} aria-hidden="true" />
+									</span>
+								</span>
 							</Button>
+							<span class="sr-only" aria-live="polite">
+								{copiedParticle === particle.slug ? `Copied ${particle.title} registry URL` : ""}
+							</span>
 							<Button size="sm" variant="outline" href={particle.href}>View code</Button>
 						</div>
 					</CardFooter>
@@ -280,5 +297,10 @@ onDestroy(() => {
 	<div class="rounded-xl border border-border bg-card px-6 py-12 text-center">
 		<p class="font-medium text-foreground">No particles found for the selected filters</p>
 		<p class="mt-2 text-muted-foreground text-sm">Try another component or clear the search field.</p>
+		<div class="mt-4">
+			<Button size="sm" variant="outline" type="button" onclick={clearFilters}>
+				Clear filters
+			</Button>
+		</div>
 	</div>
 {/if}

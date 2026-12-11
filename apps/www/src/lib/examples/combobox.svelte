@@ -3,8 +3,8 @@ import { Combobox } from "coss-svelte";
 </script>
 
 <Combobox
-	aria-label="Select a item"
-	placeholder="Select a item…"
+	aria-label="Select an item"
+	placeholder="Select an item…"
 	options={[
 		"Apple",
 		"Banana",

@@ -1,6 +1,8 @@
 <script>
 import ContentPage from "$lib/components/docs/content-page.svelte";
+import { getContentMarkdown } from "$lib/docs/markdown.js";
 
+const markdown = getContentMarkdown("introduction");
 const toc = [
 	{ href: "#why", title: "Why?" },
 	{ href: "#built-on-bits-ui", title: "Built on Bits UI" },
@@ -25,6 +27,7 @@ const toc = [
 	title="Introduction"
 	description="coss-svelte is a Svelte 5-native component library inspired by coss. Built for SvelteKit apps and built on top of Bits UI."
 	descriptionContent={introDescription}
+	{markdown}
 	{toc}
 >
 	<div class="docs-intro-flow">

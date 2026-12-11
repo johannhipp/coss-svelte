@@ -14,6 +14,10 @@ const toc = [
 
 <svelte:head>
 	<title>Skills - coss-svelte</title>
+	<meta
+		name="description"
+		content="Install coss-svelte knowledge into AI coding agents so they can implement the Svelte component surface correctly."
+	/>
 </svelte:head>
 
 <ContentPage

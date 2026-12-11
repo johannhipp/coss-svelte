@@ -15,6 +15,10 @@ const toc = [
 
 <svelte:head>
 	<title>LLMs - coss-svelte</title>
+	<meta
+		name="description"
+		content="A generated map of the current coss-svelte component, API, example, registry, and skill surface for coding agents."
+	/>
 </svelte:head>
 
 <ContentPage

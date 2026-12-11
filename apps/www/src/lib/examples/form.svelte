@@ -8,13 +8,17 @@ let submittedValue = $state("");
 
 async function handleSubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
 	event.preventDefault();
+	const formData = new FormData(event.currentTarget);
 	invalid = !email.includes("@");
 	if (invalid) return;
 
 	loading = true;
-	await new Promise((resolve) => setTimeout(resolve, 800));
-	submittedValue = String(new FormData(event.currentTarget).get("email") ?? "");
-	loading = false;
+	try {
+		await new Promise((resolve) => setTimeout(resolve, 800));
+		submittedValue = String(formData.get("email") ?? "");
+	} finally {
+		loading = false;
+	}
 }
 </script>
 

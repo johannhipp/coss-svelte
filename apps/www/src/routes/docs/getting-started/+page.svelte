@@ -24,6 +24,10 @@ const toc = [
 
 <svelte:head>
 	<title>Getting Started - coss-svelte</title>
+	<meta
+		name="description"
+		content="Install coss-svelte, its shared theme, and Bits UI in a Svelte 5 application built with SvelteKit and Vite."
+	/>
 </svelte:head>
 
 <ContentPage
@@ -58,7 +62,7 @@ pnpm package:prepare`} />
 	<section id="registry-preview" class="grid scroll-mt-20 gap-4">
 		<h2 class="font-semibold text-2xl">Registry Preview</h2>
 		<p class="text-muted-foreground leading-7">
-			The copy-and-own registry is a preview in 0.1.0. Download a manifest such as Button:
+			The copy-and-own registry is a preview in 0.2.0. Download a manifest such as Button:
 		</p>
 		<CodeBlock language="bash" code={registryExampleCode} />
 		<p class="text-muted-foreground leading-7">

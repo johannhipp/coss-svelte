@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ArrowLeft, Atom, BookOpen, Search } from "@lucide/svelte";
+import { Atom, BookOpen, CornerDownLeft, Search } from "@lucide/svelte";
 import {
 	Command,
 	CommandCollection,
@@ -57,7 +57,10 @@ const searchGroups: SearchGroup[] = [
 let open = $state(false);
 let searchValue = $state("");
 let canScrollUp = $state(false);
-let canScrollDown = $state(true);
+let canScrollDown = $state(false);
+let searchInputEl = $state<HTMLInputElement | null>(null);
+let searchPanelEl = $state<HTMLElement | null>(null);
+let navigatingHref: string | null = null;
 
 let normalizedQuery = $derived(searchValue.trim().toLowerCase());
 let filteredGroups = $derived(
@@ -184,13 +187,24 @@ function handleGlobalKeydown(event: KeyboardEvent) {
 		return;
 	}
 
-	if (event.key === "/" && !open && !isEditableTarget(event.target)) {
+	if (
+		event.key === "/" &&
+		!open &&
+		!event.metaKey &&
+		!event.ctrlKey &&
+		!event.altKey &&
+		!isEditableTarget(event.target)
+	) {
 		event.preventDefault();
 		open = true;
 	}
 }
 
 async function selectItem(href: string) {
+	if (!open || navigatingHref === href) {
+		return;
+	}
+	navigatingHref = href;
 	open = false;
 	searchValue = "";
 
@@ -224,30 +238,44 @@ onMount(() => {
 
 $effect(() => {
 	if (open && resultCount >= 0) {
+		navigatingHref = null;
 		tick().then(() => {
-			document.getElementById("docs-search-input")?.focus();
-			const panel = document.querySelector<HTMLElement>(".docs-search-panel");
-
-			if (panel) {
-				updateScrollFade(panel);
+			searchInputEl?.focus();
+			if (searchPanelEl) {
+				updateScrollFade(searchPanelEl);
 			}
 		});
 	} else {
+		navigatingHref = null;
 		searchValue = "";
 		canScrollUp = false;
-		canScrollDown = true;
+		canScrollDown = false;
 	}
+});
+
+$effect(() => {
+	if (!open || !searchPanelEl || typeof ResizeObserver === "undefined") {
+		return;
+	}
+	const panel = searchPanelEl;
+	const observer = new ResizeObserver(() => {
+		updateScrollFade(panel);
+	});
+	observer.observe(panel);
+	return () => {
+		observer.disconnect();
+	};
 });
 </script>
 
 <CommandDialog bind:open>
 	<CommandDialogTrigger
-		class="hidden h-8 items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-muted-foreground text-sm shadow-sm hover:bg-muted hover:text-foreground sm:inline-flex"
+		class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-muted-foreground text-sm shadow-sm transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
 		type="button"
 		aria-label="Search docs"
 	>
-		<Search size={14} strokeWidth={2.25} />
-		<span class="rounded border border-border bg-muted/50 px-1.5 py-0.5 text-[10px] leading-none">
+		<Search size={14} strokeWidth={2.25} aria-hidden="true" />
+		<span class="hidden rounded border border-border bg-muted/50 px-1.5 py-0.5 text-[10px] leading-none sm:inline-flex">
 			⌘ K
 		</span>
 	</CommandDialogTrigger>
@@ -255,25 +283,32 @@ $effect(() => {
 		<Command label="Search documentation" shouldFilter={false} class="docs-search-command">
 			<div class="docs-search-input-row">
 				<CommandInput
+					bind:ref={searchInputEl}
 					id="docs-search-input"
 					bind:value={searchValue}
 					placeholder="Search documentation..."
 					class="docs-search-input"
 				/>
 			</div>
+			<span class="sr-only" aria-live="polite">
+				{#if open}
+					{resultCount === 1 ? "1 result available" : `${resultCount} results available`}
+				{/if}
+			</span>
 			<CommandList class="docs-search-list">
 				<CommandPanel
+					bind:ref={searchPanelEl}
 					class={`docs-search-panel${canScrollUp ? " can-scroll-up" : ""}${canScrollDown ? " can-scroll-down" : ""}`}
 					onscroll={handlePanelScroll}
 				>
 					{#if resultCount === 0}
 						<CommandEmpty forceMount class="docs-search-empty">No results found.</CommandEmpty>
 					{:else}
-						{#each filteredGroups as group}
+						{#each filteredGroups as group (group.title)}
 							<CommandGroup forceMount class="docs-search-group">
 								<CommandGroupLabel class="docs-search-group-label">{group.title}</CommandGroupLabel>
 								<CommandCollection>
-									{#each group.items as item}
+									{#each group.items as item (item.href)}
 										<CommandItem
 											forceMount
 											class="docs-search-item"
@@ -284,15 +319,15 @@ $effect(() => {
 											onclick={(event: MouseEvent) => handleItemClick(event, item.href)}
 											onSelect={() => selectItem(item.href)}
 										>
-													<span class="docs-search-icon">
-														{#if item.isComponent}
-															<Atom size={20} strokeWidth={1.9} />
-														{:else}
-															<BookOpen size={20} strokeWidth={1.9} />
-														{/if}
-													</span>
-													<span class="truncate">{item.title}</span>
-												</CommandItem>
+											<span class="docs-search-icon" aria-hidden="true">
+												{#if item.isComponent}
+													<Atom size={16} strokeWidth={1.9} aria-hidden="true" />
+												{:else}
+													<BookOpen size={16} strokeWidth={1.9} aria-hidden="true" />
+												{/if}
+											</span>
+											<span class="truncate">{item.title}</span>
+										</CommandItem>
 									{/each}
 								</CommandCollection>
 							</CommandGroup>
@@ -302,7 +337,7 @@ $effect(() => {
 				<CommandFooter class="docs-search-footer items-center">
 					<span>Go to Page</span>
 					<CommandShortcut class="docs-search-return-key">
-						<ArrowLeft size={14} strokeWidth={2.25} class="-scale-x-100" />
+						<CornerDownLeft size={14} strokeWidth={2.25} aria-hidden="true" />
 					</CommandShortcut>
 				</CommandFooter>
 			</CommandList>

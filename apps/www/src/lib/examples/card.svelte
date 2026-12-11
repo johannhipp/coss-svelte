@@ -33,7 +33,12 @@ const frameworkOptions = [
 		<CardDescription>Deploy your new project in one-click.</CardDescription>
 	</CardHeader>
 	<CardPanel>
-		<Form class="flex w-full flex-col gap-4">
+		<Form
+			class="flex w-full flex-col gap-4"
+			onsubmit={(event) => {
+				event.preventDefault();
+			}}
+		>
 			<Field>
 				<FieldLabel>Name</FieldLabel>
 				<Input placeholder="Name of your project" type="text" />
@@ -53,8 +58,8 @@ const frameworkOptions = [
 		</Form>
 	</CardPanel>
 	<CardFooter>
-		<div class="flex gap-1 text-muted-foreground text-xs">
-			<CircleAlert class="size-3 shrink-0" />
+		<div class="flex items-center gap-1.5 text-muted-foreground text-xs">
+			<CircleAlert class="size-3.5 shrink-0" aria-hidden="true" />
 			<p>This will take a few seconds to complete.</p>
 		</div>
 	</CardFooter>
