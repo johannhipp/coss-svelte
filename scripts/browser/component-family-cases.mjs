@@ -1376,6 +1376,19 @@ async function disclosureBehavior({ page, baseUrl }) {
 		await mobileTrigger.evaluate((element) => element === document.activeElement),
 		"Closing the mobile Sidebar with Escape did not restore focus to its trigger."
 	);
+
+	await page.keyboard.press("Control+B");
+	await mobileSheet.waitFor({ state: "visible" });
+	assert(
+		(await mobileTrigger.getAttribute("aria-expanded")) === "true",
+		"The Ctrl+B shortcut did not open the mobile Sidebar state."
+	);
+	await page.keyboard.press("Control+B");
+	await mobileSheet.waitFor({ state: "hidden" });
+	assert(
+		(await mobileTrigger.getAttribute("aria-expanded")) === "false",
+		"The Ctrl+B shortcut did not close the mobile Sidebar state."
+	);
 }
 
 async function dateRangeBehavior({ browser, page, baseUrl }) {
