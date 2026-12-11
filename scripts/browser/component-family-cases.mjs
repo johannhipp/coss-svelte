@@ -417,6 +417,26 @@ async function sheetModal(arguments_) {
 async function drawerModal(arguments_) {
 	await exerciseModal(arguments_, "drawer");
 	const { browser, page, baseUrl } = arguments_;
+	const reducedContext = await browser.newContext({ reducedMotion: "reduce" });
+	try {
+		const reducedPage = await reducedContext.newPage();
+		await gotoFixture(reducedPage, baseUrl);
+		await reducedPage.getByTestId("drawer-trigger").click();
+		const reducedDrawer = reducedPage.locator('[data-slot="drawer-popup"]');
+		await reducedDrawer.waitFor();
+		const reducedTransition = await reducedDrawer.evaluate(
+			(element) => getComputedStyle(element).transitionProperty
+		);
+		assert(
+			reducedTransition === "none",
+			`Drawer retained transitions under reduced motion: ${reducedTransition}`
+		);
+		await reducedPage.keyboard.press("Escape");
+		await reducedDrawer.waitFor({ state: "hidden" });
+	} finally {
+		await reducedContext.close();
+	}
+
 	await gotoFixture(page, baseUrl);
 	await page.getByTestId("drawer-trigger").click();
 	const drawer = page.locator('[data-slot="drawer-popup"]');

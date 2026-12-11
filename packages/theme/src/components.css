@@ -2817,6 +2817,10 @@
 		transition: opacity 150ms ease;
 	}
 
+	.cn-drawer {
+		transition: none;
+	}
+
 	.cn-dialog[data-state="closed"]:not(.cn-command-dialog-popup),
 	.cn-alert-dialog[data-state="closed"] {
 		transform: translate(-50%, -50%);
