@@ -1151,6 +1151,18 @@ async function disclosureBehavior({ page, baseUrl }) {
 				document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
 				"expanded"
 		);
+		for (const tab of [page, peerPage]) {
+			await tab.evaluate(() => {
+				const originalSetItem = Storage.prototype.setItem;
+				window.__sidebarPersistenceWrites = 0;
+				Storage.prototype.setItem = function (key, value) {
+					if (key === "coss-svelte-sidebar-browser-persistence") {
+						window.__sidebarPersistenceWrites += 1;
+					}
+					return originalSetItem.call(this, key, value);
+				};
+			});
+		}
 		await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 		await page.waitForFunction(
 			() =>
@@ -1166,6 +1178,11 @@ async function disclosureBehavior({ page, baseUrl }) {
 			(await peerSidebar.getAttribute("data-state")) === "collapsed",
 			"Sidebar did not apply a persisted state change from another tab."
 		);
+		assert(
+			(await page.evaluate(() => window.__sidebarPersistenceWrites)) === 1 &&
+				(await peerPage.evaluate(() => window.__sidebarPersistenceWrites)) === 0,
+			"A remote Sidebar state update echoed back to storage instead of applying once."
+		);
 		await peerPage.getByRole("button", { name: "Toggle Sidebar" }).click();
 		await page.waitForFunction(
 			() =>
@@ -1175,6 +1192,11 @@ async function disclosureBehavior({ page, baseUrl }) {
 		assert(
 			(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
 			"Sidebar changes made in another tab were not synchronized."
+		);
+		assert(
+			(await page.evaluate(() => window.__sidebarPersistenceWrites)) === 1 &&
+				(await peerPage.evaluate(() => window.__sidebarPersistenceWrites)) === 1,
+			"A remote Sidebar update caused a cross-tab storage write loop."
 		);
 		await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 		await page.waitForFunction(

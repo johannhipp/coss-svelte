@@ -3,14 +3,19 @@ import Sidebar from "../src/components/Sidebar.svelte";
 import SidebarProvider from "../src/components/SidebarProvider.svelte";
 import SidebarTrigger from "../src/components/SidebarTrigger.svelte";
 
-let { defaultOpen, storageKey }: { defaultOpen?: boolean; storageKey?: string } = $props();
+let {
+	defaultOpen,
+	storageKey,
+	onOpenChange,
+}: { defaultOpen?: boolean; storageKey?: string; onOpenChange?: (open: boolean) => void } =
+	$props();
 let activeStorageKey = $state("");
 $effect(() => {
 	activeStorageKey = storageKey ?? "";
 });
 </script>
 
-<SidebarProvider {defaultOpen} storageKey={activeStorageKey}>
+<SidebarProvider {defaultOpen} storageKey={activeStorageKey} {onOpenChange}>
 	{#snippet children()}
 		<Sidebar>
 			{#snippet children()}
