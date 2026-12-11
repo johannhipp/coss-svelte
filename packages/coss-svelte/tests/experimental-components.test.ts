@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/svelte";
+import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import { expect, test } from "vitest";
 import SidebarFixture from "./SidebarFixture.svelte";
 import ToastFixture from "./ToastFixture.svelte";
@@ -33,6 +33,29 @@ test("SidebarProvider keyboard shortcut toggles outside editable targets only", 
 
 	await fireEvent.keyDown(window, { key: "b", metaKey: true });
 	expect(sidebar).toHaveAttribute("data-state", "expanded");
+});
+
+test("SidebarProvider optionally restores and persists its open state", async () => {
+	const storageKey = "coss-svelte-sidebar-persist-test";
+	localStorage.setItem(storageKey, "false");
+	const firstRender = render(SidebarFixture, { props: { storageKey, defaultOpen: true } });
+	const sidebar = firstRender.container.querySelector('[data-slot="sidebar"]');
+	const trigger = firstRender.getByRole("button", { name: "Toggle Sidebar" });
+
+	await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "collapsed"));
+	await fireEvent.click(trigger);
+	await waitFor(() => expect(localStorage.getItem(storageKey)).toBe("true"));
+	firstRender.unmount();
+
+	const secondRender = render(SidebarFixture, { props: { storageKey, defaultOpen: false } });
+	await waitFor(() =>
+		expect(secondRender.container.querySelector('[data-slot="sidebar"]')).toHaveAttribute(
+			"data-state",
+			"expanded"
+		)
+	);
+	secondRender.unmount();
+	localStorage.removeItem(storageKey);
 });
 
 test("Toast exposes a dismissible live region", async () => {

@@ -772,6 +772,8 @@ async function choiceBehavior({ page, baseUrl }) {
 }
 
 async function disclosureBehavior({ page, baseUrl }) {
+	await page.goto(baseUrl);
+	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
 	await gotoFixture(page, baseUrl);
 	const firstAccordion = page.getByRole("button", { name: "First Accordion fixture" });
 	await firstAccordion.click();
@@ -804,6 +806,22 @@ async function disclosureBehavior({ page, baseUrl }) {
 		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
 		"Sidebar binding did not propagate."
 	);
+	assert(
+		(await page.evaluate(() => localStorage.getItem("coss-svelte-sidebar-browser-persistence"))) ===
+			"false",
+		"Sidebar state was not persisted after a user toggle."
+	);
+	await page.reload({ waitUntil: "networkidle" });
+	await page.waitForFunction(
+		() =>
+			document.querySelector('[aria-label="Sidebar fixture"]')?.getAttribute("data-state") ===
+			"collapsed"
+	);
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
+		"Sidebar did not restore its persisted collapsed state after reload."
+	);
+	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
 }
 
 async function dateRangeBehavior({ browser, page, baseUrl }) {

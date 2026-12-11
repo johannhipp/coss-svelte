@@ -7552,6 +7552,20 @@ export const componentApiReference = {
 					description: "Open state for the popup or disclosure. Bind with `bind:open`.",
 					bindable: true,
 				},
+				{
+					name: "keyboardShortcut",
+					type: "boolean",
+					default: "true",
+					description: "Enables the Ctrl/Cmd+B shortcut to toggle the SidebarProvider.",
+					bindable: false,
+				},
+				{
+					name: "storageKey",
+					type: "string",
+					description:
+						"Opts in to localStorage persistence for the open state. The saved value is read after mount to avoid SSR hydration mismatches.",
+					bindable: false,
+				},
 			],
 			facts: [
 				{

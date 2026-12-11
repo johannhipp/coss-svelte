@@ -169,7 +169,7 @@ const customPropsByElement = {
 	SidebarMenuButton: ["href", "type", "isActive", "size", "variant"],
 	SidebarMenuSkeleton: ["showIcon"],
 	SidebarMenuSubButton: ["href", "isActive", "size"],
-	SidebarProvider: ["defaultOpen", "open"],
+	SidebarProvider: ["defaultOpen", "open", "keyboardShortcut", "storageKey"],
 	SidebarRail: ["type"],
 	SidebarTrigger: ["type"],
 	Slider: ["type", "value", "min", "max", "step"],
@@ -219,6 +219,10 @@ const propMetadata = {
 		default: "true",
 		description: "Initial open state for the sidebar provider.",
 	},
+	keyboardShortcut: {
+		default: "true",
+		description: "Enables the Ctrl/Cmd+B shortcut to toggle the SidebarProvider.",
+	},
 	defaultValue: {
 		default: "null",
 		description: "Initial value and the captured native form-reset baseline.",
@@ -230,6 +234,10 @@ const propMetadata = {
 	dismissible: {
 		default: "true",
 		description: "Shows a dismiss button that hides the toast when activated.",
+	},
+	storageKey: {
+		description:
+			"Opts in to localStorage persistence for the open state. The saved value is read after mount to avoid SSR hydration mismatches.",
 	},
 	dir: {
 		default: '"ltr"',
@@ -657,7 +665,11 @@ const propOverridesByElement = {
 	},
 	SidebarMenuButton: { href: { default: "undefined" } },
 	SidebarMenuSubButton: { href: { default: '"#"' }, size: { default: '"md"' } },
-	SidebarProvider: { defaultOpen: { default: "true" }, open: { default: "defaultOpen" } },
+	SidebarProvider: {
+		defaultOpen: { default: "true" },
+		open: { default: "defaultOpen" },
+		keyboardShortcut: { default: "true" },
+	},
 	Slider: { type: { default: '"single"' } },
 	Switch: { id: { default: "useId()" } },
 	Tabs: { value: { default: '"tab-1"' }, tabs: { default: '["Overview", "Details"]' } },

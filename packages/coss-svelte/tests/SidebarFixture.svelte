@@ -2,9 +2,11 @@
 import Sidebar from "../src/components/Sidebar.svelte";
 import SidebarProvider from "../src/components/SidebarProvider.svelte";
 import SidebarTrigger from "../src/components/SidebarTrigger.svelte";
+
+let { defaultOpen, storageKey }: { defaultOpen?: boolean; storageKey?: string } = $props();
 </script>
 
-<SidebarProvider>
+<SidebarProvider {defaultOpen} {storageKey}>
 	{#snippet children()}
 		<Sidebar>
 			{#snippet children()}
