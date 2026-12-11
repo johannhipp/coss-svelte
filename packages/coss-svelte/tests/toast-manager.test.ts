@@ -101,3 +101,29 @@ test("replacing one toast preserves independent timers and order", () => {
 	vi.advanceTimersByTime(200);
 	expect(current.map(({ id }) => id)).toEqual(["first"]);
 });
+
+test("update changes visible fields without resetting an unchanged timer", () => {
+	const id = toastManager.add({ id: "update-me", title: "Saving", duration: 100 });
+	vi.advanceTimersByTime(60);
+	expect(toastManager.update(id, { title: "Saved", description: "Changes are live" })).toBe(true);
+	expect(current).toEqual([
+		expect.objectContaining({ id, title: "Saved", description: "Changes are live", duration: 100 }),
+	]);
+	vi.advanceTimersByTime(40);
+	expect(current).toEqual([]);
+	expect(toastManager.update(id, { title: "Missing" })).toBe(false);
+});
+
+test("update resets duration and retains a paused interaction state", () => {
+	const id = toastManager.add({ id: "paused-update", title: "Working", duration: 100 });
+	vi.advanceTimersByTime(40);
+	toastManager.pause(id, "hover");
+	toastManager.update(id, { title: "Still working", duration: 200 });
+	vi.advanceTimersByTime(1000);
+	expect(current).toEqual([expect.objectContaining({ id, title: "Still working", duration: 200 })]);
+	toastManager.resume(id, "hover");
+	vi.advanceTimersByTime(199);
+	expect(current).toHaveLength(1);
+	vi.advanceTimersByTime(1);
+	expect(current).toEqual([]);
+});

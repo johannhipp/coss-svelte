@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Add `toastManager.update` to change active Toast content and timeout.
 - Pause Toast auto-dismiss while a notification is hovered or contains keyboard focus.
 - Keep Toast notifications alive for durations beyond the platform timeout limit.
 - Fix alert dialog focus restoration when rapidly closing the dialog.
