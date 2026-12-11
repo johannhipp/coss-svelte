@@ -13,6 +13,8 @@ type Props = Omit<ComponentProps<typeof MenuPrimitive.Content>, "children" | "ch
 let {
 	ref = $bindable(null),
 	portalProps = {},
+	sideOffset = 4,
+	collisionPadding = 8,
 	class: className = "",
 	children,
 	...rest
@@ -20,7 +22,14 @@ let {
 </script>
 
 <MenuPrimitive.Portal {...portalProps}>
-	<MenuPrimitive.Content bind:ref data-slot="menu-popup" class={cn("cn-menu-popup", className)} {...rest}>
+	<MenuPrimitive.Content
+		bind:ref
+		data-slot="menu-popup"
+		{sideOffset}
+		{collisionPadding}
+		class={cn("cn-menu-popup", className)}
+		{...rest}
+	>
 		{@render children?.()}
 	</MenuPrimitive.Content>
 </MenuPrimitive.Portal>

@@ -41,10 +41,6 @@ let {
 
 let weekdayFormat = $derived(props.weekdayFormat ?? "short");
 
-function weekdayLabel(weekday: string): string {
-	return weekdayFormat === "long" ? weekday : weekday.slice(0, 2);
-}
-
 function singleValue(value: Props["value"]): CalendarValue | undefined {
 	if (value === undefined || !Array.isArray(value)) return value;
 	throw new TypeError('Calendar type="single" requires one DateValue.');
@@ -105,7 +101,7 @@ function multipleRootProps(props: Omit<MultipleProps, "value">) {
 						<CalendarPrimitive.GridRow data-slot="calendar-grid-row" class="cn-calendar-grid-row">
 							{#each weekdays as weekday}
 								<CalendarPrimitive.HeadCell data-slot="calendar-head-cell" class="cn-calendar-head">
-									{weekdayLabel(weekday)}
+									{weekday}
 								</CalendarPrimitive.HeadCell>
 							{/each}
 						</CalendarPrimitive.GridRow>

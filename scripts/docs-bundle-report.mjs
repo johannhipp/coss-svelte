@@ -1,7 +1,9 @@
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const outputDirectory = path.resolve("apps/www/.svelte-kit/output/client/_app/immutable");
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const outputDirectory = path.join(root, "apps/www/.svelte-kit/output/client/_app/immutable");
 
 async function collect(directory) {
 	const files = [];

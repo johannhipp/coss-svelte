@@ -13,6 +13,8 @@ type Props = Omit<ComponentProps<typeof LinkPreviewPrimitive.Content>, "children
 let {
 	ref = $bindable(null),
 	portalProps = {},
+	sideOffset = 4,
+	collisionPadding = 8,
 	class: className = "",
 	children,
 	...rest
@@ -21,8 +23,10 @@ let {
 
 <LinkPreviewPrimitive.Portal {...portalProps}>
 	<LinkPreviewPrimitive.Content
-	bind:ref
+		bind:ref
 		data-slot="preview-card-popup"
+		{sideOffset}
+		{collisionPadding}
 		class={cn("cn-preview-card", className)}
 		{...rest}
 	>

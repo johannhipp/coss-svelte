@@ -15,9 +15,11 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "coss-svelte";
+
+let open = $state(false);
 </script>
 
-<Sheet>
+<Sheet bind:open>
 	<SheetTrigger>Open Sheet</SheetTrigger>
 	<SheetPopup>
 		<SheetHeader>
@@ -26,7 +28,13 @@ import {
 				Make changes to your profile here. Click save when you’re done.
 			</SheetDescription>
 		</SheetHeader>
-		<Form class="contents">
+		<Form
+			class="contents"
+			onsubmit={(event) => {
+				event.preventDefault();
+				open = false;
+			}}
+		>
 			<SheetPanel class="grid gap-4">
 				<Field>
 					<FieldLabel>Name</FieldLabel>

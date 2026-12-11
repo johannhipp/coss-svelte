@@ -40,9 +40,11 @@ let {
 			>
 				<DrawerCreateHandle />
 				<header data-slot="drawer-header" class="cn-drawer-header">
-					<DialogPrimitive.Title data-slot="drawer-title" class="cn-drawer-title">
-						{title}
-					</DialogPrimitive.Title>
+					{#if title}
+						<DialogPrimitive.Title data-slot="drawer-title" class="cn-drawer-title">
+							{title}
+						</DialogPrimitive.Title>
+					{/if}
 					{#if description}
 						<DialogPrimitive.Description data-slot="drawer-description" class="cn-drawer-description">
 							{description}

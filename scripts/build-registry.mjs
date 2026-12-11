@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, normalize, relative } from "node:path";
@@ -34,8 +34,11 @@ function packageName(specifier) {
 	return specifier.split("/", 1)[0];
 }
 
-function importSpecifiers(source) {
-	return [...source.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)["']([^"']+)["']/g)].map(
+function importSpecifiers(source, filePath) {
+	const scanTarget = filePath.endsWith(".svelte")
+		? [...source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((match) => match[1]).join("\n")
+		: source;
+	return [...scanTarget.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)["']([^"']+)["']/g)].map(
 		(match) => match[1]
 	);
 }
@@ -51,7 +54,7 @@ function resolveSourcePath(sourcePath, specifier) {
 		join(base, "index.ts"),
 		join(base, "index.js"),
 	];
-	return candidates.find((candidate) => existsSync(candidate));
+	return candidates.find((candidate) => existsSync(candidate) && statSync(candidate).isFile());
 }
 
 async function resolveClosure(item) {
@@ -73,7 +76,7 @@ async function resolveClosure(item) {
 			content,
 		});
 
-		for (const specifier of importSpecifiers(content)) {
+		for (const specifier of importSpecifiers(content, absolutePath)) {
 			if (specifier.startsWith(".")) {
 				const resolved = resolveSourcePath(dirname(absolutePath), specifier);
 				if (!resolved) throw new Error(`Unable to resolve ${specifier} from ${absolutePath}`);
@@ -88,9 +91,10 @@ async function resolveClosure(item) {
 
 	for (const file of item.files ?? []) {
 		const relativePath = file.path.replace("packages/coss-svelte/src/", "");
-		const absolutePath = join(sourceRoot, relativePath.replace(/\.js$/, ".ts"));
+		const tsPath = join(sourceRoot, relativePath.replace(/\.js$/, ".ts"));
+		const absolutePath = existsSync(tsPath) ? tsPath : join(sourceRoot, relativePath);
 		if (!existsSync(absolutePath)) throw new Error(`Registry entry is missing: ${file.path}`);
-		await visit(absolutePath, file.target.replace(/^components\//, "components/"));
+		await visit(absolutePath, file.target);
 	}
 
 	return { files, dependencies: [...dependencies].sort() };

@@ -1,11 +1,11 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import type { NativeProps } from "../internal/props.js";
+import type { HTMLAnchorAttributes } from "svelte/elements";
 import { cn } from "../utils.js";
 
-type Props = NativeProps<HTMLAnchorElement> & {
-	href?: string;
+type Props = Omit<HTMLAnchorAttributes, "children" | "class"> & {
 	isActive?: boolean;
+	class?: string;
 	children?: Snippet;
 };
 

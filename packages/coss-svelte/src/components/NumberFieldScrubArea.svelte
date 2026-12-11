@@ -78,7 +78,11 @@ function handlePointerDown(event: PointerEvent & { currentTarget: HTMLDivElement
 	interactionStart = numberField.value;
 	interactionChanged = false;
 	numberField.inputElement?.focus({ preventScroll: true });
-	event.currentTarget.setPointerCapture?.(event.pointerId);
+	try {
+		event.currentTarget.setPointerCapture?.(event.pointerId);
+	} catch {
+		// Synthetic pointer events used by test harnesses cannot be captured.
+	}
 	if (typeof window !== "undefined") window.addEventListener("blur", handleWindowBlur);
 	event.preventDefault();
 }

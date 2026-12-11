@@ -1,4 +1,5 @@
 <script lang="ts">
+import { onMount } from "svelte";
 import { type DotMotion, dotMatrixGrid } from "../internal/dot-matrix.js";
 import type { NativeProps } from "../internal/props.js";
 import { cn } from "../utils.js";
@@ -42,19 +43,54 @@ const dots = $derived(
 		)
 	)
 );
+const maxOrder = $derived(dots.reduce((max, cell) => Math.max(max, cell.order), 0));
+const effectiveStagger = $derived(
+	motion === "reveal" && maxOrder > 0 ? Math.min(stagger, 1.2 / maxOrder) : stagger
+);
 const accessibleLabel = $derived(label ?? text);
+
+let rootElement = $state<HTMLDivElement | null>(null);
+let isVisible = $state(true);
+let isDocumentHidden = $state(false);
+let effectivePlaying = $derived(playing && isVisible && !isDocumentHidden);
+
+onMount(() => {
+	isDocumentHidden = document.hidden;
+	const handleVisibilityChange = () => {
+		isDocumentHidden = document.hidden;
+	};
+	document.addEventListener("visibilitychange", handleVisibilityChange);
+
+	let observer: IntersectionObserver | null = null;
+	if (rootElement && typeof IntersectionObserver !== "undefined") {
+		observer = new IntersectionObserver(
+			(entries) => {
+				const entry = entries[0];
+				if (entry) isVisible = entry.isIntersecting;
+			},
+			{ threshold: 0 }
+		);
+		observer.observe(rootElement);
+	}
+
+	return () => {
+		document.removeEventListener("visibilitychange", handleVisibilityChange);
+		observer?.disconnect();
+	};
+});
 </script>
 
 <div
+	bind:this={rootElement}
 	{...rest}
 	data-slot="dot-matrix-text"
 	class={cn("cn-dot-matrix", className)}
 	data-motion={motion}
-	data-paused={playing ? undefined : "true"}
+	data-paused={effectivePlaying ? undefined : "true"}
 	role={accessibleLabel ? "img" : undefined}
 	aria-label={accessibleLabel || undefined}
 	aria-hidden={accessibleLabel ? undefined : "true"}
-	style="--dm-cols:{grid.cols}; --dm-dot:{cssLength(dot)}; --dm-gap:{cssLength(gap)}; --dm-color:{color}; --dm-duration:{duration}s; --dm-stagger:{stagger}s; {style}"
+	style="--dm-cols:{Math.max(1, grid.cols)}; --dm-dot:{cssLength(dot)}; --dm-gap:{cssLength(gap)}; --dm-color:{color}; --dm-duration:{duration}s; --dm-stagger:{effectiveStagger}s; {style}"
 >
 	{#each dots as dotCell (dotCell.key)}
 		<span class="cn-dot-matrix-dot" style="grid-area:{dotCell.area}; --dm-order:{dotCell.order}"></span>

@@ -21,24 +21,34 @@ let {
 }: Props = $props();
 
 let percentage = $derived(clampPercentage(value, min, max));
+let scale = $derived(percentage / 100);
+let hasLabelOnly = $derived(Boolean(label) && !children);
+let resolvedAriaLabel = $derived(
+	rest["aria-label"] ?? (rest["aria-labelledby"] ? undefined : label || "Progress")
+);
 </script>
 
 <ProgressPrimitive.Root
 	bind:ref
 	data-slot="progress"
-	class={cn("cn-progress", className)}
+	class={cn(hasLabelOnly ? "cn-progress-root" : "cn-progress", className)}
 	{value}
 	{min}
 	{max}
-	aria-label={label || rest["aria-label"] || "Progress"}
 	{...rest}
+	aria-label={resolvedAriaLabel}
 >
 	{#if children}
 		{@render children?.()}
-	{:else}
-		<span class="cn-progress-indicator" style={`width: ${percentage}%`}></span>
-	{/if}
-	{#if label}
+		{#if label}
+			<span class="cn-progress-label">{label}</span>
+		{/if}
+	{:else if label}
 		<span class="cn-progress-label">{label}</span>
+		<span class="cn-progress-track">
+			<span class="cn-progress-indicator" style={`transform: scaleX(${scale})`}></span>
+		</span>
+	{:else}
+		<span class="cn-progress-indicator" style={`transform: scaleX(${scale})`}></span>
 	{/if}
 </ProgressPrimitive.Root>

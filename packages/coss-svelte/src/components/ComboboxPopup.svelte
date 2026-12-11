@@ -13,6 +13,8 @@ type Props = Omit<ComponentProps<typeof ComboboxPrimitive.Content>, "children" |
 let {
 	ref = $bindable(null),
 	portalProps = {},
+	sideOffset = 4,
+	collisionPadding = 8,
 	class: className = "",
 	children,
 	...rest
@@ -21,8 +23,10 @@ let {
 
 <ComboboxPrimitive.Portal {...portalProps}>
 	<ComboboxPrimitive.Content
-	bind:ref
+		bind:ref
 		data-slot="combobox-popup"
+		{sideOffset}
+		{collisionPadding}
 		class={cn("cn-combobox-popup", className)}
 		{...rest}
 	>

@@ -44,7 +44,7 @@
 			"path": "packages/coss-svelte/src/components/PaginationLink.svelte",
 			"target": "components/PaginationLink.svelte",
 			"type": "registry:ui",
-			"content": "<script lang=\"ts\">\nimport type { Snippet } from \"svelte\";\nimport type { NativeProps } from \"../internal/props.js\";\nimport { cn } from \"../utils.js\";\n\ntype Props = NativeProps<HTMLAnchorElement> & {\n\thref?: string;\n\tisActive?: boolean;\n\tchildren?: Snippet;\n};\n\nlet { class: className = \"\", isActive = false, children, ...rest }: Props = $props();\n</script>\n\n<a\n\tdata-slot=\"pagination-link\"\n\tdata-active={isActive ? \"true\" : undefined}\n\taria-current={isActive ? \"page\" : undefined}\n\tclass={cn(\"cn-pagination-button\", className)}\n\t{...rest}\n>\n\t{@render children?.()}\n</a>\n"
+			"content": "<script lang=\"ts\">\nimport type { Snippet } from \"svelte\";\nimport type { HTMLAnchorAttributes } from \"svelte/elements\";\nimport { cn } from \"../utils.js\";\n\ntype Props = Omit<HTMLAnchorAttributes, \"children\" | \"class\"> & {\n\tisActive?: boolean;\n\tclass?: string;\n\tchildren?: Snippet;\n};\n\nlet { class: className = \"\", isActive = false, children, ...rest }: Props = $props();\n</script>\n\n<a\n\tdata-slot=\"pagination-link\"\n\tdata-active={isActive ? \"true\" : undefined}\n\taria-current={isActive ? \"page\" : undefined}\n\tclass={cn(\"cn-pagination-button\", className)}\n\t{...rest}\n>\n\t{@render children?.()}\n</a>\n"
 		},
 		{
 			"path": "packages/coss-svelte/src/components/PaginationNext.svelte",

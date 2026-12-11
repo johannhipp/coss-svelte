@@ -13,6 +13,8 @@ type Props = Omit<ComponentProps<typeof PopoverPrimitive.Content>, "children" | 
 let {
 	ref = $bindable(null),
 	portalProps = {},
+	sideOffset = 4,
+	collisionPadding = 8,
 	class: className = "",
 	children,
 	...rest
@@ -20,7 +22,14 @@ let {
 </script>
 
 <PopoverPrimitive.Portal {...portalProps}>
-	<PopoverPrimitive.Content bind:ref data-slot="popover-popup" class={cn("cn-popover-content", className)} {...rest}>
+	<PopoverPrimitive.Content
+		bind:ref
+		data-slot="popover-popup"
+		{sideOffset}
+		{collisionPadding}
+		class={cn("cn-popover-content", className)}
+		{...rest}
+	>
 		{@render children?.()}
 	</PopoverPrimitive.Content>
 </PopoverPrimitive.Portal>

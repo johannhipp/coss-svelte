@@ -46,7 +46,7 @@ let {
 				<CommandPrimitive.Item
 					data-slot="command-item"
 					class="cn-command-item"
-					value={itemObject?.value ?? (typeof item === "string" ? item : "")}
+					value={itemObject?.value ?? itemObject?.label ?? (typeof item === "string" ? item : "")}
 					disabled={itemObject?.disabled}
 				>
 					{itemObject?.label ?? item}

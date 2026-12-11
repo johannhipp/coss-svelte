@@ -45,7 +45,7 @@ const groups = [
 let open = $state(false);
 
 function handleKeydown(event: KeyboardEvent) {
-	if (event.key === "j" && (event.metaKey || event.ctrlKey)) {
+	if (event.key.toLowerCase() === "j" && (event.metaKey || event.ctrlKey)) {
 		event.preventDefault();
 		open = !open;
 	}
@@ -75,7 +75,11 @@ function handleKeydown(event: KeyboardEvent) {
 						<CommandGroup>
 							<CommandGroupLabel>{group.label}</CommandGroupLabel>
 							{#each group.items as item}
-								<CommandItem value={item.value} onclick={() => (open = false)}>
+								<CommandItem
+									value={item.value}
+									onSelect={() => (open = false)}
+									onclick={() => (open = false)}
+								>
 									<span class="flex-1">{item.label}</span>
 									<CommandShortcut>{item.shortcut}</CommandShortcut>
 								</CommandItem>

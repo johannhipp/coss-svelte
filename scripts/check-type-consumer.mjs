@@ -24,6 +24,7 @@ const result = spawnSync(
 	{ cwd: join(root, "packages/coss-svelte"), stdio: "inherit" }
 );
 
+if (result.error) throw result.error;
 if (result.status !== 0) {
 	process.exitCode = result.status ?? 1;
 } else {
@@ -40,5 +41,6 @@ if (result.status !== 0) {
 		],
 		{ cwd: join(root, "packages/coss-svelte"), stdio: "inherit" }
 	);
+	if (svelteResult.error) throw svelteResult.error;
 	process.exitCode = svelteResult.status ?? 1;
 }

@@ -48,7 +48,17 @@ function close(id: string) {
 	toasts.update((current) => current.filter((toast) => toast.id !== id));
 }
 
+function closeAll() {
+	for (const timer of timers.values()) {
+		clearTimeout(timer.handle);
+	}
+	timers.clear();
+	pausedTimers.clear();
+	toasts.set([]);
+}
+
 function scheduleClose(id: string, remaining: number) {
+	if (!Number.isFinite(remaining) || remaining <= 0) return;
 	const delay = Math.min(remaining, MAX_TIMEOUT);
 	const timer: ToastTimer = {
 		handle: setTimeout(onTimeout, delay),
@@ -62,7 +72,7 @@ function scheduleClose(id: string, remaining: number) {
 	}
 }
 
-function pause(id: string, reason: string) {
+function pause(id: string, reason = "default") {
 	const timer = timers.get(id);
 	if (timer) {
 		clearTimeout(timer.handle);
@@ -76,7 +86,7 @@ function pause(id: string, reason: string) {
 	pausedTimers.get(id)?.reasons.add(reason);
 }
 
-function resume(id: string, reason: string) {
+function resume(id: string, reason = "default") {
 	const paused = pausedTimers.get(id);
 	if (!paused) return;
 	paused.reasons.delete(reason);
@@ -84,6 +94,19 @@ function resume(id: string, reason: string) {
 	pausedTimers.delete(id);
 	if (paused.remaining > 0) scheduleClose(id, paused.remaining);
 	else close(id);
+}
+
+function pauseAll(reason = "all") {
+	const ids = new Set([...timers.keys(), ...pausedTimers.keys()]);
+	for (const id of ids) {
+		pause(id, reason);
+	}
+}
+
+function resumeAll(reason = "all") {
+	for (const id of [...pausedTimers.keys()]) {
+		resume(id, reason);
+	}
 }
 
 function add(options: ToastOptions) {
@@ -108,7 +131,7 @@ function add(options: ToastOptions) {
 	if (existingTimer) clearTimeout(existingTimer.handle);
 	timers.delete(id);
 	pausedTimers.delete(id);
-	if (toast.duration > 0) {
+	if (Number.isFinite(toast.duration) && toast.duration > 0) {
 		scheduleClose(id, toast.duration);
 	}
 
@@ -131,7 +154,7 @@ function update(
 		if (timer) clearTimeout(timer.handle);
 		timers.delete(id);
 		const paused = pausedTimers.get(id);
-		if (next.duration > 0) {
+		if (Number.isFinite(next.duration) && next.duration > 0) {
 			if (paused) paused.remaining = next.duration;
 			else scheduleClose(id, next.duration);
 		} else {
@@ -165,6 +188,9 @@ export const toastManager = {
 	update,
 	promise,
 	close,
+	closeAll,
 	pause,
 	resume,
+	pauseAll,
+	resumeAll,
 };

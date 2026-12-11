@@ -1,7 +1,10 @@
-<script>
+<script lang="ts">
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/geist-mono/index.css";
 import "../app.css";
+import type { Snippet } from "svelte";
+
+let { children }: { children?: Snippet } = $props();
 </script>
 
 <svelte:head>
@@ -11,4 +14,4 @@ import "../app.css";
 	/>
 </svelte:head>
 
-<slot />
+{@render children?.()}

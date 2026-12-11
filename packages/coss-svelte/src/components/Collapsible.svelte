@@ -36,9 +36,17 @@ let {
 			class="cn-collapsible-content"
 			forceMount
 		>
-			<div class="cn-collapsible-content-inner">
-				{@render children?.()}
-			</div>
+			{#snippet child({ props, open: isOpen })}
+				<div
+					{...props}
+					inert={!isOpen ? true : undefined}
+					aria-hidden={!isOpen ? "true" : undefined}
+				>
+					<div class="cn-collapsible-content-inner">
+						{@render children?.()}
+					</div>
+				</div>
+			{/snippet}
 		</CollapsiblePrimitive.Content>
 	{:else}
 		{@render children?.()}

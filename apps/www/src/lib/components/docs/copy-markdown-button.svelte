@@ -35,14 +35,21 @@ onDestroy(() => {
 	variant="outline"
 	type="button"
 	class="gap-1.5"
-	aria-live="polite"
 	onclick={copyMarkdown}
 >
-	{#if copied}
-		<Check size={15} strokeWidth={2.25} />
-		<span>Copied</span>
-	{:else}
-		<Copy size={15} strokeWidth={2.25} />
-		<span>{label}</span>
-	{/if}
+	<span class="docs-copy-icon-stack" aria-hidden="true">
+		<span class="docs-copy-icon" data-visible={copied ? "false" : "true"}>
+			<Copy size={15} strokeWidth={2.25} aria-hidden="true" />
+		</span>
+		<span class="docs-copy-icon" data-visible={copied ? "true" : "false"}>
+			<Check size={15} strokeWidth={2.25} aria-hidden="true" />
+		</span>
+	</span>
+	<span class="relative inline-grid">
+		<span class="col-start-1 row-start-1" class:invisible={copied}>{label}</span>
+		<span class="col-start-1 row-start-1 text-center" class:invisible={!copied} aria-hidden="true">
+			Copied
+		</span>
+	</span>
+	<span class="sr-only" aria-live="polite">{copied ? "Copied markdown to clipboard" : ""}</span>
 </Button>

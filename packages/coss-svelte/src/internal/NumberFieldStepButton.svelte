@@ -52,6 +52,12 @@ let initiatingEvent: PointerEvent | null = null;
 let interactionChanged = false;
 let isDisabled = $derived(direction > 0 ? state.incrementDisabled : state.decrementDisabled);
 
+$effect(() => {
+	if (isDisabled && pressActive) {
+		finishPress(null);
+	}
+});
+
 function clearTimers() {
 	clearTimeout(delayTimer);
 	clearInterval(repeatTimer);
@@ -107,14 +113,21 @@ function handlePointerDown(event: PointerEvent & { currentTarget: HTMLButtonElem
 	interactionStart = state.value;
 	initiatingEvent = event;
 	interactionChanged = false;
-	event.currentTarget.setPointerCapture?.(event.pointerId);
+	try {
+		event.currentTarget.setPointerCapture?.(event.pointerId);
+	} catch {
+		// Synthetic pointer events used by test harnesses cannot be captured.
+	}
 	state.inputElement?.focus({ preventScroll: true });
 	interactionChanged =
 		state.adjust(direction, state.config.step, reason, event) || interactionChanged;
 	delayTimer = setTimeout(() => {
 		repeatTimer = setInterval(() => {
-			interactionChanged =
-				state.adjust(direction, state.config.step, reason, initiatingEvent) || interactionChanged;
+			const adjusted = state.adjust(direction, state.config.step, reason, initiatingEvent);
+			interactionChanged = adjusted || interactionChanged;
+			if (!adjusted || isDisabled) {
+				finishPress(initiatingEvent);
+			}
 		}, NUMBER_FIELD_REPEAT_INTERVAL);
 	}, NUMBER_FIELD_PRESS_DELAY);
 	if (typeof window !== "undefined") window.addEventListener("blur", handleWindowBlur);

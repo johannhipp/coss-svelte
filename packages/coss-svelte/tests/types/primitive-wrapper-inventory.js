@@ -563,7 +563,7 @@ export const primitiveWrapperInventory = [
 	},
 	{
 		component: "MenuSubPopup",
-		propsSources: ["DropdownMenu.SubContent"],
+		propsSources: ["DropdownMenu.Portal", "DropdownMenu.SubContent"],
 		composition: "structural",
 		forwardsRef: true,
 	},

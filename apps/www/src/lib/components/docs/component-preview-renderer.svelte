@@ -1,10 +1,16 @@
 <script lang="ts">
+import { Skeleton } from "coss-svelte";
 import { loadExample } from "$lib/examples/index.js";
 
 let { slug }: { slug: string } = $props();
 </script>
 
-{#await loadExample(slug) then result}
+{#await loadExample(slug)}
+	<div class="flex w-full max-w-sm flex-col items-center gap-3" aria-busy="true" aria-label="Loading preview">
+		<Skeleton class="h-9 w-36 rounded-lg" />
+		<Skeleton class="h-4 w-48 rounded-md" />
+	</div>
+{:then result}
 	{#if result.kind === "component"}
 		{@const Example = result.component}
 		<Example />

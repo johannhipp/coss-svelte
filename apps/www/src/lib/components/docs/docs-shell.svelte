@@ -11,6 +11,12 @@ let mobileNavOpen = $state(false);
 </script>
 
 <div class="min-h-svh bg-muted/30 text-foreground">
+	<a
+		class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-background focus:px-3 focus:py-2 focus:font-medium focus:text-foreground focus:text-sm focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
+		href="#main-content"
+	>
+		Skip to content
+	</a>
 	<DocsHeader onMenu={() => (mobileNavOpen = true)} />
 	<DocsMobileMenu bind:open={mobileNavOpen} />
 	<div
@@ -20,8 +26,8 @@ let mobileNavOpen = $state(false);
 			groups={sidebarGroups}
 			class="docs-sidebar-scroll sticky top-14 z-30 hidden h-[calc(100svh-3.5rem)] shrink-0 overflow-y-auto bg-transparent px-4 py-8 md:block"
 		/>
-		<div class="min-w-0 flex-1">
+		<main id="main-content" class="min-w-0 flex-1 focus:outline-none" tabindex="-1">
 			{@render children?.()}
-		</div>
+		</main>
 	</div>
 </div>

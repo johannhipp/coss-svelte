@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-The current `0.1.x` release line receives fixes on the default branch and in the next applicable patch release.
+The current `0.2.x` release line receives fixes on the default branch and in the next applicable patch release.
 
 ## Reporting a Vulnerability
 

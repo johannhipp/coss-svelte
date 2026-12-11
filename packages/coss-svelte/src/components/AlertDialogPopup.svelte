@@ -6,7 +6,7 @@ import { cn } from "../utils.js";
 type PortalOptions = Omit<ComponentProps<typeof AlertDialogPrimitive.Portal>, "children">;
 type Props = Omit<
 	ComponentProps<typeof AlertDialogPrimitive.Content>,
-	"child" | "children" | "interactOutsideBehavior" | "onInteractOutside"
+	"child" | "children" | "onInteractOutside"
 > & {
 	portalProps?: PortalOptions;
 	class?: string;
@@ -16,6 +16,7 @@ type Props = Omit<
 let {
 	ref = $bindable(null),
 	portalProps = {},
+	interactOutsideBehavior = "close",
 	class: className = "",
 	children,
 	onOpenAutoFocus,
@@ -34,12 +35,12 @@ function handleOpenAutoFocus(event: Parameters<NonNullable<Props["onOpenAutoFocu
 <AlertDialogPrimitive.Portal {...portalProps}>
 	<AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" class="cn-dialog-overlay" />
 	<AlertDialogPrimitive.Content
-	bind:ref
+		bind:ref
 		{...rest}
 		onOpenAutoFocus={handleOpenAutoFocus}
 		data-slot="alert-dialog-popup"
 		class={cn("cn-dialog cn-alert-dialog", className)}
-		interactOutsideBehavior="close"
+		{interactOutsideBehavior}
 	>
 		{@render children?.()}
 	</AlertDialogPrimitive.Content>

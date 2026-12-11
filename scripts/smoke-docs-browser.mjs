@@ -71,11 +71,16 @@ function delay(milliseconds) {
 	return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-async function waitForServer(baseUrl, timeoutMilliseconds) {
+async function waitForServer(baseUrl, timeoutMilliseconds, child) {
 	const startedAt = Date.now();
 	let lastError;
 
 	while (Date.now() - startedAt < timeoutMilliseconds) {
+		if (child.exitCode !== null || child.signalCode !== null) {
+			throw new Error(
+				`Docs server exited early (${child.exitCode ?? child.signalCode ?? "unknown"}).`
+			);
+		}
 		try {
 			const response = await fetch(`${baseUrl}/docs/introduction`);
 			if (response.ok) return;
@@ -112,7 +117,12 @@ async function startDocsServer(fixtureEnabled) {
 		stdio: "inherit",
 	});
 	const baseUrl = `http://127.0.0.1:${port}`;
-	await waitForServer(baseUrl, 20_000);
+	try {
+		await waitForServer(baseUrl, 20_000, child);
+	} catch (error) {
+		await stop(child);
+		throw error;
+	}
 	return { baseUrl, child };
 }
 

@@ -23,12 +23,20 @@ test("floating and overlay surfaces animate with origin-aware transform and opac
 	);
 	assert.match(
 		theme,
-		/\.cn-popover-content[\s\S]*transform-origin:\s*var\(--bits-popover-content-transform-origin\)/
+		/\.cn-popover-content[\s\S]*transform-origin:\s*var\(\s*--bits-popover-content-transform-origin,\s*var\(--bits-floating-transform-origin,\s*center top\)\s*\)/
 	);
 	assert.match(
 		theme,
-		/\.cn-tooltip-content[\s\S]*transform-origin:\s*var\(--bits-tooltip-content-transform-origin\)/
+		/\.cn-tooltip-content[\s\S]*transform-origin:\s*var\(\s*--bits-tooltip-content-transform-origin,\s*var\(--bits-floating-transform-origin,\s*center top\)\s*\)/
 	);
+	assert.match(theme, /--bits-floating-transform-origin/);
+	assert.doesNotMatch(theme, /--bits-floating-content-transform-origin/);
+	assert.match(
+		theme,
+		/\.cn-tooltip-content\[data-state="instant-open"\][\s\S]*transition-duration:\s*0ms/
+	);
+	assert.match(theme, /\.cn-switch-thumb\s*\{[^}]*background:\s*var\(--background\)/);
+	assert.match(theme, /@keyframes cn-shimmer[\s\S]*transform:\s*translateX\(/);
 	assert.match(
 		theme,
 		/\.cn-select-popup[\s\S]*transition:[\s\S]*opacity\s+160ms\s+var\(--ease-out\)/
@@ -58,7 +66,7 @@ test("keyboard command dialog is explicitly instant", async () => {
 	);
 });
 
-test("docs search adds restrained motion, scroll fades, and a shared results border", async () => {
+test("docs search uses instant command transitions, scroll fades, and a shared results border", async () => {
 	const [appCss, search] = await Promise.all([
 		readFile("apps/www/src/app.css", "utf8"),
 		readFile("apps/www/src/lib/components/docs/docs-search.svelte", "utf8"),
@@ -66,15 +74,11 @@ test("docs search adds restrained motion, scroll fades, and a shared results bor
 
 	assert.match(
 		appCss,
-		/\.docs-search-dialog\.cn-command-dialog-popup\s*\{[\s\S]*opacity\s+200ms\s+var\(--ease-out\)[\s\S]*transform\s+200ms\s+var\(--ease-out\)/
+		/\.docs-search-dialog\.cn-command-dialog-popup\s*\{[^}]*transition:\s*none;/
 	);
 	assert.match(
 		appCss,
-		/\.docs-search-dialog\.cn-command-dialog-popup\[data-state="closed"\][\s\S]*translateX\(-50%\)\s+scale\(0\.98\)/
-	);
-	assert.match(
-		appCss,
-		/\.docs-search-list\.cn-command-list\s*\{[\s\S]*margin-inline:\s*-1px[\s\S]*border:\s*1px\s+solid\s+var\(--border\)/
+		/\.docs-search-list\.cn-command-list\s*\{[\s\S]*width:\s*100%[\s\S]*border-top:\s*1px\s+solid\s+var\(--border\)/
 	);
 	assert.match(appCss, /\.docs-search-panel\.can-scroll-up\.can-scroll-down[\s\S]*mask-image:/);
 	assert.match(search, /onscroll=\{handlePanelScroll\}/);
@@ -120,7 +124,10 @@ test("dialog uses a framed surface and separated muted action footer", async () 
 	const theme = await readThemeSource();
 
 	assert.match(theme, /\.cn-dialog\s*{[\s\S]*padding:\s*0;[\s\S]*overflow:\s*hidden/);
-	assert.match(theme, /\.cn-dialog::before\s*{[\s\S]*box-shadow:\s*0\s+1px\s+0\s+color-mix/);
+	assert.match(
+		theme,
+		/\.cn-dialog::before\s*{[\s\S]*box-shadow:\s*inset\s+0\s+1px\s+0\s+color-mix/
+	);
 	assert.match(theme, /\.cn-dialog-header\s*{[\s\S]*padding:\s*1\.5rem\s+1\.5rem\s+0\.75rem/);
 	assert.match(
 		theme,
@@ -141,8 +148,12 @@ test("drawer uses a full-width framed surface with a draggable close handle", as
 		theme,
 		/\.cn-drawer\s*{[\s\S]*left:\s*0;[\s\S]*right:\s*0;[\s\S]*bottom:\s*0;[\s\S]*width:\s*100%;[\s\S]*overflow:\s*hidden/
 	);
-	assert.match(theme, /\.cn-drawer::before\s*{[\s\S]*box-shadow:\s*0\s+1px\s+0\s+color-mix/);
-	assert.match(theme, /\.cn-drawer\[data-dragging\]\s*{[\s\S]*transition:\s*none[\s\S]*transform:/);
+	assert.match(
+		theme,
+		/\.cn-drawer::before\s*{[\s\S]*box-shadow:\s*inset\s+0\s+1px\s+0\s+color-mix/
+	);
+	assert.match(theme, /\.cn-drawer\[data-dragging\]\s*{[\s\S]*transition:\s*none/);
+	assert.match(handle, /popup\.style\.transform\s*=/);
 	assert.match(theme, /\.cn-drawer-handle\s*{[\s\S]*cursor:\s*grab[\s\S]*touch-action:\s*none/);
 	assert.match(theme, /\.cn-drawer-handle:hover::before\s*{[\s\S]*background:/);
 	assert.match(handle, /DialogPrimitive\.Close/);
@@ -181,7 +192,11 @@ test("group previews use one connected control surface and destructive menu item
 	assert.match(theme, /\.cn-group\s*{[\s\S]*align-items:\s*stretch[\s\S]*gap:\s*0/);
 	assert.match(
 		theme,
-		/\.cn-group > \[data-slot\]:not\(\[data-slot="separator"\]\):has\(~ \[data-slot\]\)/
+		/\.cn-group > \[data-slot\]:not\(\[data-slot="separator"\]\) \+ \[data-slot\]:not\(\[data-slot="separator"\]\)\s*\{[^}]*margin-inline-start:\s*-1px/
+	);
+	assert.match(
+		theme,
+		/\.cn-group > \[data-slot\]:not\(\[data-slot="separator"\]\):has\(\+ \[data-slot="separator"\]\)/
 	);
 	assert.match(theme, /\.cn-group-separator\s*{[\s\S]*min-height:\s*100%[\s\S]*margin:\s*0/);
 	assert.match(
@@ -198,7 +213,7 @@ test("docs header mirrors hover and active state treatment across primary links"
 	assert.match(header, /page\.url\.pathname\.startsWith\("\/particles"\)/);
 	assert.match(
 		header,
-		/class="rounded-md px-3 py-1\.5 font-medium text-foreground no-underline hover:bg-muted"/g
+		/class="rounded-md px-3 py-1\.5 font-medium text-foreground no-underline hover:bg-muted[^"]*"/g
 	);
 	assert.match(header, /class:bg-muted=\{docsActive\}/);
 	assert.match(header, /class:bg-muted=\{particlesActive\}/);

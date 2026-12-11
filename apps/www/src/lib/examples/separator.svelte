@@ -4,9 +4,9 @@ import { Separator } from "coss-svelte";
 
 <div class="max-w-72">
 	<div class="flex flex-col gap-1">
-		<h4 class="font-medium text-sm">coss ui</h4>
+		<h4 class="font-medium text-sm">coss-svelte</h4>
 		<p class="text-muted-foreground text-sm">
-			Unstyled, accessible primitives for fast product UI and design systems.
+			Accessible Svelte 5 primitives for fast product UI and design systems.
 		</p>
 	</div>
 	<Separator class="my-4" />

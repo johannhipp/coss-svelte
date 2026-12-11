@@ -15,9 +15,11 @@ import {
 	Form,
 	Input,
 } from "coss-svelte";
+
+let open = $state(false);
 </script>
 
-<Dialog>
+<Dialog bind:open>
 	<DialogTrigger>Open Dialog</DialogTrigger>
 	<DialogPopup class="sm:max-w-sm">
 		<DialogHeader>
@@ -26,7 +28,13 @@ import {
 				Make changes to your profile here. Click save when you’re done.
 			</DialogDescription>
 		</DialogHeader>
-		<Form class="contents">
+		<Form
+			class="contents"
+			onsubmit={(event) => {
+				event.preventDefault();
+				open = false;
+			}}
+		>
 			<DialogPanel class="grid gap-4">
 				<Field>
 					<FieldLabel>Name</FieldLabel>

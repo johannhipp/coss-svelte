@@ -241,9 +241,12 @@ const invalidPortalChildren = {
 		children: (() => {}) as never,
 	},
 } satisfies ComponentProps<typeof DialogPopup>;
-const invalidDialogBehavior = {
-	// @ts-expect-error DialogPopup fixes outside interaction to close.
+const validDialogBehavior = {
 	interactOutsideBehavior: "ignore",
+} satisfies ComponentProps<typeof DialogPopup>;
+const invalidDialogBehavior = {
+	// @ts-expect-error DialogPopup constrains interactOutsideBehavior to Bits UI's enum.
+	interactOutsideBehavior: "invalid",
 } satisfies ComponentProps<typeof DialogPopup>;
 const invalidAlertCancellation = {
 	// @ts-expect-error AlertDialog intentionally does not expose outside cancellation.
@@ -313,5 +316,6 @@ void cancellableDialog;
 void invalidPortalContainer;
 void invalidPortalKeepMounted;
 void invalidPortalChildren;
+void validDialogBehavior;
 void invalidDialogBehavior;
 void invalidAlertCancellation;

@@ -100,6 +100,7 @@ function preventLoadingAnchor(event: MouseEvent) {
 		{...attributes}
 		data-slot="button"
 		data-loading={loading ? "" : undefined}
+		aria-busy={loading ? "true" : undefined}
 		aria-disabled={loading ? "true" : attributes["aria-disabled"]}
 		class={cn("cn-button", `cn-button-${variantClass}`, `cn-button-${sizeClass}`, props.class)}
 		href={props.href}
@@ -107,7 +108,11 @@ function preventLoadingAnchor(event: MouseEvent) {
 	>
 		{@render props.children?.()}
 		{#if loading}
-			<Spinner class="cn-button-loading-indicator" data-slot="button-loading-indicator" />
+			<Spinner
+				decorative
+				class="cn-button-loading-indicator"
+				data-slot="button-loading-indicator"
+			/>
 		{/if}
 	</a>
 {:else}
@@ -116,7 +121,8 @@ function preventLoadingAnchor(event: MouseEvent) {
 		{...attributes}
 		data-slot="button"
 		data-loading={loading ? "" : undefined}
-		aria-disabled={loading ? "true" : undefined}
+		aria-busy={loading ? "true" : undefined}
+		aria-disabled={loading ? "true" : attributes["aria-disabled"]}
 		class={cn("cn-button", `cn-button-${variantClass}`, `cn-button-${sizeClass}`, props.class)}
 		type={attributes.type ?? "button"}
 		disabled={Boolean(attributes.disabled || loading)}
@@ -124,7 +130,11 @@ function preventLoadingAnchor(event: MouseEvent) {
 	>
 		{@render props.children?.()}
 		{#if loading}
-			<Spinner class="cn-button-loading-indicator" data-slot="button-loading-indicator" />
+			<Spinner
+				decorative
+				class="cn-button-loading-indicator"
+				data-slot="button-loading-indicator"
+			/>
 		{/if}
 	</button>
 {/if}

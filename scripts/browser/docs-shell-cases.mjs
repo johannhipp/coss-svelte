@@ -65,17 +65,28 @@ async function introductionShell({ page, baseUrl }) {
 	await page.goto(`${baseUrl}/docs/introduction`, { waitUntil: "networkidle" });
 	await page.getByRole("heading", { name: "Introduction" }).waitFor();
 
-	const toggle = page.getByRole("button", { name: /Switch to (dark|light) theme/ });
-	const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-	if (!isDark) await toggle.click();
-	await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
+	try {
+		const toggle = page.getByRole("button", { name: /Switch to (dark|light) theme/ });
+		const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+		if (!isDark) await toggle.click();
+		await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
 
-	await page.keyboard.press("ControlOrMeta+K");
-	await page.locator("#docs-search-input").waitFor();
-	await page.keyboard.press("Escape");
-	await page.locator("#docs-search-input").waitFor({ state: "hidden" });
+		await page.keyboard.press("ControlOrMeta+K");
+		await page.locator("#docs-search-input").waitFor();
+		await page.keyboard.press("Escape");
+		await page.locator("#docs-search-input").waitFor({ state: "hidden" });
 
-	assertNoBlockingAxeViolations(await blockingAxeViolations(page), "Introduction");
+		assertNoBlockingAxeViolations(await blockingAxeViolations(page), "Introduction");
+	} finally {
+		await page.evaluate(() => {
+			document.documentElement.classList.toggle("dark", false);
+			try {
+				localStorage.removeItem("coss-svelte-theme");
+			} catch {
+				// Ignore storage access failures during cleanup.
+			}
+		});
+	}
 }
 
 async function particlesSearch({ page, baseUrl }) {
@@ -141,7 +152,7 @@ async function routeMotion({ browser, page, baseUrl }) {
 			}))
 		);
 	if (
-		!motion.some((animation) => animation.duration === 420 && animation.name === "docs-intro-enter")
+		!motion.some((animation) => animation.duration === 220 && animation.name === "docs-intro-enter")
 	) {
 		throw new Error("Sidebar navigation did not replay the Introduction entrance motion.");
 	}
@@ -165,26 +176,30 @@ async function routeMotion({ browser, page, baseUrl }) {
 		throw new Error(`Page motion did not settle visibly: ${JSON.stringify(finalStyle)}`);
 	}
 
-	for (const componentName of ["Button", "Context Menu"]) {
-		await page.getByRole("link", { name: componentName, exact: true }).first().click();
-		await page.getByRole("heading", { name: componentName, exact: true, level: 1 }).waitFor();
-		const componentMotion = await page
-			.locator(".docs-page-flow > *")
-			.first()
-			.evaluate((element) =>
-				element
-					.getAnimations()
-					.some(
-						(animation) =>
-							"animationName" in animation &&
-							animation.animationName === "docs-intro-enter" &&
-							animation.effect?.getTiming().duration === 420
-					)
-			);
-		if (!componentMotion) {
-			throw new Error(`${componentName} did not receive the keyed route entrance.`);
-		}
+	await page.getByRole("link", { name: "Button", exact: true }).first().click();
+	await page.getByRole("heading", { name: "Button", exact: true, level: 1 }).waitFor();
+	const buttonMotion = await page
+		.locator(".docs-page-flow > *")
+		.first()
+		.evaluate((element) =>
+			element
+				.getAnimations()
+				.some(
+					(animation) =>
+						"animationName" in animation &&
+						animation.animationName === "docs-intro-enter" &&
+						animation.effect?.getTiming().duration === 220
+				)
+		);
+	if (!buttonMotion) {
+		throw new Error("Button route mount did not run the tightened page entrance.");
 	}
+
+	await page.getByRole("tab", { name: "Code" }).click();
+	await page.locator('[data-code-preview="button"]').waitFor();
+	await page.getByRole("link", { name: "Context Menu", exact: true }).first().click();
+	await page.getByRole("heading", { name: "Context Menu", exact: true, level: 1 }).waitFor();
+	await page.locator('[data-preview-slug="context-menu"]').waitFor();
 
 	const reducedContext = await browser.newContext({ reducedMotion: "reduce" });
 	try {

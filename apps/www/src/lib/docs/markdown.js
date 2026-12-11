@@ -38,13 +38,13 @@ ${installationCommand}
 			{
 				body: `Import the coss-svelte theme once from the global stylesheet loaded by your app layout so local components receive the same token system as the docs previews.
 
-					\`\`\`css
+\`\`\`css
 ${themeImportCode}
 \`\`\``,
 				title: "Theme",
 			},
 			{
-				body: `The copy-and-own registry is a preview in 0.1.0. Download a manifest such as Button:
+				body: `The copy-and-own registry is a preview in 0.2.0. Download a manifest such as Button:
 
 \`\`\`bash
 ${registryExampleCommand}

@@ -55,13 +55,22 @@ let dateFormatter = $derived(
 	})
 );
 
-function toUtcDate(dateValue: DateValue): Date {
+function toDate(dateValue: DateValue): Date {
 	if ("timeZone" in dateValue) return dateValue.toDate();
 	return dateValue.toDate("UTC");
 }
 
 function formatDateValue(dateValue: DateValue | undefined): string {
-	return dateValue ? dateFormatter.format(toUtcDate(dateValue)) : "";
+	if (!dateValue) return "";
+	if ("timeZone" in dateValue && typeof dateValue.timeZone === "string") {
+		return new Intl.DateTimeFormat(locale, {
+			day: "numeric",
+			month: "long",
+			timeZone: dateValue.timeZone,
+			year: "numeric",
+		}).format(toDate(dateValue));
+	}
+	return dateFormatter.format(toDate(dateValue));
 }
 
 let dateLabel = $derived(formatDateValue(value) || label);
@@ -94,7 +103,12 @@ let dateLabel = $derived(formatDateValue(value) || label);
 			<span class="cn-date-picker-label">{dateLabel}</span>
 		</DatePickerPrimitive.Trigger>
 		<DatePickerPrimitive.Portal>
-			<DatePickerPrimitive.Content data-slot="date-picker-popup" class="cn-date-picker-popup">
+			<DatePickerPrimitive.Content
+				data-slot="date-picker-popup"
+				class="cn-date-picker-popup"
+				sideOffset={4}
+				collisionPadding={8}
+			>
 				<DatePickerPrimitive.Calendar data-slot="calendar" class="cn-calendar">
 					{#snippet children({ months, weekdays })}
 						<DatePickerPrimitive.Header data-slot="calendar-header" class="cn-calendar-header">

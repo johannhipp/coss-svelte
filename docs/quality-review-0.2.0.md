@@ -39,3 +39,7 @@ Coverage is Chromium with selected component states, viewport sizes, and themes.
 ## CI menu regression follow-up
 
 PR CI later exposed a timing race in the browser harness when reopening Menu: deferred mount autofocus could replace the test's focused Bravo item before Enter, leaving the menu open without a selection. Fifteen runs across normal, 4×, and 8× CPU throttling passed; a controlled delayed-frame and keyboard-dispatch schedule reproduced the failure and traced the focus change. The harness now waits for the reopening animation and a queued animation frame before selecting Bravo. The same controlled schedule passed five consecutive runs, and the complete menu browser family passed. The final `closed:bravo` assertion remains unchanged; this correction changes only test readiness.
+
+## Post-release visual and interaction pass
+
+A subsequent polish pass aligned theme elevation and contrast tokens (inset bevel shadows, floating shadows, WCAG AA `.dark` destructive contrast), corrected floating `transform-origin` CSS variables, refined motion physics (asymmetric exits, instant tooltips and command search, compositor-only skeleton and progress animations, drawer velocity dismissal, and consolidated reduced-motion rules), and upgraded docs navigation, scroll-spy, syntax highlighting, and accessibility contracts.

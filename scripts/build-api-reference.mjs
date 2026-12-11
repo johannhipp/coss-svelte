@@ -154,11 +154,14 @@ function inheritedContract(componentName) {
 	const sourcePath = join(componentSourceDirectory, `${componentName}.svelte`);
 	const source = readFileSync(sourcePath, "utf8");
 	const tags = new Set();
-	for (const match of source.matchAll(/\bHTML(Anchor|Button|Input|Textarea)Attributes\b/g)) {
+	for (const match of source.matchAll(
+		/\bHTML(Anchor|Button|Fieldset|Input|Textarea)Attributes\b/g
+	)) {
 		tags.add(
 			{
 				Anchor: "a",
 				Button: "button",
+				Fieldset: "fieldset",
 				Input: "input",
 				Textarea: "textarea",
 			}[match[1]]
@@ -169,15 +172,16 @@ function inheritedContract(componentName) {
 		tags.add(
 			{
 				heading: "h",
-				tablecell: "td/th",
-				tablerow: "tr",
+				"table-cell": "td/th",
+				"table-row": "tr",
 				table: "table",
 			}[name] ?? name
 		);
 	}
 	if (tags.size === 0) {
 		const markup = source.split("</script>").at(-1) ?? source;
-		const firstNativeTag = markup.match(/<([a-z][a-z0-9]*)\b/)?.[1];
+		const blockTag = markup.match(/<Block\b[^>]*\bas=["']([a-z][a-z0-9]*)["']/)?.[1];
+		const firstNativeTag = blockTag ?? markup.match(/<([a-z][a-z0-9]*)\b/)?.[1];
 		if (firstNativeTag) tags.add(firstNativeTag);
 	}
 	return {

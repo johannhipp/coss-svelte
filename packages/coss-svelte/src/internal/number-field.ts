@@ -184,13 +184,44 @@ export function isNumberFieldStepDisabled({
 	return Object.is(stepNumberFieldValue(value, direction, amount, config), value);
 }
 
+const MAX_LOCALE_CACHE_SIZE = 32;
+const numberFieldLocaleCache = new Map<string, NumberFieldLocale>();
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
+
+function getLocaleKey(locale: string | string[]): string {
+	return Array.isArray(locale) ? locale.join("\u0000") : locale;
+}
+
+function getCachedNumberFormat(
+	locale: string | string[],
+	options: Intl.NumberFormatOptions = {}
+): Intl.NumberFormat {
+	const sortedEntries = Object.entries(options)
+		.filter(([, value]) => value !== undefined)
+		.sort(([a], [b]) => a.localeCompare(b));
+	const key = `${getLocaleKey(locale)}|${JSON.stringify(sortedEntries)}`;
+	const existing = numberFormatCache.get(key);
+	if (existing) return existing;
+	if (numberFormatCache.size >= MAX_LOCALE_CACHE_SIZE) {
+		const oldest = numberFormatCache.keys().next().value;
+		if (oldest !== undefined) numberFormatCache.delete(oldest);
+	}
+	const formatter = new Intl.NumberFormat(locale, options);
+	numberFormatCache.set(key, formatter);
+	return formatter;
+}
+
 export function createNumberFieldLocale(locale: string | string[]): NumberFieldLocale {
-	const plainFormatter = new Intl.NumberFormat(locale, {
+	const key = getLocaleKey(locale);
+	const cached = numberFieldLocaleCache.get(key);
+	if (cached) return cached;
+
+	const plainFormatter = getCachedNumberFormat(locale, {
 		maximumFractionDigits: NUMBER_FIELD_MAX_PRECISION,
 		useGrouping: false,
 	});
-	const groupedFormatter = new Intl.NumberFormat(locale);
-	const signedFormatter = new Intl.NumberFormat(locale, {
+	const groupedFormatter = getCachedNumberFormat(locale);
+	const signedFormatter = getCachedNumberFormat(locale, {
 		signDisplay: "always",
 		useGrouping: false,
 	});
@@ -205,13 +236,19 @@ export function createNumberFieldLocale(locale: string | string[]): NumberFieldL
 		if (localizedDigit) digits.set(localizedDigit, String(digit));
 	}
 
-	return {
+	const resolved: NumberFieldLocale = {
 		decimal: sample.find((part) => part.type === "decimal")?.value ?? ".",
 		group,
 		minus: sample.find((part) => part.type === "minusSign")?.value ?? "-",
 		plus: signedFormatter.formatToParts(1).find((part) => part.type === "plusSign")?.value ?? "+",
 		digits,
 	};
+	if (numberFieldLocaleCache.size >= MAX_LOCALE_CACHE_SIZE) {
+		const oldest = numberFieldLocaleCache.keys().next().value;
+		if (oldest !== undefined) numberFieldLocaleCache.delete(oldest);
+	}
+	numberFieldLocaleCache.set(key, resolved);
+	return resolved;
 }
 
 function replaceAllLiteral(value: string, search: string | undefined, replacement: string): string {
@@ -253,7 +290,7 @@ export function parseLocalizedNumberEdit(
 
 export function formatFocusedNumber(value: number | null, locale: string | string[]): string {
 	if (value === null) return "";
-	return new Intl.NumberFormat(locale, {
+	return getCachedNumberFormat(locale, {
 		maximumFractionDigits: NUMBER_FIELD_MAX_PRECISION,
 		useGrouping: false,
 	}).format(value);
@@ -265,7 +302,7 @@ export function formatBlurredNumber(
 	format: Intl.NumberFormatOptions = {}
 ): string {
 	if (value === null) return "";
-	return new Intl.NumberFormat(locale, format).format(value);
+	return getCachedNumberFormat(locale, format).format(value);
 }
 
 export function resolveNumberFieldFormat(

@@ -33,6 +33,7 @@ let {
 	download,
 	hreflang,
 	referrerpolicy,
+	disabled = false,
 	inset = false,
 	variant = "default",
 	class: className = "",
@@ -43,6 +44,7 @@ let {
 
 <ContextMenuPrimitive.Item
 	{...itemProps}
+	{disabled}
 	data-slot="context-menu-link-item"
 	data-inset={inset ? "" : undefined}
 	data-variant={variant}
@@ -52,12 +54,20 @@ let {
 		<a
 			bind:this={ref}
 			{...props}
-			{href}
+			href={disabled ? undefined : href}
 			{target}
 			{rel}
 			{download}
 			{hreflang}
 			{referrerpolicy}
+			onclick={(event) => {
+				if (disabled) {
+					event.preventDefault();
+					return;
+				}
+				const originalClick = (props as { onclick?: (e: MouseEvent) => void }).onclick;
+				originalClick?.(event);
+			}}
 		>
 			{@render children?.()}
 		</a>
