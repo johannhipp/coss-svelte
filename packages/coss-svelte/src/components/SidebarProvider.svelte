@@ -48,11 +48,16 @@ onMount(() => {
 			return;
 		}
 
-		const target = event.target;
-		if (
-			target instanceof HTMLElement &&
-			target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')
-		) {
+		const isEditing = event
+			.composedPath()
+			.some(
+				(target) =>
+					target instanceof Element &&
+					target.matches(
+						'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+					)
+			);
+		if (isEditing) {
 			return;
 		}
 

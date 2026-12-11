@@ -1012,6 +1012,25 @@ async function disclosureBehavior({ page, baseUrl }) {
 		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
 		"Sidebar did not restore its persisted collapsed state after reload."
 	);
+	await page.evaluate(() => {
+		const host = document.createElement("div");
+		host.id = "sidebar-shortcut-shadow-host";
+		const shadow = host.attachShadow({ mode: "open" });
+		shadow.innerHTML = '<input aria-label="Shadow editor">';
+		document.body.append(host);
+		shadow.querySelector("input")?.focus();
+	});
+	await page.keyboard.press("Control+B");
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
+		"Sidebar shortcut intercepted Ctrl+B from an input inside an open Shadow DOM editor."
+	);
+	await page.evaluate(() => document.getElementById("sidebar-shortcut-shadow-host")?.remove());
+	await page.keyboard.press("Control+B");
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
+		"Sidebar shortcut stopped working after focus left the Shadow DOM editor."
+	);
 	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
 }
 
