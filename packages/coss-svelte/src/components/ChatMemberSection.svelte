@@ -9,10 +9,22 @@ type Props = Omit<HTMLAttributes<HTMLUListElement>, "children" | "class"> & {
 	label: string;
 	heading?: Snippet;
 	members: readonly ChatMemberEntry[];
+	renderAvatar?: Snippet<[ChatMemberEntry]>;
+	renderBadges?: Snippet<[ChatMemberEntry]>;
+	renderAction?: Snippet<[ChatMemberEntry]>;
 	class?: string;
 };
 
-let { label, heading, members, class: className = "", ...rest }: Props = $props();
+let {
+	label,
+	heading,
+	members,
+	renderAvatar,
+	renderBadges,
+	renderAction,
+	class: className = "",
+	...rest
+}: Props = $props();
 </script>
 
 {#if members.length > 0}
@@ -22,6 +34,13 @@ let { label, heading, members, class: className = "", ...rest }: Props = $props(
 				{@render heading()}
 			</h3>
 		{/if}
-		<ChatMemberList {members} class={className} {...rest} />
+		<ChatMemberList
+			{members}
+			{renderAvatar}
+			{renderBadges}
+			{renderAction}
+			class={className}
+			{...rest}
+		/>
 	</section>
 {/if}

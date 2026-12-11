@@ -18,6 +18,7 @@ export type ChatDeliveryStatus = "sending" | "sent" | "delivered" | "read" | "fa
 export interface ChatMemberEntry {
 	id: string;
 	name: string;
+	meta?: string;
 	avatar?: Snippet;
 	badges?: Snippet;
 	action?: Snippet;
