@@ -525,6 +525,28 @@ async function drawerModal(arguments_) {
 			(await scrollDrawer.getAttribute("data-state")) === "open",
 			"Touch-scrolling Drawer content dismissed the Drawer."
 		);
+		const touchHandle = scrollPage.getByTestId("drawer-handle");
+		const touchHandleBounds = await touchHandle.boundingBox();
+		assert(touchHandleBounds, "Drawer handle has no mobile touch geometry.");
+		const handleTouch = await scrollContext.newCDPSession(scrollPage);
+		const handleTouchX = Math.round(touchHandleBounds.x + touchHandleBounds.width / 2);
+		const handleTouchStartY = Math.round(touchHandleBounds.y + touchHandleBounds.height / 2);
+		await handleTouch.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: [{ x: handleTouchX, y: handleTouchStartY, id: 2 }],
+		});
+		for (let step = 1; step <= 6; step += 1) {
+			await handleTouch.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: [{ x: handleTouchX, y: handleTouchStartY + step * 20, id: 2 }],
+			});
+		}
+		await handleTouch.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+		await handleTouch.detach();
+		await scrollDrawer.waitFor({ state: "hidden" });
 	} finally {
 		await scrollContext.close();
 	}
