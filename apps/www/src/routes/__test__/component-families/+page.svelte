@@ -164,6 +164,7 @@ let sheetOpenChanges = $state(0);
 let sheetCompletedChanges = $state(0);
 
 let drawerOpen = $state(false);
+let nestedDrawerOpen = $state(false);
 let drawerPreventOutside = $state(false);
 let drawerOpenChanges = $state(0);
 let drawerCompletedChanges = $state(0);
@@ -375,6 +376,14 @@ function openFixtureToast() {
 					<DrawerTitle>Drawer fixture</DrawerTitle>
 					<DrawerDescription>Drawer backdrop behavior.</DrawerDescription>
 					<Button data-testid="drawer-content-action">Drawer content action</Button>
+					<Drawer bind:open={nestedDrawerOpen}>
+						<DrawerTrigger data-testid="nested-drawer-trigger">Open nested Drawer</DrawerTrigger>
+						<DrawerPopup portalProps={{ disabled: true }}>
+							<DrawerCreateHandle data-testid="nested-drawer-handle" />
+							<DrawerTitle>Nested Drawer fixture</DrawerTitle>
+							<DrawerDescription>Nested Drawer focus and Escape behavior.</DrawerDescription>
+						</DrawerPopup>
+					</Drawer>
 				</DrawerPopup>
 			</Drawer>
 			<Button
