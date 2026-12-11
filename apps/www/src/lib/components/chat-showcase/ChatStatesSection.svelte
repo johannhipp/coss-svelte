@@ -61,8 +61,8 @@ function triggerRetryLoad() {
 }
 </script>
 
-<Tabs bind:value={activeTab} class="flex flex-col items-center gap-6">
-	<TabsList aria-label="Conversation states" class="max-w-full overflow-x-auto">
+<Tabs bind:value={activeTab} class="flex w-full max-w-full flex-col items-center gap-6">
+	<TabsList aria-label="Conversation states" class="w-fit max-w-full overflow-x-auto">
 		{#each STATES as item (item.value)}
 			<TabsTrigger value={item.value}>{item.label}</TabsTrigger>
 		{/each}

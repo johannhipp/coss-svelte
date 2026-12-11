@@ -361,7 +361,7 @@ function hasInitialReaction(messageId: number, emoji: string): boolean {
 		}}
 		class="flex h-[36rem] min-w-0 flex-col overflow-hidden rounded-2xl border bg-popover shadow-lg/5"
 	>
-	<div class="flex shrink-0 items-center justify-between gap-4 border-border/60 border-b px-4 py-3.5">
+	<div class="flex shrink-0 items-center justify-between gap-4 px-4 py-3.5">
 		<div class="flex items-center gap-3">
 			{#if direct}
 				<div class="relative flex shrink-0">

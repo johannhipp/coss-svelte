@@ -332,9 +332,7 @@ async function previewAndCode({ page, baseUrl }) {
 
 async function chatShowcase({ page, baseUrl }) {
 	await page.goto(`${baseUrl}/chat`, { waitUntil: "networkidle" });
-	await page
-		.getByRole("heading", { name: "Chat interfaces built to live inside your product." })
-		.waitFor();
+	await page.getByRole("heading", { name: /Make room for conversation/ }).waitFor();
 
 	const initialOverflow = await page.evaluate(() => ({
 		clientWidth: document.documentElement.clientWidth,
@@ -344,13 +342,13 @@ async function chatShowcase({ page, baseUrl }) {
 		throw new Error("/chat has horizontal overflow on initial desktop render.");
 	}
 
-	// Switch hero Group -> Direct tab and confirm Direct header appears
+	// Switch hero Direct message -> Group chat tab and confirm Group header appears
 	const previewTabs = page.getByRole("tablist", { name: "Preview mode" });
-	await previewTabs.getByRole("tab", { name: "Direct" }).click();
-	await page.getByRole("region", { name: "Direct message preview" }).getByText("Online").waitFor();
+	await previewTabs.getByRole("tab", { name: "Group chat" }).click();
+	await page.getByRole("region", { name: "Live chat preview" }).getByText("Launch week").waitFor();
 
 	// Open the full 15-scenario ChatDemo drawer
-	await page.getByRole("button", { name: "Open full demo" }).click();
+	await page.getByRole("button", { name: "Open the full demo" }).click();
 	const drawer = page.getByRole("dialog", { name: "The studio" });
 	await drawer.waitFor();
 
@@ -392,7 +390,7 @@ async function chatShowcase({ page, baseUrl }) {
 
 	const layoutTabs = page.getByRole("tablist", { name: "Chat layouts" });
 	await layoutTabs.getByRole("tab", { name: "Side panel" }).click();
-	await page.getByText("Bounded workspace pane beside a live conversation rail.").waitFor();
+	await page.getByRole("region", { name: "Design review" }).last().waitFor();
 	await layoutTabs.getByRole("tab", { name: "Full page" }).click();
 	await page.getByRole("region", { name: "Product team" }).waitFor();
 

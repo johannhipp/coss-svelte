@@ -159,7 +159,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
 	<Frame class="flex flex-col">
 		<Card class="flex-1">
-			<CardPanel class="flex min-h-72 flex-col justify-center p-5">
+			<CardPanel class="flex min-h-72 flex-col justify-center">
 				<div class="flex flex-col gap-4">
 					<ChatMessage
 						bind:ref={replyTargetEl}
@@ -185,7 +185,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 				</div>
 			</CardPanel>
 		</Card>
-		<FrameFooter class="px-5 py-3">
+		<FrameFooter class="flex-col items-start gap-1">
 			<h3 class="font-medium text-sm">Replies</h3>
 			<p class="mt-1 text-muted-foreground text-sm">
 				Quote a message and jump back to it in one click.
@@ -195,7 +195,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 
 	<Frame class="flex flex-col">
 		<Card class="flex-1">
-			<CardPanel class="flex min-h-72 flex-col justify-center p-5">
+			<CardPanel class="flex min-h-72 flex-col justify-center">
 				<ChatMessage side="incoming" author={CHAT_MEMBERS.jordan.name}>
 					{#snippet avatar()}
 						<ChatMemberAvatar member="jordan" />
@@ -255,7 +255,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 				</ChatMessage>
 			</CardPanel>
 		</Card>
-		<FrameFooter class="px-5 py-3">
+		<FrameFooter class="flex-col items-start gap-1">
 			<h3 class="font-medium text-sm">Reactions</h3>
 			<p class="mt-1 text-muted-foreground text-sm">
 				Hover to react. Hover or focus a chip to inspect who reacted.
@@ -265,7 +265,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 
 	<Frame class="flex flex-col">
 		<Card class="flex-1">
-			<CardPanel class="flex min-h-72 flex-col justify-center p-5">
+			<CardPanel class="flex min-h-72 flex-col justify-center">
 				<div class="flex flex-col gap-4">
 					<ChatMessage side="outgoing">
 						<ChatCollapsibleMessage
@@ -288,7 +288,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 				</div>
 			</CardPanel>
 		</Card>
-		<FrameFooter class="px-5 py-3">
+		<FrameFooter class="flex-col items-start gap-1">
 			<h3 class="font-medium text-sm">Mentions</h3>
 			<p class="mt-1 text-muted-foreground text-sm">
 				Type @ for member suggestions or : for emoji, with full keyboard support.
@@ -298,7 +298,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 
 	<Frame class="flex flex-col">
 		<Card class="flex-1">
-			<CardPanel class="flex min-h-72 flex-col justify-center p-5">
+			<CardPanel class="flex min-h-72 flex-col justify-center">
 				<div class="flex flex-col gap-3">
 					{#each deliveryRows as row (row.id)}
 						<ChatMessage side="outgoing" grouped={row.id !== "read"}>
@@ -329,7 +329,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 				</div>
 			</CardPanel>
 		</Card>
-		<FrameFooter class="px-5 py-3">
+		<FrameFooter class="flex-col items-start gap-1">
 			<h3 class="font-medium text-sm">Delivery states</h3>
 			<p class="mt-1 text-muted-foreground text-sm">
 				Sending, delivered, read, and a live retry action when a send fails.
@@ -339,7 +339,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 
 	<Frame class="flex flex-col">
 		<Card class="flex-1">
-			<CardPanel class="flex min-h-72 flex-col justify-center p-5">
+			<CardPanel class="flex min-h-72 flex-col justify-center">
 				<ChatMessage side="incoming" author={CHAT_MEMBERS.alex.name}>
 					{#snippet avatar()}
 						<ChatMemberAvatar member="alex" />
@@ -357,7 +357,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 				</ChatMessage>
 			</CardPanel>
 		</Card>
-		<FrameFooter class="px-5 py-3">
+		<FrameFooter class="flex-col items-start gap-1">
 			<h3 class="font-medium text-sm">Long messages</h3>
 			<p class="mt-1 text-muted-foreground text-sm">
 				Long notes collapse cleanly while keeping paragraphs and mentions intact.
@@ -367,7 +367,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 
 	<Frame class="flex flex-col">
 		<Card class="flex-1 overflow-hidden">
-			<CardPanel class="flex h-72 flex-col p-0">
+			<CardPanel class="flex h-72 flex-col p-0!">
 				<ChatConversation
 					scroll={timelineScroll}
 					label="Timeline example"
@@ -397,7 +397,7 @@ const deliveryRows = $derived<{ id: string; text: string; status: Delivery }[]>(
 				</ChatConversation>
 			</CardPanel>
 		</Card>
-		<FrameFooter class="px-5 py-3">
+		<FrameFooter class="flex-col items-start gap-1">
 			<h3 class="font-medium text-sm">Timeline</h3>
 			<p class="mt-1 text-muted-foreground text-sm">
 				Sticky date pills and an unread divider. Scroll up to jump back to latest.

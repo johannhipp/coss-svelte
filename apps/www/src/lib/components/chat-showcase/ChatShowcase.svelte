@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ArrowRight, MessageCircle, Terminal } from "@lucide/svelte";
+import { ArrowRight, ArrowUpRight, Check, Copy, MessagesSquare } from "@lucide/svelte";
 import { Badge, Button, Tabs, TabsContent, TabsList, TabsTrigger } from "coss-svelte";
 import ChatDemo from "../chat-demo/ChatDemo.svelte";
 import { CHAT_SCENARIOS, type ChatScenario } from "../chat-demo/chat-demo-state.js";
@@ -8,53 +8,52 @@ import ChatLayouts from "./ChatLayouts.svelte";
 import ChatPreview from "./ChatPreview.svelte";
 import ChatStatesSection from "./ChatStatesSection.svelte";
 
-const ARCHITECTURE_AREAS = [
+const COMPONENT_MAP = [
+	{ area: "Conversation", components: ["ChatConversation", "createChatScroll"] },
 	{
-		area: "Shell & timeline",
-		description: "Scroll lock, bottom anchoring, Jump to latest pill, and unread dividers.",
-		parts: ["Chat", "ChatConversation", "ChatDatePill", "ChatUnreadDivider", "createChatScroll"],
+		area: "Messages",
+		components: ["ChatMessage", "ChatMessageText", "ChatCollapsibleMessage"],
 	},
 	{
-		area: "Messages & bubbles",
-		description: "Incoming/outgoing grouping, avatar reservation, inline mentions, and timestamps.",
-		parts: ["ChatMessage", "ChatBubble", "ChatMessageBubble", "ChatMessageText"],
+		area: "Composer",
+		components: ["Composer", "ComposerInput", "ComposerPopup", "ComposerSubmit"],
 	},
 	{
-		area: "Replies & quotes",
-		description: "Action toolbar trigger, lifted source focus overlay, and quoted jump links.",
-		parts: ["ChatMessageActionToolbar", "ChatReplyPreview", "ChatReplyReference"],
+		area: "Actions",
+		components: ["ChatMessageActionToolbar", "ChatReactionPicker", "ChatReactionChip"],
 	},
 	{
-		area: "Reactions",
-		description: "Quick emoji popover picker, reaction chips, and reactor inspection list.",
-		parts: ["ChatReactionPicker", "ChatReactionChip", "ChatBubbleReactions"],
+		area: "Replies",
+		components: ["ChatReplyReference", "ChatReplyPreview"],
 	},
 	{
-		area: "Status & presence",
-		description: "Connection banners, delivery progression indicators, and live typing dots.",
-		parts: ["ChatStatusBar", "ChatDeliveryIndicator", "ChatTypingIndicator"],
+		area: "Timeline",
+		components: ["ChatDatePill", "ChatUnreadDivider", "ChatTypingIndicator"],
 	},
 	{
-		area: "Long messages",
-		description: "Sentence/paragraph-aware collapsing with Show more / Show less toggle.",
-		parts: ["ChatCollapsibleMessage", "splitChatMessagePreview"],
+		area: "Delivery",
+		components: ["ChatDeliveryIndicator", "ChatMessageInfo"],
 	},
 	{
-		area: "Members & receipts",
-		description: "Roster sections, role badges, and per-recipient read/delivery breakdowns.",
-		parts: ["ChatMemberSection", "ChatMemberList", "ChatMessageInfo"],
-	},
-	{
-		area: "Composer & triggers",
-		description: "Adaptive contenteditable or textarea input, @ mentions, / or : autocomplete.",
-		parts: ["Composer", "ComposerInput", "ComposerPopup", "ComposerSubmit"],
+		area: "States",
+		components: ["ChatEmptyState", "ChatLoadingState", "ChatStatusBar"],
 	},
 ] as const;
 
-let conversationMode = $state<string>("group");
+const DRAWER_STATE_SCENARIOS = CHAT_SCENARIOS.filter(({ value }) => value !== "conversation");
+
+let conversationMode = $state<string>("direct");
 let demoOpen = $state(false);
 let demoScenario = $state<ChatScenario>("conversation");
+let copiedCommand = $state<string | null>(null);
+let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
 let demoRef = $state<{ selectScenario: (next: ChatScenario) => void } | null>(null);
+
+$effect(() => {
+	return () => {
+		if (copyResetTimer !== undefined) clearTimeout(copyResetTimer);
+	};
+});
 
 function launchScenario(next: ChatScenario) {
 	if (demoRef) {
@@ -64,148 +63,199 @@ function launchScenario(next: ChatScenario) {
 		demoOpen = true;
 	}
 }
+
+async function copyInstallCommand(command: string) {
+	try {
+		await navigator.clipboard.writeText(command);
+		copiedCommand = command;
+		if (copyResetTimer !== undefined) clearTimeout(copyResetTimer);
+		copyResetTimer = setTimeout(() => {
+			if (copiedCommand === command) copiedCommand = null;
+		}, 1800);
+	} catch {
+		// Ignore clipboard permission failures.
+	}
+}
 </script>
+
+{#snippet installCommand(command: string)}
+	{@const isCopied = copiedCommand === command}
+	<Button
+		class="max-w-full min-w-0 justify-between gap-3 font-normal text-muted-foreground"
+		variant="outline"
+		aria-label={isCopied ? "Install command copied" : `Copy command: ${command}`}
+		onclick={() => copyInstallCommand(command)}
+	>
+		<code class="min-w-0 truncate font-mono text-xs">
+			<span aria-hidden="true" class="me-2 opacity-50">$</span>
+			{command}
+		</code>
+		{#if isCopied}
+			<Check aria-hidden="true" />
+		{:else}
+			<Copy aria-hidden="true" />
+		{/if}
+	</Button>
+{/snippet}
 
 <ChatDemo bind:this={demoRef} bind:open={demoOpen} bind:scenario={demoScenario} />
 
-<div class="mx-auto flex w-full max-w-[1440px] flex-col gap-20 px-4 py-12 sm:px-10 lg:gap-24 lg:py-16">
-	<section class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
-		<div class="flex flex-col items-start gap-6">
-			<Badge variant="secondary">First-party Svelte 5 + Bits UI</Badge>
-			<div class="flex flex-col gap-4">
-				<h1 class="max-w-xl font-heading font-semibold text-4xl tracking-tight sm:text-5xl">
-					Chat interfaces built to live inside your product.
-				</h1>
-				<p class="max-w-lg text-muted-foreground text-lg leading-7">
-					Composable primitives for timelines, replies, reactions, receipts, moderation drawers, and rich trigger-driven composers — styled for SvelteKit and built on Bits UI.
-				</p>
-			</div>
-
-			<div class="flex flex-wrap items-center gap-3">
+<div class="w-full">
+	<section class="docs-container grid items-center gap-12 py-14 md:grid-cols-2 md:gap-14 md:py-20 lg:gap-24">
+		<div class="flex min-w-0 flex-col items-start">
+			<Badge
+				variant="outline"
+				class="mb-6 h-7 gap-1.5 rounded-full px-2.5 text-xs shadow-xs/5"
+			>
+				<MessagesSquare aria-hidden="true" class="size-3.5" />
+				Chat UI
+			</Badge>
+			<h1 class="font-bold font-heading text-5xl leading-none tracking-tight lg:text-6xl xl:text-7xl">
+				Make room
+				<br />
+				for conversation.
+			</h1>
+			<p class="mt-6 max-w-md text-pretty text-lg text-muted-foreground">
+				Chat components for Svelte 5 with replies, reactions, mentions, and delivery states built
+				in. Install the package or copy the registry source.
+			</p>
+			<div class="mt-8 flex flex-wrap gap-2.5">
 				<Button size="lg" onclick={() => launchScenario("conversation")}>
-					<MessageCircle aria-hidden="true" />
-					Open full demo
+					Open the full demo
+					<ArrowUpRight aria-hidden="true" />
 				</Button>
 				<Button size="lg" variant="outline" href="/docs/chat">
 					Read the docs
-					<ArrowRight aria-hidden="true" />
 				</Button>
 			</div>
-
-			<div class="mt-2 flex flex-col gap-2.5">
-				<p class="font-medium text-muted-foreground text-xs uppercase tracking-wider">
-					Explore all 15 drawer scenarios
-				</p>
-				<div class="flex flex-wrap gap-1.5">
-					{#each CHAT_SCENARIOS as item (item.value)}
-						<Button
-							size="xs"
-							variant={demoOpen && demoScenario === item.value ? "secondary" : "outline"}
-							onclick={() => launchScenario(item.value)}
-						>
-							{item.label}
-						</Button>
-					{/each}
-				</div>
+			<div class="mt-5 w-full max-w-full">
+				{@render installCommand("pnpm add coss-svelte @coss-svelte/theme bits-ui")}
 			</div>
+			<p class="mt-8 text-muted-foreground text-xs">
+				Built with Svelte 5, Bits UI, and Tailwind CSS
+			</p>
 		</div>
 
-		<div class="flex min-w-0 flex-col gap-4">
-			<Tabs bind:value={conversationMode} class="items-center">
-				<TabsList aria-label="Preview mode">
-					<TabsTrigger value="group">Group</TabsTrigger>
-					<TabsTrigger value="direct">Direct</TabsTrigger>
+		<div class="mx-auto w-full max-w-md min-w-0">
+			<Tabs bind:value={conversationMode} class="gap-5">
+				<TabsList aria-label="Preview mode" class="self-center">
+					<TabsTrigger value="direct">Direct message</TabsTrigger>
+					<TabsTrigger value="group">Group chat</TabsTrigger>
 				</TabsList>
-				<TabsContent value="group" class="mt-3 w-full">
-					<ChatPreview />
-				</TabsContent>
-				<TabsContent value="direct" class="mt-3 w-full">
+				<TabsContent value="direct">
 					<ChatPreview direct />
+				</TabsContent>
+				<TabsContent value="group">
+					<ChatPreview />
 				</TabsContent>
 			</Tabs>
 		</div>
 	</section>
 
-	<section class="flex flex-col gap-8">
-		<div class="mx-auto max-w-2xl text-center">
-			<h2 class="font-heading font-semibold text-2xl sm:text-3xl">
-				Every interaction detail considered
-			</h2>
-			<p class="mt-3 text-muted-foreground text-base leading-7">
-				Try jumping to quoted replies, toggling emoji chips, mentioning teammates with @, retrying failed deliveries, and scrolling through date headers.
-			</p>
-		</div>
-		<ChatFeatures />
-	</section>
-
-	<section class="flex flex-col gap-8">
-		<div class="mx-auto max-w-2xl text-center">
-			<h2 class="font-heading font-semibold text-2xl sm:text-3xl">
-				Built for every conversation state
-			</h2>
-			<p class="mt-3 text-muted-foreground text-base leading-7">
-				Loading skeletons, first-message onboarding, offline banners with draft preservation, load failures, and membership access states.
-			</p>
-		</div>
-		<ChatStatesSection />
-	</section>
-
-	<section class="flex flex-col gap-8">
-		<div class="mx-auto max-w-2xl text-center">
-			<h2 class="font-heading font-semibold text-2xl sm:text-3xl">
-				Fits the shape of your app
-			</h2>
-			<p class="mt-3 text-muted-foreground text-base leading-7">
-				Compose the same primitives in a slide-over drawer, a side panel beside content, or a full-height channel view.
-			</p>
-		</div>
-		<ChatLayouts onOpenDemo={() => launchScenario("conversation")} />
-	</section>
-
-	<section class="flex flex-col gap-8 rounded-2xl border bg-card p-6 sm:p-10">
-		<div class="flex flex-col justify-between gap-4 border-border/60 border-b pb-6 sm:flex-row sm:items-end">
-			<div>
-				<p class="font-medium text-muted-foreground text-xs uppercase tracking-wider">
-					Start building
-				</p>
-				<h2 class="mt-1 font-heading font-semibold text-2xl">
-					Install once, compose anywhere
+	<section aria-labelledby="chat-features" class="border-t bg-muted/24">
+		<div class="docs-container py-14 md:py-20">
+			<div class="mb-10 max-w-xl">
+				<h2
+					id="chat-features"
+					class="font-bold font-heading text-3xl tracking-tight md:text-4xl lg:text-5xl"
+				>
+					Every part of a conversation
 				</h2>
-				<p class="mt-2 max-w-xl text-muted-foreground text-sm leading-6">
-					Both the Chat primitive suite and the Composer primitive suite ship directly in <code class="font-mono text-foreground">coss-svelte</code> with full CSS tokens in <code class="font-mono text-foreground">@coss-svelte/theme</code>.
+				<p class="mt-3 text-muted-foreground">
+					Each tile below is the real component. Click, hover, and type to try it.
 				</p>
 			</div>
-			<div class="flex flex-wrap gap-2">
-				<Button variant="outline" size="sm" href="/docs/components/chat">Chat API</Button>
-				<Button variant="outline" size="sm" href="/docs/components/composer">Composer API</Button>
-				<Button size="sm" href="/docs/chat">
-					Architecture guide
-					<ArrowRight aria-hidden="true" />
-				</Button>
+			<ChatFeatures />
+		</div>
+	</section>
+
+	<section aria-labelledby="chat-states" class="border-t">
+		<div class="docs-container py-14 md:py-20">
+			<div class="mb-10 max-w-xl">
+				<h2
+					id="chat-states"
+					class="font-bold font-heading text-3xl tracking-tight md:text-4xl lg:text-5xl"
+				>
+					Ready for when things go wrong
+				</h2>
+				<p class="mt-3 text-muted-foreground">
+					Loading, empty, offline, errors, and lost access. Recovery actions respect whether the
+					member can still access the chat.
+				</p>
+			</div>
+			<ChatStatesSection />
+			<div
+				class="mt-8 flex flex-wrap justify-center gap-2"
+				aria-label="Explore drawer states"
+			>
+				{#each DRAWER_STATE_SCENARIOS as item (item.value)}
+					<Button
+						variant={demoOpen && demoScenario === item.value ? "secondary" : "outline"}
+						size="xs"
+						onclick={() => launchScenario(item.value)}
+					>
+						{item.label}
+					</Button>
+				{/each}
 			</div>
 		</div>
+	</section>
 
-		<div class="flex items-center gap-3 rounded-xl border bg-muted/40 px-4 py-3 font-mono text-xs sm:text-sm">
-			<Terminal aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" />
-			<code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">
-				pnpm add coss-svelte @coss-svelte/theme bits-ui
-			</code>
+	<section aria-labelledby="chat-layouts" class="border-t bg-muted/24">
+		<div class="docs-container py-14 md:py-20">
+			<div class="mb-10 max-w-xl">
+				<h2
+					id="chat-layouts"
+					class="font-bold font-heading text-3xl tracking-tight md:text-4xl lg:text-5xl"
+				>
+					Fits wherever you need it
+				</h2>
+				<p class="mt-3 text-muted-foreground">
+					The same components work in a drawer, a side panel, or a full page.
+				</p>
+			</div>
+			<ChatLayouts onOpenDemo={() => launchScenario("conversation")} />
 		</div>
+	</section>
 
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-			{#each ARCHITECTURE_AREAS as block (block.area)}
-				<div class="flex flex-col gap-2 rounded-xl border bg-background p-4">
-					<h3 class="font-medium text-sm">{block.area}</h3>
-					<p class="text-muted-foreground text-xs leading-5">{block.description}</p>
-					<div class="mt-auto flex flex-wrap gap-1 pt-2">
-						{#each block.parts as part (part)}
-							<span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
-								{part}
-							</span>
-						{/each}
-					</div>
+	<section aria-labelledby="chat-build" class="border-t">
+		<div class="docs-container grid gap-12 py-14 md:grid-cols-[2fr_3fr] md:py-20">
+			<div class="flex min-w-0 flex-col items-start">
+				<h2
+					id="chat-build"
+					class="font-bold font-heading text-3xl tracking-tight md:text-4xl lg:text-5xl"
+				>
+					Start building
+				</h2>
+				<p class="mt-3 text-muted-foreground">
+					Install the components from <code class="font-mono text-foreground text-xs">coss-svelte</code>,
+					or copy the source from the registry. Your app supplies messages, persistence, and permissions.
+				</p>
+				<div class="mt-6 flex w-full max-w-md flex-col gap-2">
+					{@render installCommand("pnpm add coss-svelte @coss-svelte/theme bits-ui")}
+					{@render installCommand("curl -fsSL /r/chat.json -o chat.json")}
 				</div>
-			{/each}
+				<div class="mt-6 flex flex-wrap items-center gap-2">
+					<Button variant="outline" href="/docs/chat">
+						Read the docs
+						<ArrowRight aria-hidden="true" />
+					</Button>
+					<Button variant="ghost" size="sm" href="/docs/components/chat">Chat API</Button>
+					<Button variant="ghost" size="sm" href="/docs/components/composer">Composer API</Button>
+				</div>
+			</div>
+			<dl class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+				{#each COMPONENT_MAP as item (item.area)}
+					<div class="border-t pt-4">
+						<dt class="font-medium text-sm">{item.area}</dt>
+						<dd class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+							{#each item.components as component (component)}
+								<code class="font-mono text-muted-foreground text-xs">{component}</code>
+							{/each}
+						</dd>
+					</div>
+				{/each}
+			</dl>
 		</div>
 	</section>
 </div>

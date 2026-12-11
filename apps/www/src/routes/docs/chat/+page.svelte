@@ -1,4 +1,5 @@
 <script lang="ts">
+import CodeBlock from "$lib/components/docs/code-block.svelte";
 import ContentPage from "$lib/components/docs/content-page.svelte";
 import { getContentMarkdown } from "$lib/docs/markdown.js";
 
@@ -116,7 +117,7 @@ ${closeScript}
 			<p class="text-muted-foreground leading-7">
 				Install the package, shared theme CSS, and Bits UI peer dependency:
 			</p>
-			<pre class="overflow-x-auto rounded-lg border bg-muted/40 p-4 font-mono text-xs leading-6"><code>{installSnippet}</code></pre>
+			<CodeBlock language="bash" code={installSnippet} />
 		</section>
 
 		<section id="architecture" class="grid scroll-mt-20 gap-4">
@@ -154,7 +155,7 @@ ${closeScript}
 					<code class="font-mono">ChatMessageInfo</code>.
 				</li>
 			</ul>
-			<pre class="overflow-x-auto rounded-lg border bg-muted/40 p-4 font-mono text-xs leading-6"><code>{usageSnippet}</code></pre>
+			<CodeBlock language="svelte" code={usageSnippet} />
 		</section>
 
 		<section id="scroll-and-popups" class="grid scroll-mt-20 gap-4">

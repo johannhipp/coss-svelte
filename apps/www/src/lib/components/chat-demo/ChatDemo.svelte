@@ -525,7 +525,7 @@ function handleReconnect() {
 			{#if pinnedMessage && !pinnedMessage.deletedReason}
 				<Button
 					variant="ghost"
-					class="h-auto shrink-0 justify-start gap-3 rounded-none border-border/60 border-x-0 border-y bg-muted/72 px-5 py-2.5 text-start"
+					class="h-auto shrink-0 justify-start gap-3 rounded-none border-border/60 border-x-0 border-y bg-muted/72 px-4 py-2.5 text-start"
 					onclick={() => handleJump(pinnedMessage.id)}
 					aria-label="Jump to pinned message"
 				>

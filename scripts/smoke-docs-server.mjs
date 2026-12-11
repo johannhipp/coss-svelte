@@ -154,10 +154,7 @@ try {
 		request(`${baseUrl}/docs/chat`, "text/html"),
 		request(`${baseUrl}/docs/chat.md`, "text/plain"),
 	]);
-	if (
-		!chatHtml.includes("Chat interfaces built to live inside your product") ||
-		!chatHtml.includes("Open full demo")
-	) {
+	if (!chatHtml.includes("Make room") || !chatHtml.includes("Open the full demo")) {
 		throw new Error("/chat showcase HTML is missing expected Chat UI markers.");
 	}
 	if (
