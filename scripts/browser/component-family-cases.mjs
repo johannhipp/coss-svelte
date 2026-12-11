@@ -574,6 +574,36 @@ async function drawerModal(arguments_) {
 	await page.mouse.up();
 	await rightDrawer.waitFor({ state: "hidden" });
 
+	await page.evaluate(() => {
+		document.documentElement.dir = "rtl";
+	});
+	await page.getByTestId("right-drawer-trigger").click();
+	await rightDrawer.waitFor({ state: "visible" });
+	await waitForAnimations(rightDrawer);
+	const rtlRightBounds = await rightDrawer.boundingBox();
+	assert(rtlRightBounds, "RTL right Drawer has no browser geometry.");
+	assert(
+		rtlRightBounds.x + rtlRightBounds.width > 1440 * 0.65,
+		`A physical right Drawer moved to the left in RTL: ${JSON.stringify(rtlRightBounds)}`
+	);
+	const rtlHandleBounds = await rightHandle.boundingBox();
+	assert(rtlHandleBounds, "RTL right Drawer handle has no browser geometry.");
+	const rtlHandleX = rtlHandleBounds.x + rtlHandleBounds.width / 2;
+	const rtlHandleY = rtlHandleBounds.y + rtlHandleBounds.height / 2;
+	await page.mouse.move(rtlHandleX, rtlHandleY);
+	await page.mouse.down();
+	await page.mouse.move(rtlHandleX + 100, rtlHandleY);
+	const rtlOutwardTransform = await rightDrawer.evaluate((element) => element.style.transform);
+	assert(
+		rtlOutwardTransform === "translateX(100px)",
+		`RTL right Drawer did not track physical outward movement: ${rtlOutwardTransform}`
+	);
+	await page.mouse.up();
+	await rightDrawer.waitFor({ state: "hidden" });
+	await page.evaluate(() => {
+		document.documentElement.dir = "ltr";
+	});
+
 	const scrollContext = await browser.newContext({
 		viewport: { width: 390, height: 844 },
 		deviceScaleFactor: 1,
