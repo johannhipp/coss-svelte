@@ -449,7 +449,10 @@ async function drawerModal(arguments_) {
 		(await drawer.getAttribute("data-state")) === "open",
 		"A short, fast Drawer gesture was mistaken for a dismissal flick."
 	);
-	await handle.click();
+	await page.mouse.move(handleX, handleY);
+	await page.mouse.down();
+	await page.mouse.move(handleX, handleY + 100);
+	await page.mouse.up();
 	await drawer.waitFor({ state: "hidden" });
 }
 
