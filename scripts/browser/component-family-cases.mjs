@@ -474,6 +474,23 @@ async function drawerModal(arguments_) {
 		(await drawer.getAttribute("data-state")) === "open",
 		"A short, fast Drawer gesture was mistaken for a dismissal flick."
 	);
+	const wrongAxisHandleBounds = await handle.boundingBox();
+	assert(wrongAxisHandleBounds, "Drawer handle has no browser geometry before cross-axis drag.");
+	const wrongAxisX = wrongAxisHandleBounds.x + wrongAxisHandleBounds.width / 2;
+	const wrongAxisY = wrongAxisHandleBounds.y + wrongAxisHandleBounds.height / 2;
+	await page.mouse.move(wrongAxisX, wrongAxisY);
+	await page.mouse.down();
+	await page.mouse.move(wrongAxisX + 100, wrongAxisY);
+	const crossAxisTransform = await drawer.evaluate((element) => element.style.transform);
+	assert(
+		crossAxisTransform === "translateY(0px)",
+		`A bottom Drawer tracked cross-axis movement instead of staying on its vertical axis: ${crossAxisTransform}`
+	);
+	await page.mouse.up();
+	assert(
+		(await drawer.getAttribute("data-state")) === "open",
+		"A horizontal cross-axis gesture unexpectedly dismissed a bottom Drawer."
+	);
 	const settledHandleBounds = await handle.boundingBox();
 	assert(settledHandleBounds, "Drawer handle has no browser geometry before dismissal drag.");
 	const dismissX = settledHandleBounds.x + settledHandleBounds.width / 2;

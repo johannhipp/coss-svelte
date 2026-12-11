@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Prevent cross-axis movement on a Drawer handle from triggering its close button.
 - Use the width of right-positioned Drawers when calculating proportional drag-to-dismiss distance.
 - Drag the handle of a right-positioned Drawer outward to dismiss it; inward drags are damped without dismissing.
 - Respect editor shortcuts in open and closed Shadow DOM without suppressing Sidebar shortcuts in light-DOM custom-element wrappers.
