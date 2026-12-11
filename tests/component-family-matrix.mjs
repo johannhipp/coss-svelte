@@ -173,6 +173,22 @@ export const componentEvidenceRegistry = Object.freeze({
 		file: "packages/coss-svelte/tests/context-menu.test.ts",
 		title: "[runtime:context-menu-binding] binds checkbox, indeterminate, and radio state",
 	},
+	"ssr:composer": {
+		runner: "ssr-vitest",
+		file: "packages/coss-svelte/tests/composer-ssr.test.ts",
+		title: "[ssr:composer] renders structured composer and actions deterministically",
+	},
+	"runtime:composer-form": {
+		runner: "vitest",
+		file: "packages/coss-svelte/tests/composer.test.ts",
+		title: "[runtime:composer-form] serializes canonical text and resets on form reset",
+	},
+	"runtime:composer-binding": {
+		runner: "vitest",
+		file: "packages/coss-svelte/tests/composer.test.ts",
+		title:
+			"[runtime:composer-binding] updates value, triggers suggestions, and supports keyboard selection",
+	},
 	"ssr:number-field": {
 		runner: "ssr-vitest",
 		file: "packages/coss-svelte/tests/number-field-ssr.test.ts",
@@ -250,6 +266,7 @@ const implementationKeys = Object.freeze({
 	Collapsible: "bits-collapsible",
 	Combobox: "bits-combobox",
 	Command: "bits-command-dialog",
+	Composer: "custom-composer",
 	ContextMenu: "bits-context-menu",
 	DatePicker: "bits-date-picker",
 	Dialog: "bits-dialog",
@@ -315,6 +332,11 @@ function evidenceFor(root, family, required) {
 	if (["Checkbox", "CheckboxGroup", "RadioGroup", "Switch"].includes(root)) {
 		evidence.form = ["runtime:choice-form"];
 	}
+	if (root === "Composer") {
+		evidence.ssr = ["ssr:composer"];
+		evidence.form = ["runtime:composer-form"];
+		evidence.binding = ["runtime:composer-binding"];
+	}
 	if (root === "NumberField") {
 		evidence.ssr = ["ssr:number-field"];
 		evidence.form = ["runtime:number-field-form"];
@@ -360,6 +382,7 @@ export const componentFamilyMatrix = Object.freeze([
 	row("Collapsible", "disclosure"),
 	row("Combobox", "listbox"),
 	row("Command", "modal"),
+	row("Composer", "native-form"),
 	row("ContextMenu", "menu"),
 	row("DatePicker", "date-range", ["portal", "locale"]),
 	row("Dialog", "modal"),

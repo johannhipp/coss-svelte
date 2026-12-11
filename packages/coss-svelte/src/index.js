@@ -73,6 +73,16 @@ export { default as CommandList } from "./components/CommandList.svelte";
 export { default as CommandPanel } from "./components/CommandPanel.svelte";
 export { default as CommandSeparator } from "./components/CommandSeparator.svelte";
 export { default as CommandShortcut } from "./components/CommandShortcut.svelte";
+export { default as Composer } from "./components/Composer.svelte";
+export { default as ComposerActionGroup } from "./components/ComposerActionGroup.svelte";
+export { default as ComposerActions } from "./components/ComposerActions.svelte";
+export { default as ComposerInput } from "./components/ComposerInput.svelte";
+export { default as ComposerItem } from "./components/ComposerItem.svelte";
+export { default as ComposerList } from "./components/ComposerList.svelte";
+export { default as ComposerPopup } from "./components/ComposerPopup.svelte";
+export { default as ComposerStatus } from "./components/ComposerStatus.svelte";
+export { default as ComposerSubmit } from "./components/ComposerSubmit.svelte";
+export { default as ComposerToken } from "./components/ComposerToken.svelte";
 export { default as ContextMenu } from "./components/ContextMenu.svelte";
 export { default as ContextMenuCheckboxItem } from "./components/ContextMenuCheckboxItem.svelte";
 export { default as ContextMenuGroup } from "./components/ContextMenuGroup.svelte";
@@ -278,6 +288,7 @@ export { default as Tooltip } from "./components/Tooltip.svelte";
 export { default as TooltipPopup } from "./components/TooltipPopup.svelte";
 export { default as TooltipProvider } from "./components/TooltipProvider.svelte";
 export { default as TooltipTrigger } from "./components/TooltipTrigger.svelte";
+export * from "./composer-utils.js";
 export {
 	componentMetadata,
 	componentParts,

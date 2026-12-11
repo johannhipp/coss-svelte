@@ -1,6 +1,17 @@
 import {
 	type Button,
 	type Calendar,
+	type Composer,
+	type ComposerActionGroup,
+	type ComposerActions,
+	type ComposerInput,
+	type ComposerItem,
+	type ComposerList,
+	type ComposerPopup,
+	type ComposerStatus,
+	type ComposerSubmit,
+	type ComposerToken,
+	type ComposerValue,
 	type ContextMenu,
 	type ContextMenuCheckboxItem,
 	type ContextMenuGroup,
@@ -195,6 +206,56 @@ const invalidContextMenuPortalKeepMounted: ComponentProps<typeof ContextMenuPopu
 
 const className: string = cn("cn-button", buttonProps.class, fieldProps.class);
 const metadataName: string = componentMetadata.Button.name;
+
+const composerValue: ComposerValue = [
+	{ type: "text", text: "Hi " },
+	{ type: "mention", id: "maya", label: "maya", trigger: "@" },
+];
+const composerProps: ComponentProps<typeof Composer> = {
+	value: composerValue,
+	layout: "adaptive",
+	submitOnEnter: "desktop",
+	children: (() => {}) as Snippet,
+};
+const composerInputProps: ComponentProps<typeof ComposerInput> = {
+	mode: "editable",
+	placeholder: "Message",
+};
+const composerPopupProps: ComponentProps<typeof ComposerPopup> = {
+	side: "top",
+	align: "start",
+	portalProps: { disabled: true },
+};
+const composerListProps: ComponentProps<typeof ComposerList> = {};
+const composerItemProps: ComponentProps<typeof ComposerItem> = {
+	value: { id: "maya", label: "maya" },
+};
+const composerActionsProps: ComponentProps<typeof ComposerActions> = {};
+const composerActionGroupProps: ComponentProps<typeof ComposerActionGroup> = { align: "end" };
+const composerStatusProps: ComponentProps<typeof ComposerStatus> = {};
+const composerSubmitProps: ComponentProps<typeof ComposerSubmit> = {
+	variant: "primary",
+	size: "icon-sm",
+};
+const composerTokenProps: ComponentProps<typeof ComposerToken> = {
+	variant: "chip",
+	token: { type: "mention", id: "maya", label: "maya", trigger: "@" },
+};
+
+// @ts-expect-error Composer layout is a closed public union.
+const invalidComposerProps: ComponentProps<typeof Composer> = { layout: "floating" };
+
+void invalidComposerProps;
+void composerProps;
+void composerInputProps;
+void composerPopupProps;
+void composerListProps;
+void composerItemProps;
+void composerActionsProps;
+void composerActionGroupProps;
+void composerStatusProps;
+void composerSubmitProps;
+void composerTokenProps;
 
 void invalidButtonProps;
 void invalidNumberFieldProps;

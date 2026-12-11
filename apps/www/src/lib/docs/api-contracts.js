@@ -46,6 +46,34 @@ const customPropsByElement = {
 	CommandDialog: ["open"],
 	CommandGroup: ["forceMount"],
 	CommandInput: ["value"],
+	Composer: [
+		"ref",
+		"value",
+		"defaultValue",
+		"triggers",
+		"layout",
+		"disabled",
+		"readOnly",
+		"submitDisabled",
+		"allowEmpty",
+		"submitOnEnter",
+		"submitOnEmptySuggestions",
+		"name",
+		"as",
+		"onValueChange",
+		"onSubmit",
+		"onQueryChange",
+		"onAction",
+	],
+	ComposerActionGroup: ["ref", "align"],
+	ComposerActions: ["ref"],
+	ComposerInput: ["ref", "mode", "placeholder", "rows", "tokenVariant", "renderToken"],
+	ComposerItem: ["ref", "value", "disabled"],
+	ComposerList: ["ref", "id"],
+	ComposerPopup: ["ref", "anchor", "side", "align", "sideOffset", "alignOffset", "portalProps"],
+	ComposerStatus: ["ref"],
+	ComposerSubmit: ["ref", "variant", "size", "disabled"],
+	ComposerToken: ["variant", "token", "icon"],
 	DotMatrixText: [
 		"text",
 		"dot",
@@ -689,6 +717,119 @@ const propOverridesByElement = {
 	ToggleGroup: {},
 	ToolbarGroup: {},
 	ToolbarSeparator: { orientation: { default: '"vertical"' } },
+	Composer: {
+		ref: { description: "Bindable reference to the composer form or container element." },
+		value: {
+			default: "[]",
+			description: "Controlled structured draft parts. Bind with `bind:value`.",
+		},
+		defaultValue: {
+			default: "[]",
+			description: "Initial draft value for uncontrolled usage and resets.",
+		},
+		triggers: {
+			default: "[]",
+			description: "Suggestion trigger sources such as `@` mentions or `/` actions.",
+		},
+		layout: {
+			default: '"stacked"',
+			description: "Arranges actions below the draft or inline for single-line drafts.",
+		},
+		disabled: { default: "false", description: "Disables editing, suggestions, and submission." },
+		readOnly: {
+			default: "false",
+			description: "Keeps the draft selectable while blocking edits and submission.",
+		},
+		submitDisabled: {
+			default: "false",
+			description: "Blocks Enter and submit-button sending while keeping the draft editable.",
+		},
+		allowEmpty: {
+			default: "false",
+			description: "Permits submission when the draft has no text or tokens.",
+		},
+		submitOnEnter: {
+			default: '"always"',
+			description: "Controls whether Enter submits (`always`, `desktop`, or `never`).",
+		},
+		submitOnEmptySuggestions: {
+			default: "false",
+			description: "Allows Enter to submit when an open suggestion list has zero matches.",
+		},
+		name: { description: "Serializes the canonical draft text through a hidden input." },
+		as: {
+			default: '"form"',
+			description: "Renders a native form or a div when nested inside another form.",
+		},
+		onValueChange: { description: "Called after input, selection, history, or reset changes." },
+		onSubmit: { description: "Called with the structured `ComposerValue` draft on submission." },
+		onQueryChange: { description: "Called when the active trigger query changes or closes." },
+		onAction: { description: 'Called when an item with `type: "action"` is selected.' },
+	},
+	ComposerActionGroup: {
+		ref: { description: "Bindable reference to the action group container." },
+		align: {
+			default: '"start"',
+			description: "Places the action group at the inline start or end.",
+		},
+	},
+	ComposerActions: {
+		ref: { description: "Bindable reference to the actions toolbar container." },
+	},
+	ComposerInput: {
+		ref: {
+			description: "Bindable reference to the underlying contenteditable or textarea element.",
+		},
+		mode: {
+			default: '"editable"',
+			description: "Selects structured `editable` mode or plain-text `textarea` mode.",
+		},
+		placeholder: {
+			default: "undefined",
+			description: "Placeholder text displayed when the draft is empty.",
+		},
+		rows: { description: "Optional initial rows attribute when `mode` is `textarea`." },
+		tokenVariant: {
+			default: '"default"',
+			description: "Visual presentation for rendered mention/action tokens.",
+		},
+		renderToken: {
+			description: "Optional snippet for custom token rendering inside the editable input.",
+		},
+	},
+	ComposerItem: {
+		ref: { description: "Bindable reference to the suggestion option button." },
+		value: { description: "Suggestion item metadata associated with this option." },
+	},
+	ComposerList: {
+		ref: { description: "Bindable reference to the listbox container." },
+		id: { description: "Accessible listbox ID referenced by `ComposerInput`." },
+	},
+	ComposerPopup: {
+		ref: { description: "Bindable reference to the floating suggestion popup." },
+		anchor: { description: "Optional anchor element; defaults to the enclosing `Composer`." },
+		side: { default: '"top"', description: "Preferred side relative to the composer anchor." },
+		align: { default: '"start"', description: "Alignment along the composer edge." },
+		sideOffset: { default: "6", description: "Distance in pixels from the anchor." },
+		alignOffset: { description: "Offset along the alignment axis." },
+	},
+	ComposerStatus: {
+		ref: { description: "Bindable reference to the status banner inside the popup." },
+	},
+	ComposerSubmit: {
+		ref: { description: "Bindable reference to the submit button element." },
+		variant: { default: '"default"', description: "Visual button variant." },
+		size: { default: '"icon"', description: "Button size preset." },
+		disabled: { description: "Overrides the shared composer submission disabled state." },
+	},
+	ComposerToken: {
+		variant: {
+			default: '"default"',
+			description: "Renders inline emphasized text or a rounded chip.",
+		},
+		token: { description: "Structured mention or action token data." },
+		icon: { description: "Optional icon snippet rendered when `variant` is `chip`." },
+	},
 };
 
 /** @type {[RegExp, string][]} */
@@ -800,6 +941,15 @@ const elementDescriptions = {
 	NumberFieldInput: "Renders the locale-aware text input with accessible spinbutton semantics.",
 	NumberFieldScrubArea:
 		"Labels the input and supports horizontal pointer scrubbing on fine pointers.",
+	ComposerActionGroup: "Groups leading or trailing action buttons inside `ComposerActions`.",
+	ComposerActions: "Holds leading and trailing action groups below or beside the composer input.",
+	ComposerInput: "Renders the bounded scrollable contenteditable or plain-text textarea surface.",
+	ComposerItem: "Renders one selectable suggestion row inside `ComposerList`.",
+	ComposerList: "Renders the scrollable suggestion listbox and default item rows.",
+	ComposerPopup: "Portals and positions the floating suggestion surface relative to the composer.",
+	ComposerStatus: "Displays loading, empty, or error feedback inside `ComposerPopup`.",
+	ComposerSubmit: "Submits the composer draft while preserving editor focus on pointer press.",
+	ComposerToken: "Renders an inline mention or action token inside or alongside the draft.",
 };
 
 /**

@@ -28,6 +28,7 @@ const generated = `${[
 	...componentNames.map(
 		(name) => `export { default as ${name} } from "./components/${name}.svelte";`
 	),
+	'export * from "./composer-utils.js";',
 	"export {",
 	"	componentMetadata,",
 	"	componentParts,",

@@ -931,7 +931,7 @@ export const componentApiReference = {
 			props: [
 				{
 					name: "variant",
-					type: '"link" | "primary" | "secondary" | "outline" | "ghost" | "destructive" | "destructive-outline" | "default"',
+					type: '"link" | "default" | "primary" | "secondary" | "outline" | "ghost" | "destructive" | "destructive-outline"',
 					default: '"default"',
 					description: "Visual variant for the component.",
 					bindable: false,
@@ -2045,6 +2045,557 @@ export const componentApiReference = {
 			signatures: [],
 		},
 	],
+	Composer: [
+		{
+			name: "Composer",
+			description:
+				"A composer for chat and AI assistant interfaces, with a growing input, persistent actions, and optional mentions or slash commands.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the composer form or container element.",
+					bindable: true,
+				},
+				{
+					name: "value",
+					type: "ComposerValue",
+					default: "[]",
+					description: "Controlled structured draft parts. Bind with `bind:value`.",
+					bindable: true,
+				},
+				{
+					name: "defaultValue",
+					type: "ComposerValue",
+					default: "[]",
+					description: "Initial draft value for uncontrolled usage and resets.",
+					bindable: false,
+				},
+				{
+					name: "triggers",
+					type: "readonly ComposerTrigger[]",
+					default: "[]",
+					description: "Suggestion trigger sources such as `@` mentions or `/` actions.",
+					bindable: false,
+				},
+				{
+					name: "layout",
+					type: "ComposerLayout",
+					default: '"stacked"',
+					description: "Arranges actions below the draft or inline for single-line drafts.",
+					bindable: false,
+				},
+				{
+					name: "disabled",
+					type: "boolean",
+					default: "false",
+					description: "Disables editing, suggestions, and submission.",
+					bindable: false,
+				},
+				{
+					name: "readOnly",
+					type: "boolean",
+					default: "false",
+					description: "Keeps the draft selectable while blocking edits and submission.",
+					bindable: false,
+				},
+				{
+					name: "submitDisabled",
+					type: "boolean",
+					default: "false",
+					description: "Blocks Enter and submit-button sending while keeping the draft editable.",
+					bindable: false,
+				},
+				{
+					name: "allowEmpty",
+					type: "boolean",
+					default: "false",
+					description: "Permits submission when the draft has no text or tokens.",
+					bindable: false,
+				},
+				{
+					name: "submitOnEnter",
+					type: '"desktop" | "always" | "never"',
+					default: '"always"',
+					description: "Controls whether Enter submits (`always`, `desktop`, or `never`).",
+					bindable: false,
+				},
+				{
+					name: "submitOnEmptySuggestions",
+					type: "boolean",
+					default: "false",
+					description: "Allows Enter to submit when an open suggestion list has zero matches.",
+					bindable: false,
+				},
+				{
+					name: "name",
+					type: "string",
+					description: "Serializes the canonical draft text through a hidden input.",
+					bindable: false,
+				},
+				{
+					name: "as",
+					type: '"form" | "div"',
+					default: '"form"',
+					description: "Renders a native form or a div when nested inside another form.",
+					bindable: false,
+				},
+				{
+					name: "onValueChange",
+					type: "((value: ComposerValue, details: ComposerChangeDetails) => void)",
+					description: "Called after input, selection, history, or reset changes.",
+					bindable: false,
+				},
+				{
+					name: "onSubmit",
+					type: "((value: ComposerValue) => void)",
+					description: "Called with the structured `ComposerValue` draft on submission.",
+					bindable: false,
+				},
+				{
+					name: "onQueryChange",
+					type: "((query: ComposerQuery | null) => void)",
+					description: "Called when the active trigger query changes or closes.",
+					bindable: false,
+				},
+				{
+					name: "onAction",
+					type: "((item: ComposerItemValue, query: ComposerQuery) => void)",
+					description: 'Called when an item with `type: "action"` is selected.',
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref", "value"],
+			signatures: [],
+		},
+		{
+			name: "ComposerActionGroup",
+			description: "Groups leading or trailing action buttons inside `ComposerActions`.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the action group container.",
+					bindable: true,
+				},
+				{
+					name: "align",
+					type: '"start" | "end"',
+					default: '"start"',
+					description: "Places the action group at the inline start or end.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerActions",
+			description: "Holds leading and trailing action groups below or beside the composer input.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the actions toolbar container.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerInput",
+			description: "Renders the bounded scrollable contenteditable or plain-text textarea surface.",
+			inherited: {
+				label: "Svelte <textarea> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the underlying contenteditable or textarea element.",
+					bindable: true,
+				},
+				{
+					name: "mode",
+					type: '"editable" | "textarea"',
+					default: '"editable"',
+					description: "Selects structured `editable` mode or plain-text `textarea` mode.",
+					bindable: false,
+				},
+				{
+					name: "placeholder",
+					type: "string",
+					default: "undefined",
+					description: "Placeholder text displayed when the draft is empty.",
+					bindable: false,
+				},
+				{
+					name: "rows",
+					type: "number",
+					description: "Optional initial rows attribute when `mode` is `textarea`.",
+					bindable: false,
+				},
+				{
+					name: "tokenVariant",
+					type: "ComposerTokenVariant",
+					default: '"default"',
+					description: "Visual presentation for rendered mention/action tokens.",
+					bindable: false,
+				},
+				{
+					name: "renderToken",
+					type: 'Snippet<[{ type: "mention" | "action"; id: string; label: string; trigger: string; kind?: string; data?: string; text?: string }]>',
+					description: "Optional snippet for custom token rendering inside the editable input.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerItem",
+			description: "Renders one selectable suggestion row inside `ComposerList`.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLButtonElement | null",
+					default: "null",
+					description: "Bindable reference to the suggestion option button.",
+					bindable: true,
+				},
+				{
+					name: "value",
+					type: "ComposerItemValue",
+					default: '""',
+					description: "Suggestion item metadata associated with this option.",
+					bindable: false,
+				},
+				{
+					name: "disabled",
+					type: "boolean",
+					default: "false",
+					description: "Disables interaction with the control.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLButtonElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerList",
+			description: "Renders the scrollable suggestion listbox and default item rows.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the listbox container.",
+					bindable: true,
+				},
+				{
+					name: "id",
+					type: "string",
+					description: "Accessible listbox ID referenced by `ComposerInput`.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[ComposerItemValue[]]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerPopup",
+			description:
+				"Portals and positions the floating suggestion surface relative to the composer.",
+			inherited: {
+				label: "Svelte component attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the floating suggestion popup.",
+					bindable: true,
+				},
+				{
+					name: "anchor",
+					type: "HTMLElement | null",
+					description: "Optional anchor element; defaults to the enclosing `Composer`.",
+					bindable: false,
+				},
+				{
+					name: "side",
+					type: '"top" | "right" | "bottom" | "left"',
+					default: '"top"',
+					description: "Preferred side relative to the composer anchor.",
+					bindable: false,
+				},
+				{
+					name: "align",
+					type: '"start" | "end" | "center"',
+					default: '"start"',
+					description: "Alignment along the composer edge.",
+					bindable: false,
+				},
+				{
+					name: "sideOffset",
+					type: "number",
+					default: "6",
+					description: "Distance in pixels from the anchor.",
+					bindable: false,
+				},
+				{
+					name: "alignOffset",
+					type: "number",
+					default: "0",
+					description: "Offset along the alignment axis.",
+					bindable: false,
+				},
+				{
+					name: "portalProps",
+					type: "{ disabled?: boolean; to?: PortalTarget }",
+					default: "{}",
+					description:
+						"Configures the exact Bits Portal target (`to`) or renders inline when `disabled`.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerStatus",
+			description: "Displays loading, empty, or error feedback inside `ComposerPopup`.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the status banner inside the popup.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerSubmit",
+			description: "Submits the composer draft while preserving editor focus on pointer press.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLButtonElement | null",
+					default: "null",
+					description: "Bindable reference to the submit button element.",
+					bindable: true,
+				},
+				{
+					name: "variant",
+					type: "Variant",
+					default: '"default"',
+					description: "Visual button variant.",
+					bindable: false,
+				},
+				{
+					name: "size",
+					type: "Size",
+					default: '"icon"',
+					description: "Button size preset.",
+					bindable: false,
+				},
+				{
+					name: "disabled",
+					type: "boolean",
+					default: "false",
+					description: "Overrides the shared composer submission disabled state.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "child",
+					type: "Snippet<[{ props: HTMLButtonAttributes }]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLButtonElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerToken",
+			description: "Renders an inline mention or action token inside or alongside the draft.",
+			inherited: {
+				label: "Svelte <span> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "variant",
+					type: "ComposerTokenVariant",
+					default: '"default"',
+					description: "Renders inline emphasized text or a rounded chip.",
+					bindable: false,
+				},
+				{
+					name: "token",
+					type: '{ type: "mention" | "action"; id: string; label: string; trigger: string; kind?: string; data?: string; text?: string }',
+					description: "Structured mention or action token data.",
+					bindable: false,
+				},
+				{
+					name: "icon",
+					type: "Snippet<[]>",
+					description: "Optional icon snippet rendered when `variant` is `chip`.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+			],
+			bindings: [],
+			signatures: [],
+		},
+	],
 	DatePicker: [
 		{
 			name: "DatePicker",
@@ -2980,7 +3531,7 @@ export const componentApiReference = {
 			props: [
 				{
 					name: "align",
-					type: '"inline-start" | "inline-end" | "block-start" | "block-end" | "center"',
+					type: '"center" | "inline-start" | "inline-end" | "block-start" | "block-end"',
 					default: '"inline-start"',
 					description: "Positions the addon within an input group.",
 					bindable: false,
@@ -3829,7 +4380,7 @@ export const componentApiReference = {
 				},
 				{
 					name: "align",
-					type: '"center" | "start" | "end"',
+					type: '"start" | "end" | "center"',
 					default: '"center"',
 					description: "Aligns the popup with the virtual pointer anchor.",
 					bindable: false,
@@ -4086,7 +4637,7 @@ export const componentApiReference = {
 				},
 				{
 					name: "align",
-					type: '"center" | "start" | "end"',
+					type: '"start" | "end" | "center"',
 					default: '"start"',
 					description: "Aligns the submenu with its trigger.",
 					bindable: false,

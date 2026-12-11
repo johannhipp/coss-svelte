@@ -243,6 +243,22 @@
 			"path": "command.json"
 		},
 		{
+			"name": "Composer",
+			"title": "Composer",
+			"description": "A composer for chat and AI assistant interfaces, with a growing input, persistent actions, and optional mentions or slash commands.",
+			"type": "registry:ui",
+			"categories": ["Selection & Input"],
+			"docs": "/docs/components/composer",
+			"meta": {
+				"status": "stable",
+				"foundation": "compound",
+				"particlePriority": "mvp",
+				"slug": "composer",
+				"styleImport": "@coss-svelte/theme/style-coss.css"
+			},
+			"path": "composer.json"
+		},
+		{
 			"name": "DatePicker",
 			"title": "Date Picker",
 			"description": "A date selection component, often combined with a calendar in a popover or input.",
