@@ -1045,6 +1045,64 @@ async function disclosureBehavior({ page, baseUrl }) {
 		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
 		"Sidebar shortcut stopped working after focus left the Shadow DOM editor."
 	);
+	await page.keyboard.press("Control+B");
+	await page.evaluate(() => {
+		const host = document.createElement("sidebar-shortcut-light-dom-shell");
+		host.id = "sidebar-shortcut-light-dom-host";
+		const button = document.createElement("button");
+		button.textContent = "Regular light DOM control";
+		host.append(button);
+		document.body.append(host);
+		button.focus();
+	});
+	await page.keyboard.press("Control+B");
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
+		"Sidebar shortcut was suppressed by a light-DOM button inside a custom-element wrapper."
+	);
+	await page.evaluate(() => document.getElementById("sidebar-shortcut-light-dom-host")?.remove());
+	await page.keyboard.press("Control+B");
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
+		"Sidebar shortcut did not resume after leaving the light-DOM custom-element wrapper."
+	);
+	await page.evaluate(() => {
+		customElements.define(
+			"sidebar-shortcut-closed-editor",
+			class extends HTMLElement {
+				constructor() {
+					super();
+					const shadow = this.attachShadow({ mode: "closed" });
+					const input = document.createElement("input");
+					shadow.append(input);
+					this.focusEditor = () => input.focus();
+				}
+			}
+		);
+		const host = document.createElement("sidebar-shortcut-closed-editor");
+		host.id = "sidebar-shortcut-closed-shadow-host";
+		document.body.append(host);
+		host.focusEditor();
+	});
+	assert(
+		await page.evaluate(() =>
+			document.getElementById("sidebar-shortcut-closed-shadow-host")?.matches(":focus-within")
+		),
+		"Closed Shadow DOM editor host did not report focus-within."
+	);
+	await page.keyboard.press("Control+B");
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "collapsed",
+		"Sidebar shortcut intercepted Ctrl+B from an editor inside a closed Shadow DOM root."
+	);
+	await page.evaluate(() =>
+		document.getElementById("sidebar-shortcut-closed-shadow-host")?.remove()
+	);
+	await page.keyboard.press("Control+B");
+	assert(
+		(await page.getByLabel("Sidebar fixture").getAttribute("data-state")) === "expanded",
+		"Sidebar shortcut stopped working after focus left the closed Shadow DOM editor."
+	);
 	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
 }
 
