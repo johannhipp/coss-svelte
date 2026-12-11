@@ -420,6 +420,21 @@ test("accordion content stays mounted for responsive height animation", async ()
 	);
 	assert.match(
 		themeSource,
+		/\.cn-accordion-content-inner,\n\.cn-accordion-content > \* \{\n\tmin-height: 0;\n\toverflow: hidden;\n\}/,
+		"accordion inner row should clip content with overflow: hidden inside the 0fr track"
+	);
+	assert.doesNotMatch(
+		themeSource,
+		/\.cn-accordion-content-inner\s*\{[^}]*padding-bottom:/s,
+		"accordion inner row must not set vertical padding directly (breaks 0fr collapse)"
+	);
+	assert.match(
+		themeSource,
+		/\.cn-accordion-content-inner::after/,
+		"accordion inner row should provide bottom spacing via ::after pseudo-element"
+	);
+	assert.match(
+		themeSource,
 		/\.cn-accordion-content\s*\{[^}]*grid-template-rows 150ms var\(--ease-out\)/s,
 		"accordion panel animation should use the asymmetric close ease-out curve"
 	);
@@ -467,6 +482,21 @@ test("collapsible content stays mounted for reversible panel animation", async (
 		);
 	}
 
+	assert.match(
+		themeSource,
+		/\.cn-collapsible-content-inner,\n\.cn-collapsible-content > \* \{\n\tmin-height: 0;\n\toverflow: hidden;\n\}/,
+		"collapsible inner row should clip content with overflow: hidden inside the 0fr track"
+	);
+	assert.doesNotMatch(
+		themeSource,
+		/\.cn-collapsible-content-inner\s*\{[^}]*padding-top:/s,
+		"collapsible inner row must not set vertical padding directly (breaks 0fr collapse)"
+	);
+	assert.match(
+		themeSource,
+		/\.cn-collapsible-content-inner::before/,
+		"collapsible inner row should provide top spacing via ::before pseudo-element"
+	);
 	assert.match(
 		themeSource,
 		/\.cn-collapsible-content\s*\{[^}]*grid-template-rows 150ms var\(--ease-out\)/s,

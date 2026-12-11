@@ -738,9 +738,33 @@ async function choiceBehavior({ page, baseUrl }) {
 
 async function disclosureBehavior({ page, baseUrl }) {
 	await gotoFixture(page, baseUrl);
-	const firstAccordion = page.getByRole("button", { name: "First Accordion fixture" });
+	const disclosure = page.getByTestId("disclosure-family");
+	await page.waitForFunction(() => {
+		const root = document.querySelector('[data-testid="disclosure-family"]');
+		if (!root) return false;
+		const accordions = [...root.querySelectorAll('[data-slot="accordion-content"]')];
+		const collapsible = root.querySelector('[data-slot="collapsible-content"]');
+		return (
+			accordions.length === 2 &&
+			accordions.every((el) => el.getBoundingClientRect().height < 1) &&
+			collapsible !== null &&
+			collapsible.getBoundingClientRect().height < 1
+		);
+	});
+
+	const firstAccordion = disclosure.getByRole("button", { name: "First Accordion fixture" });
 	await firstAccordion.click();
 	await waitForFixtureState(page, "disclosure-state", "first:false:first:true");
+	await page.waitForFunction(() => {
+		const root = document.querySelector('[data-testid="disclosure-family"]');
+		if (!root) return false;
+		const accordions = [...root.querySelectorAll('[data-slot="accordion-content"]')];
+		return (
+			accordions.length === 2 &&
+			accordions[0].getBoundingClientRect().height > 16 &&
+			accordions[1].getBoundingClientRect().height < 1
+		);
+	});
 	await firstAccordion.focus();
 	await page.keyboard.press("ArrowDown");
 	assert(
@@ -750,8 +774,13 @@ async function disclosureBehavior({ page, baseUrl }) {
 		"Accordion arrow focus failed."
 	);
 
-	await page.getByRole("button", { name: "Collapsible fixture" }).click();
+	await disclosure.getByRole("button", { name: "Collapsible fixture" }).click();
 	await waitForFixtureState(page, "disclosure-state", "first:true:first:true");
+	await page.waitForFunction(() => {
+		const root = document.querySelector('[data-testid="disclosure-family"]');
+		const collapsible = root?.querySelector('[data-slot="collapsible-content"]');
+		return Boolean(collapsible && collapsible.getBoundingClientRect().height > 16);
+	});
 
 	const firstTab = page.getByRole("tab", { name: "First Tab fixture" });
 	await firstTab.focus();

@@ -4561,10 +4561,13 @@
 .cn-accordion-content-inner,
 .cn-accordion-content > * {
 	min-height: 0;
+	overflow: hidden;
 }
 
-.cn-accordion-content-inner {
-	padding-bottom: 1rem;
+.cn-accordion-content-inner::after {
+	display: block;
+	height: 1rem;
+	content: "";
 }
 
 .cn-collapsible-content {
@@ -4584,10 +4587,13 @@
 .cn-collapsible-content-inner,
 .cn-collapsible-content > * {
 	min-height: 0;
+	overflow: hidden;
 }
 
-.cn-collapsible-content-inner {
-	padding-top: 0.5rem;
+.cn-collapsible-content-inner::before {
+	display: block;
+	height: 0.5rem;
+	content: "";
 }
 
 .cn-recovery-list {
@@ -5983,6 +5989,10 @@
 	grid-column: 1;
 	grid-row: 1;
 	min-width: 0;
+}
+
+.cn-chat-collapsible-panel .cn-collapsible-content-inner::before {
+	content: none;
 }
 
 .cn-chat-collapsible-trigger.cn-collapsible-trigger {
