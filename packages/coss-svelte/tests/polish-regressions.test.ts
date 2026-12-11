@@ -5,6 +5,7 @@ import PolishRegressionsFixture from "./PolishRegressionsFixture.svelte";
 describe("Polish regression suite", () => {
 	afterEach(() => {
 		vi.useRealTimers();
+		vi.restoreAllMocks();
 	});
 
 	test("Tooltip omits extra wrapper when inside TooltipProvider", () => {
@@ -81,6 +82,24 @@ describe("Polish regression suite", () => {
 		await fireEvent.pointerDown(handle, { button: 0, clientY: 100, isPrimary: true, pointerId: 2 });
 		await fireEvent.pointerMove(handle, { clientY: 145, isPrimary: true, pointerId: 2 });
 		await fireEvent.pointerUp(handle, { clientY: 145, isPrimary: true, pointerId: 2 });
+
+		await waitFor(() => {
+			expect(document.querySelector('[data-testid="drag-drawer-popup"]')).toBeNull();
+		});
+	});
+
+	test("DrawerCreateHandle detects a quick flick after a long press", async () => {
+		const { getByTestId } = render(PolishRegressionsFixture, { drawerOpen: true });
+		const handle = getByTestId("drag-drawer-handle");
+		const now = vi.spyOn(performance, "now").mockReturnValue(0);
+
+		await fireEvent.pointerDown(handle, { button: 0, clientY: 100, isPrimary: true, pointerId: 3 });
+		now.mockReturnValue(1000);
+		await fireEvent.pointerMove(handle, { clientY: 100, isPrimary: true, pointerId: 3 });
+		now.mockReturnValue(1010);
+		await fireEvent.pointerMove(handle, { clientY: 130, isPrimary: true, pointerId: 3 });
+		now.mockReturnValue(1011);
+		await fireEvent.pointerUp(handle, { clientY: 130, isPrimary: true, pointerId: 3 });
 
 		await waitFor(() => {
 			expect(document.querySelector('[data-testid="drag-drawer-popup"]')).toBeNull();
