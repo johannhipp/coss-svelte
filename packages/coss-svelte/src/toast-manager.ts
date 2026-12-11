@@ -19,6 +19,9 @@ export type ToastData = {
 let toastId = 0;
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const toasts = writable<ToastData[]>([]);
+// Larger delays overflow signed 32-bit timeout implementations and may fire
+// immediately. Schedule them in supported chunks instead.
+const MAX_TIMEOUT = 2_147_483_647;
 
 function close(id: string) {
 	const timer = timers.get(id);
@@ -27,6 +30,17 @@ function close(id: string) {
 		timers.delete(id);
 	}
 	toasts.update((current) => current.filter((toast) => toast.id !== id));
+}
+
+function scheduleClose(id: string, remaining: number) {
+	const delay = Math.min(remaining, MAX_TIMEOUT);
+	timers.set(
+		id,
+		setTimeout(() => {
+			if (remaining <= MAX_TIMEOUT) close(id);
+			else scheduleClose(id, remaining - delay);
+		}, delay)
+	);
 }
 
 function add(options: ToastOptions) {
@@ -51,10 +65,7 @@ function add(options: ToastOptions) {
 	if (existingTimer) clearTimeout(existingTimer);
 	timers.delete(id);
 	if (toast.duration > 0) {
-		timers.set(
-			id,
-			setTimeout(() => close(id), toast.duration)
-		);
+		scheduleClose(id, toast.duration);
 	}
 
 	return id;
