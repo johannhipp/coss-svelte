@@ -53,6 +53,8 @@ import {
 	Drawer,
 	DrawerCreateHandle,
 	DrawerDescription,
+	DrawerHeader,
+	DrawerPanel,
 	DrawerPopup,
 	DrawerTitle,
 	DrawerTrigger,
@@ -373,17 +375,24 @@ function openFixtureToast() {
 					}}
 				>
 					<DrawerCreateHandle data-testid="drawer-handle" />
-					<DrawerTitle>Drawer fixture</DrawerTitle>
-					<DrawerDescription>Drawer backdrop behavior.</DrawerDescription>
-					<Button data-testid="drawer-content-action">Drawer content action</Button>
-					<Drawer bind:open={nestedDrawerOpen}>
-						<DrawerTrigger data-testid="nested-drawer-trigger">Open nested Drawer</DrawerTrigger>
-						<DrawerPopup>
-							<DrawerCreateHandle data-testid="nested-drawer-handle" />
-							<DrawerTitle>Nested Drawer fixture</DrawerTitle>
-							<DrawerDescription>Nested Drawer focus and Escape behavior.</DrawerDescription>
-						</DrawerPopup>
-					</Drawer>
+					<DrawerHeader>
+						<DrawerTitle>Drawer fixture</DrawerTitle>
+						<DrawerDescription>Drawer backdrop behavior.</DrawerDescription>
+					</DrawerHeader>
+					<DrawerPanel data-testid="drawer-scroll-region" style="max-height: 14rem">
+						<Button data-testid="drawer-content-action">Drawer content action</Button>
+						<Drawer bind:open={nestedDrawerOpen}>
+							<DrawerTrigger data-testid="nested-drawer-trigger">
+								Open nested Drawer
+							</DrawerTrigger>
+							<DrawerPopup>
+								<DrawerCreateHandle data-testid="nested-drawer-handle" />
+								<DrawerTitle>Nested Drawer fixture</DrawerTitle>
+								<DrawerDescription>Nested Drawer focus and Escape behavior.</DrawerDescription>
+							</DrawerPopup>
+						</Drawer>
+						<div aria-hidden="true" style="height: 24rem"></div>
+					</DrawerPanel>
 				</DrawerPopup>
 			</Drawer>
 			<Button
