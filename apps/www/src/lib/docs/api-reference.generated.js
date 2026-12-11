@@ -931,7 +931,7 @@ export const componentApiReference = {
 			props: [
 				{
 					name: "variant",
-					type: '"link" | "primary" | "secondary" | "outline" | "ghost" | "destructive" | "destructive-outline" | "default"',
+					type: '"link" | "default" | "primary" | "secondary" | "outline" | "ghost" | "destructive" | "destructive-outline"',
 					default: '"default"',
 					description: "Visual variant for the component.",
 					bindable: false,
@@ -1135,6 +1135,1348 @@ export const componentApiReference = {
 				},
 			],
 			bindings: [],
+			signatures: [],
+		},
+	],
+	Chat: [
+		{
+			name: "Chat",
+			description:
+				"Composable chat components with messages, reactions, replies, typing indicators, member lists, and delivery states.",
+			inherited: {
+				label: "Svelte <section> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the chat container section.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatBubble",
+			description: "Renders a rounded chat bubble with sender-aware corners and surface contrast.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the bubble div.",
+					bindable: true,
+				},
+				{
+					name: "align",
+					type: '"start" | "end"',
+					default: '"start"',
+					description: "Inline alignment (`start` or `end`).",
+					bindable: false,
+				},
+				{
+					name: "variant",
+					type: '"default" | "muted"',
+					default: '"default"',
+					description: "Surface emphasis (`default` or `muted`).",
+					bindable: false,
+				},
+				{
+					name: "grouped",
+					type: "boolean",
+					default: "false",
+					description: "Uses uniform rounded corners for consecutive messages.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatBubbleReactions",
+			description: "Wraps reaction chips below a message bubble.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the reaction chip row.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatCollapsibleMessage",
+			description: "Collapses long plain or formatted messages behind an accessible toggle.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "text",
+					type: "string",
+					description: "Full message text evaluated against `maxPreviewLength`.",
+					bindable: false,
+				},
+				{
+					name: "showMoreLabel",
+					type: "string",
+					description: "Button label shown while collapsed.",
+					bindable: false,
+				},
+				{
+					name: "showLessLabel",
+					type: "string",
+					description: "Button label shown while expanded.",
+					bindable: false,
+				},
+				{
+					name: "side",
+					type: "ChatMessageSide",
+					default: '"right"',
+					description: "Message side controlling trigger contrast.",
+					bindable: false,
+				},
+				{
+					name: "maxPreviewLength",
+					type: "number",
+					default: "500",
+					description: "Character threshold before collapsing.",
+					bindable: false,
+				},
+				{
+					name: "defaultOpen",
+					type: "boolean",
+					default: "false",
+					description: "Initial expanded state when uncontrolled.",
+					bindable: false,
+				},
+				{
+					name: "open",
+					type: "boolean",
+					default: "false",
+					description: "Controlled expanded state. Bind with `bind:open`.",
+					bindable: true,
+				},
+				{
+					name: "onOpenChange",
+					type: "((open: boolean) => void)",
+					description: "Called when the message expands or collapses.",
+					bindable: false,
+				},
+				{
+					name: "renderText",
+					type: "Snippet<[string]>",
+					description: "Optional snippet to render formatted text such as mentions.",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: ["open"],
+			signatures: [],
+		},
+		{
+			name: "ChatConversation",
+			description:
+				'Provides the scrollable `role="log"` viewport, edge fades, and jump-to-latest control.',
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the conversation wrapper.",
+					bindable: true,
+				},
+				{
+					name: "scroll",
+					type: "ChatScrollController",
+					description: "Scroll controller created with `createChatScroll`.",
+					bindable: false,
+				},
+				{
+					name: "label",
+					type: "string",
+					default: '""',
+					description: 'Accessible label for the `role="log"` viewport.',
+					bindable: false,
+				},
+				{
+					name: "jumpLabel",
+					type: "string",
+					default: '"Jump to latest"',
+					description: "Label for the scroll-to-latest button.",
+					bindable: false,
+				},
+				{
+					name: "jumpContent",
+					type: "Snippet<[]>",
+					description: "Optional snippet replacing `jumpLabel`.",
+					bindable: false,
+				},
+				{
+					name: "contentClassName",
+					type: "string",
+					default: '""',
+					description: "Class applied to the inner scroll content.",
+					bindable: false,
+				},
+				{
+					name: "overlay",
+					type: "Snippet<[]>",
+					description: "Snippet rendered over the conversation (e.g. `ChatReplyPreview`).",
+					bindable: false,
+				},
+				{
+					name: "inactive",
+					type: "boolean",
+					default: "false",
+					description: "Marks the scrolling log inert while a reply overlay is active.",
+					bindable: false,
+				},
+				{
+					name: "live",
+					type: '"off" | "polite"',
+					description: "Overrides `aria-live` (`polite` or `off`).",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatDatePill",
+			description: "Renders a sticky pill separator marking a conversation date group.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the sticky date pill.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatDeliveryIndicator",
+			description:
+				"Displays an accessible delivery status icon (`sending`, `sent`, `delivered`, `read`, `failed`).",
+			inherited: {
+				label: "Svelte <span> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "status",
+					type: "ChatDeliveryStatus",
+					description: "Current delivery state (`sending`, `sent`, `delivered`, `read`, `failed`).",
+					bindable: false,
+				},
+				{
+					name: "label",
+					type: "string",
+					default: '""',
+					description: "Accessible status label and tooltip title.",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatEmptyState",
+			description: "Renders an empty or access-state callout inside the conversation.",
+			inherited: {
+				label: "Svelte component attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "title",
+					type: "string",
+					default: '""',
+					description: "Primary empty-state heading.",
+					bindable: false,
+				},
+				{
+					name: "description",
+					type: "string",
+					default: '""',
+					description: "Supporting explanation for the empty state.",
+					bindable: false,
+				},
+				{
+					name: "icon",
+					type: "Snippet<[]>",
+					description: "Optional icon snippet displayed above the title.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+			],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatJumpToLatestButton",
+			description: "Renders the floating pill button that scrolls back to the newest messages.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "label",
+					type: "string",
+					default: '""',
+					description: "Optional text label when `children` is omitted.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+			],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatLoadingState",
+			description: "Renders accessible skeleton chat rows while conversation history loads.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "label",
+					type: "string",
+					default: '""',
+					description: "Screen-reader status label announced while loading.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+			],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatMemberList",
+			description: "Renders a structured list of chat members with avatars, badges, and actions.",
+			inherited: {
+				label: "Svelte <ulist> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLUListElement | null",
+					default: "null",
+					description: "Bindable reference to the member list element.",
+					bindable: true,
+				},
+				{
+					name: "members",
+					type: "readonly ChatMemberEntry[]",
+					description: "Member entries to display with optional avatars, badges, and actions.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "ref",
+					type: "HTMLUListElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatMemberSection",
+			description: "Renders a labeled section of members that hides automatically when empty.",
+			inherited: {
+				label: "Svelte <ulist> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "label",
+					type: "string",
+					default: '""',
+					description: "Accessible section label.",
+					bindable: false,
+				},
+				{
+					name: "heading",
+					type: "Snippet<[]>",
+					description: "Optional section heading snippet.",
+					bindable: false,
+				},
+				{
+					name: "members",
+					type: "readonly ChatMemberEntry[]",
+					description: "Member entries for this group; section hides when empty.",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatMessage",
+			description:
+				"Composes layout, avatar, header, bubble, actions, reactions, and footer for one message.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the outer message article.",
+					bindable: true,
+				},
+				{
+					name: "side",
+					type: "ChatMessageSide",
+					default: '"right"',
+					description: "Message direction (`incoming` or `outgoing`).",
+					bindable: false,
+				},
+				{
+					name: "author",
+					type: "string",
+					description: "Sender display name shown on the first incoming message in a group.",
+					bindable: false,
+				},
+				{
+					name: "authorContent",
+					type: "Snippet<[]>",
+					description: "Optional snippet overriding `author`.",
+					bindable: false,
+				},
+				{
+					name: "avatar",
+					type: "Snippet<[]>",
+					description: "Optional avatar snippet rendered in the leading column.",
+					bindable: false,
+				},
+				{
+					name: "grouped",
+					type: "boolean",
+					default: "false",
+					description: "Hides repeated sender header/avatar while keeping alignment.",
+					bindable: false,
+				},
+				{
+					name: "lifted",
+					type: "boolean",
+					default: "false",
+					description: "Hides the timeline source bubble while lifted in reply focus.",
+					bindable: false,
+				},
+				{
+					name: "text",
+					type: "string",
+					description: "Plain text rendered via `ChatMessageText` when `children` is omitted.",
+					bindable: false,
+				},
+				{
+					name: "mentions",
+					type: "readonly string[]",
+					default: "[]",
+					description: "Known handles emphasized inside `text`.",
+					bindable: false,
+				},
+				{
+					name: "actions",
+					type: "Snippet<[]>",
+					description: "Optional action toolbar snippet placed beside the bubble.",
+					bindable: false,
+				},
+				{
+					name: "reactions",
+					type: "Snippet<[]>",
+					description: "Optional reaction chips snippet placed below the bubble.",
+					bindable: false,
+				},
+				{
+					name: "footer",
+					type: "Snippet<[]>",
+					description: "Optional timestamp and delivery metadata snippet.",
+					bindable: false,
+				},
+				{
+					name: "bubble",
+					type: "boolean",
+					default: "true",
+					description: "Wraps content in `ChatMessageBubble`; pass `false` for tombstones.",
+					bindable: false,
+				},
+				{
+					name: "bubbleRef",
+					type: "HTMLDivElement | null",
+					description: "Bindable reference to the inner bubble element for reply measurement.",
+					bindable: true,
+				},
+				{
+					name: "bubbleClass",
+					type: "string",
+					default: '""',
+					description: "Additional classes forwarded to `ChatMessageBubble`.",
+					bindable: false,
+				},
+				{
+					name: "animateEntrance",
+					type: "boolean",
+					default: "false",
+					description: "Animates newly arriving message bubbles.",
+					bindable: false,
+				},
+				{
+					name: "highlighted",
+					type: "boolean",
+					default: "false",
+					description: "Plays an attention pulse and focus ring.",
+					bindable: false,
+				},
+				{
+					name: "onAnimationComplete",
+					type: "(() => void)",
+					description: "Called after entrance or highlight animations finish.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["bubbleRef", "ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageActionToolbar",
+			description:
+				"Provides hover/focus-revealed reaction, reply, and menu controls beside a bubble.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "side",
+					type: "ChatMessageSide",
+					default: '"right"',
+					description: "Sender side used to align the overflow menu.",
+					bindable: false,
+				},
+				{
+					name: "toolbarLabel",
+					type: "string",
+					description: "Accessible label for the action toolbar.",
+					bindable: false,
+				},
+				{
+					name: "reactionPicker",
+					type: "Snippet<[HTMLElement | null]>",
+					description: "Snippet receiving the toolbar anchor element for `ChatReactionPicker`.",
+					bindable: false,
+				},
+				{
+					name: "onReply",
+					type: "(() => void)",
+					description: "Click handler for the reply button; omits button when undefined.",
+					bindable: false,
+				},
+				{
+					name: "replyLabel",
+					type: "string",
+					default: '"Reply"',
+					description: "Accessible label for the reply button.",
+					bindable: false,
+				},
+				{
+					name: "replyTooltip",
+					type: "string",
+					default: '"Reply"',
+					description: "Tooltip text for the reply button.",
+					bindable: false,
+				},
+				{
+					name: "menuChildren",
+					type: "Snippet<[]>",
+					description: "Optional menu items for the overflow actions menu.",
+					bindable: false,
+				},
+				{
+					name: "moreLabel",
+					type: "string",
+					default: '"More actions"',
+					description: "Accessible label for the overflow menu trigger.",
+					bindable: false,
+				},
+				{
+					name: "moreTooltip",
+					type: "string",
+					default: '"More"',
+					description: "Tooltip text for the overflow menu trigger.",
+					bindable: false,
+				},
+				{
+					name: "menuTriggerRef",
+					type: "HTMLButtonElement | null",
+					description: "Bindable reference to the overflow menu trigger button.",
+					bindable: true,
+				},
+			],
+			facts: [],
+			bindings: ["menuTriggerRef"],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageAvatar",
+			description: "Reserves the leading avatar column for incoming messages.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the avatar column.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageBubble",
+			description: "Renders a message bubble with optional entrance and highlight animations.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the bubble element.",
+					bindable: true,
+				},
+				{
+					name: "side",
+					type: "ChatMessageSide",
+					default: '"right"',
+					description: "Message direction (`incoming` or `outgoing`).",
+					bindable: false,
+				},
+				{
+					name: "firstInGroup",
+					type: "boolean",
+					default: "true",
+					description: "Applies the sender-side upper corner shape.",
+					bindable: false,
+				},
+				{
+					name: "animateEntrance",
+					type: "boolean",
+					default: "false",
+					description: "Plays spring entrance animation.",
+					bindable: false,
+				},
+				{
+					name: "highlighted",
+					type: "boolean",
+					default: "false",
+					description: "Plays attention pulse and highlight ring.",
+					bindable: false,
+				},
+				{
+					name: "onAnimationComplete",
+					type: "(() => void)",
+					description: "Called when the bubble animation finishes.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageContent",
+			description: "Stacks the bubble row, reaction chips, and metadata footer.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the content stack.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageFooter",
+			description: "Displays compact timestamps and delivery indicators below a message.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the footer metadata row.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageHeader",
+			description: "Displays the sender name above the first message in a group.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the author header.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageInfo",
+			description: "Displays an outgoing message preview alongside grouped delivery receipt lists.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "message",
+					type: "Snippet<[]>",
+					description: "Snippet rendering the inspected outgoing message preview.",
+					bindable: false,
+				},
+				{
+					name: "metadata",
+					type: "Snippet<[]>",
+					description: "Snippet rendering sent timestamp and aggregate delivery metadata.",
+					bindable: false,
+				},
+				{
+					name: "groups",
+					type: "readonly ChatMessageInfoGroup[]",
+					description: "Receipt groups such as Read by, Delivered to, and Pending.",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageLayout",
+			description: "Provides the CSS grid layout aligning incoming and outgoing message columns.",
+			inherited: {
+				label: "Svelte <article> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the message article element.",
+					bindable: true,
+				},
+				{
+					name: "align",
+					type: '"start" | "end"',
+					default: '"start"',
+					description: "Grid alignment (`start` or `end`).",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatMessageText",
+			description: "Formats message copy with medium-weight emphasis on known `@handle` mentions.",
+			inherited: {
+				label: "Svelte <paragraph> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "text",
+					type: "string",
+					description: "Message copy scanned for `@handle` mentions.",
+					bindable: false,
+				},
+				{
+					name: "mentions",
+					type: "readonly string[]",
+					default: "[]",
+					description: "Handles emphasized with medium font weight.",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatReactionChip",
+			description:
+				"Renders a toggleable emoji reaction counter with an optional hover/focus/long-press reactor popover.",
+			inherited: {
+				label: "Svelte <span> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "animateEntrance",
+					type: "boolean",
+					default: "false",
+					description: "Animates newly added reaction chips.",
+					bindable: false,
+				},
+				{
+					name: "emoji",
+					type: "string",
+					description: "Reaction emoji glyph.",
+					bindable: false,
+				},
+				{
+					name: "count",
+					type: "number",
+					description: "Reaction count formatted in tabular figures.",
+					bindable: false,
+				},
+				{
+					name: "selected",
+					type: "boolean",
+					description: "Whether the current user selected this reaction.",
+					bindable: false,
+				},
+				{
+					name: "label",
+					type: "string",
+					default: '""',
+					description: "Accessible toggle label describing emoji and count.",
+					bindable: false,
+				},
+				{
+					name: "onClick",
+					type: "() => void",
+					description: "Toggles the reaction when clicked or activated via keyboard.",
+					bindable: false,
+				},
+				{
+					name: "reactorContent",
+					type: "Snippet<[]>",
+					description: "Optional snippet listing members who reacted.",
+					bindable: false,
+				},
+				{
+					name: "reactorLabel",
+					type: "string",
+					description: "Accessible label for the reactor list popover.",
+					bindable: false,
+				},
+				{
+					name: "popupAlign",
+					type: '"start" | "end" | "center"',
+					description: "Horizontal alignment for the reactor popover.",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatReactionPicker",
+			description: "Opens a quick-reaction emoji popover anchored to a message or toolbar.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "inToolbar",
+					type: "boolean",
+					default: "false",
+					description: "Integrates the trigger with `ToolbarButton` roving focus.",
+					bindable: false,
+				},
+				{
+					name: "options",
+					type: "readonly ChatReactionOption[]",
+					default: "[]",
+					description: "Quick reaction emoji options and accessible labels.",
+					bindable: false,
+				},
+				{
+					name: "selectedEmojis",
+					type: "readonly string[]",
+					description: "Emojis currently selected by the user.",
+					bindable: false,
+				},
+				{
+					name: "triggerLabel",
+					type: "string",
+					description: "Accessible label for the reaction picker button.",
+					bindable: false,
+				},
+				{
+					name: "triggerTooltip",
+					type: "string",
+					description: "Tooltip text for the reaction picker button.",
+					bindable: false,
+				},
+				{
+					name: "popupLabel",
+					type: "string",
+					description: "Accessible label for the reaction picker popover.",
+					bindable: false,
+				},
+				{
+					name: "popupAlign",
+					type: '"start" | "end" | "center"',
+					description: "Alignment relative to `popupAnchor` or trigger.",
+					bindable: false,
+				},
+				{
+					name: "popupAnchor",
+					type: "HTMLElement | null",
+					description: "Optional anchor element (e.g. action toolbar).",
+					bindable: false,
+				},
+				{
+					name: "onSelect",
+					type: "(emoji: string) => void",
+					description: "Called with the selected emoji string.",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatReplyPreview",
+			description:
+				"Focuses a quoted message above the composer with backdrop dim and return animation.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "target",
+					type: "ChatReplyTarget",
+					description: "Measured source bubble geometry and first-in-group flag.",
+					bindable: false,
+				},
+				{
+					name: "side",
+					type: "ChatMessageSide",
+					default: '"right"',
+					description: "Side of the message being replied to.",
+					bindable: false,
+				},
+				{
+					name: "avatar",
+					type: "Snippet<[]>",
+					description: "Optional incoming sender avatar snippet.",
+					bindable: false,
+				},
+				{
+					name: "author",
+					type: "string",
+					description: "Original sender name restored during cancel exit.",
+					bindable: false,
+				},
+				{
+					name: "replyLabel",
+					type: "string",
+					description: "Status label shown above the focused bubble.",
+					bindable: false,
+				},
+				{
+					name: "cancelLabel",
+					type: "string",
+					description: "Accessible label for the backdrop and cancel button.",
+					bindable: false,
+				},
+				{
+					name: "dismissReason",
+					type: '"send" | "cancel"',
+					default: '"cancel"',
+					description: "Determines whether exit returns to source (`cancel`) or fades (`send`).",
+					bindable: false,
+				},
+				{
+					name: "active",
+					type: "boolean",
+					default: "true",
+					description: "Controls enter vs exit animation lifecycle.",
+					bindable: false,
+				},
+				{
+					name: "onCancel",
+					type: "() => void",
+					description: "Called when the user cancels reply focus.",
+					bindable: false,
+				},
+				{
+					name: "onExitComplete",
+					type: "(() => void)",
+					description: "Called once the exit transition finishes.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+			],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatReplyReference",
+			description: "Renders a clickable quoted-message preview inside a reply bubble.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "author",
+					type: "string",
+					description: "Quoted message sender name.",
+					bindable: false,
+				},
+				{
+					name: "preview",
+					type: "string",
+					description: "Quoted message preview truncated to two lines.",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatStatusBar",
+			description:
+				"Displays connection or room feedback above the timeline with an optional recovery action.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "title",
+					type: "string",
+					default: '""',
+					description: "Primary connection or room status title.",
+					bindable: false,
+				},
+				{
+					name: "description",
+					type: "string",
+					default: '""',
+					description: "Secondary explanation shown below the title.",
+					bindable: false,
+				},
+				{
+					name: "action",
+					type: "Snippet<[]>",
+					description: "Optional recovery action snippet (e.g. Reconnect button).",
+					bindable: false,
+				},
+			],
+			facts: [],
+			bindings: [],
+			signatures: [],
+		},
+		{
+			name: "ChatTypingIndicator",
+			description: "Renders an animated typing indicator with reduced-motion fallback.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the typing indicator status row.",
+					bindable: true,
+				},
+				{
+					name: "label",
+					type: "string",
+					default: '""',
+					description: "Accessible status text such as `Maya is typing…`.",
+					bindable: false,
+				},
+				{
+					name: "visible",
+					type: "boolean",
+					default: "true",
+					description: "Reveals or collapses the typing indicator smoothly.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ChatUnreadDivider",
+			description: "Separates previously read history from newly arrived unread messages.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the unread divider element.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
 			signatures: [],
 		},
 	],
@@ -2045,6 +3387,557 @@ export const componentApiReference = {
 			signatures: [],
 		},
 	],
+	Composer: [
+		{
+			name: "Composer",
+			description:
+				"A composer for chat and AI assistant interfaces, with a growing input, persistent actions, and optional mentions or slash commands.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the composer form or container element.",
+					bindable: true,
+				},
+				{
+					name: "value",
+					type: "ComposerValue",
+					default: "[]",
+					description: "Controlled structured draft parts. Bind with `bind:value`.",
+					bindable: true,
+				},
+				{
+					name: "defaultValue",
+					type: "ComposerValue",
+					default: "[]",
+					description: "Initial draft value for uncontrolled usage and resets.",
+					bindable: false,
+				},
+				{
+					name: "triggers",
+					type: "readonly ComposerTrigger[]",
+					default: "[]",
+					description: "Suggestion trigger sources such as `@` mentions or `/` actions.",
+					bindable: false,
+				},
+				{
+					name: "layout",
+					type: "ComposerLayout",
+					default: '"stacked"',
+					description: "Arranges actions below the draft or inline for single-line drafts.",
+					bindable: false,
+				},
+				{
+					name: "disabled",
+					type: "boolean",
+					default: "false",
+					description: "Disables editing, suggestions, and submission.",
+					bindable: false,
+				},
+				{
+					name: "readOnly",
+					type: "boolean",
+					default: "false",
+					description: "Keeps the draft selectable while blocking edits and submission.",
+					bindable: false,
+				},
+				{
+					name: "submitDisabled",
+					type: "boolean",
+					default: "false",
+					description: "Blocks Enter and submit-button sending while keeping the draft editable.",
+					bindable: false,
+				},
+				{
+					name: "allowEmpty",
+					type: "boolean",
+					default: "false",
+					description: "Permits submission when the draft has no text or tokens.",
+					bindable: false,
+				},
+				{
+					name: "submitOnEnter",
+					type: '"desktop" | "always" | "never"',
+					default: '"always"',
+					description: "Controls whether Enter submits (`always`, `desktop`, or `never`).",
+					bindable: false,
+				},
+				{
+					name: "submitOnEmptySuggestions",
+					type: "boolean",
+					default: "false",
+					description: "Allows Enter to submit when an open suggestion list has zero matches.",
+					bindable: false,
+				},
+				{
+					name: "name",
+					type: "string",
+					description: "Serializes the canonical draft text through a hidden input.",
+					bindable: false,
+				},
+				{
+					name: "as",
+					type: '"form" | "div"',
+					default: '"form"',
+					description: "Renders a native form or a div when nested inside another form.",
+					bindable: false,
+				},
+				{
+					name: "onValueChange",
+					type: "((value: ComposerValue, details: ComposerChangeDetails) => void)",
+					description: "Called after input, selection, history, or reset changes.",
+					bindable: false,
+				},
+				{
+					name: "onSubmit",
+					type: "((value: ComposerValue) => void)",
+					description: "Called with the structured `ComposerValue` draft on submission.",
+					bindable: false,
+				},
+				{
+					name: "onQueryChange",
+					type: "((query: ComposerQuery | null) => void)",
+					description: "Called when the active trigger query changes or closes.",
+					bindable: false,
+				},
+				{
+					name: "onAction",
+					type: "((item: ComposerItemValue, query: ComposerQuery) => void)",
+					description: 'Called when an item with `type: "action"` is selected.',
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref", "value"],
+			signatures: [],
+		},
+		{
+			name: "ComposerActionGroup",
+			description: "Groups leading or trailing action buttons inside `ComposerActions`.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the action group container.",
+					bindable: true,
+				},
+				{
+					name: "align",
+					type: '"start" | "end"',
+					default: '"start"',
+					description: "Places the action group at the inline start or end.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerActions",
+			description: "Holds leading and trailing action groups below or beside the composer input.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the actions toolbar container.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerInput",
+			description: "Renders the bounded scrollable contenteditable or plain-text textarea surface.",
+			inherited: {
+				label: "Svelte <textarea> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the underlying contenteditable or textarea element.",
+					bindable: true,
+				},
+				{
+					name: "mode",
+					type: '"editable" | "textarea"',
+					default: '"editable"',
+					description: "Selects structured `editable` mode or plain-text `textarea` mode.",
+					bindable: false,
+				},
+				{
+					name: "placeholder",
+					type: "string",
+					default: "undefined",
+					description: "Placeholder text displayed when the draft is empty.",
+					bindable: false,
+				},
+				{
+					name: "rows",
+					type: "number",
+					description: "Optional initial rows attribute when `mode` is `textarea`.",
+					bindable: false,
+				},
+				{
+					name: "tokenVariant",
+					type: "ComposerTokenVariant",
+					default: '"default"',
+					description: "Visual presentation for rendered mention/action tokens.",
+					bindable: false,
+				},
+				{
+					name: "renderToken",
+					type: 'Snippet<[{ type: "mention" | "action"; id: string; label: string; trigger: string; kind?: string; data?: string; text?: string }]>',
+					description: "Optional snippet for custom token rendering inside the editable input.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerItem",
+			description: "Renders one selectable suggestion row inside `ComposerList`.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLButtonElement | null",
+					default: "null",
+					description: "Bindable reference to the suggestion option button.",
+					bindable: true,
+				},
+				{
+					name: "value",
+					type: "ComposerItemValue",
+					default: '""',
+					description: "Suggestion item metadata associated with this option.",
+					bindable: false,
+				},
+				{
+					name: "disabled",
+					type: "boolean",
+					default: "false",
+					description: "Disables interaction with the control.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLButtonElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerList",
+			description: "Renders the scrollable suggestion listbox and default item rows.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the listbox container.",
+					bindable: true,
+				},
+				{
+					name: "id",
+					type: "string",
+					description: "Accessible listbox ID referenced by `ComposerInput`.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[ComposerItemValue[]]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerPopup",
+			description:
+				"Portals and positions the floating suggestion surface relative to the composer.",
+			inherited: {
+				label: "Svelte component attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					default: "null",
+					description: "Bindable reference to the floating suggestion popup.",
+					bindable: true,
+				},
+				{
+					name: "anchor",
+					type: "HTMLElement | null",
+					description: "Optional anchor element; defaults to the enclosing `Composer`.",
+					bindable: false,
+				},
+				{
+					name: "side",
+					type: '"top" | "right" | "bottom" | "left"',
+					default: '"top"',
+					description: "Preferred side relative to the composer anchor.",
+					bindable: false,
+				},
+				{
+					name: "align",
+					type: '"start" | "end" | "center"',
+					default: '"start"',
+					description: "Alignment along the composer edge.",
+					bindable: false,
+				},
+				{
+					name: "sideOffset",
+					type: "number",
+					default: "6",
+					description: "Distance in pixels from the anchor.",
+					bindable: false,
+				},
+				{
+					name: "alignOffset",
+					type: "number",
+					default: "0",
+					description: "Offset along the alignment axis.",
+					bindable: false,
+				},
+				{
+					name: "portalProps",
+					type: "{ disabled?: boolean; to?: PortalTarget }",
+					default: "{}",
+					description:
+						"Configures the exact Bits Portal target (`to`) or renders inline when `disabled`.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerStatus",
+			description: "Displays loading, empty, or error feedback inside `ComposerPopup`.",
+			inherited: {
+				label: "Svelte <div> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					default: "null",
+					description: "Bindable reference to the status banner inside the popup.",
+					bindable: true,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLDivElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerSubmit",
+			description: "Submits the composer draft while preserving editor focus on pointer press.",
+			inherited: {
+				label: "Svelte <button> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "ref",
+					type: "HTMLButtonElement | null",
+					default: "null",
+					description: "Bindable reference to the submit button element.",
+					bindable: true,
+				},
+				{
+					name: "variant",
+					type: "Variant",
+					default: '"default"',
+					description: "Visual button variant.",
+					bindable: false,
+				},
+				{
+					name: "size",
+					type: "Size",
+					default: '"icon"',
+					description: "Button size preset.",
+					bindable: false,
+				},
+				{
+					name: "disabled",
+					type: "boolean",
+					default: "false",
+					description: "Overrides the shared composer submission disabled state.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+				{
+					name: "child",
+					type: "Snippet<[{ props: HTMLButtonAttributes }]>",
+					bindable: false,
+				},
+				{
+					name: "ref",
+					type: "HTMLButtonElement | null",
+					bindable: true,
+				},
+			],
+			bindings: ["ref"],
+			signatures: [],
+		},
+		{
+			name: "ComposerToken",
+			description: "Renders an inline mention or action token inside or alongside the draft.",
+			inherited: {
+				label: "Svelte <span> attributes",
+				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
+			},
+			props: [
+				{
+					name: "variant",
+					type: "ComposerTokenVariant",
+					default: '"default"',
+					description: "Renders inline emphasized text or a rounded chip.",
+					bindable: false,
+				},
+				{
+					name: "token",
+					type: '{ type: "mention" | "action"; id: string; label: string; trigger: string; kind?: string; data?: string; text?: string }',
+					description: "Structured mention or action token data.",
+					bindable: false,
+				},
+				{
+					name: "icon",
+					type: "Snippet<[]>",
+					description: "Optional icon snippet rendered when `variant` is `chip`.",
+					bindable: false,
+				},
+			],
+			facts: [
+				{
+					name: "children",
+					type: "Snippet<[]>",
+					bindable: false,
+				},
+			],
+			bindings: [],
+			signatures: [],
+		},
+	],
 	DatePicker: [
 		{
 			name: "DatePicker",
@@ -2903,7 +4796,7 @@ export const componentApiReference = {
 			props: [
 				{
 					name: "align",
-					type: '"inline-start" | "inline-end" | "block-start" | "block-end" | "center"',
+					type: '"center" | "inline-start" | "inline-end" | "block-start" | "block-end"',
 					default: '"inline-start"',
 					description: "Positions the addon within an input group.",
 					bindable: false,
@@ -3752,7 +5645,7 @@ export const componentApiReference = {
 				},
 				{
 					name: "align",
-					type: '"center" | "start" | "end"',
+					type: '"start" | "end" | "center"',
 					default: '"center"',
 					description: "Aligns the popup with the virtual pointer anchor.",
 					bindable: false,
@@ -4009,7 +5902,7 @@ export const componentApiReference = {
 				},
 				{
 					name: "align",
-					type: '"center" | "start" | "end"',
+					type: '"start" | "end" | "center"',
 					default: '"start"',
 					description: "Aligns the submenu with its trigger.",
 					bindable: false,
@@ -6980,6 +8873,13 @@ export const componentApiReference = {
 			},
 			props: [
 				{
+					name: "position",
+					type: '"right" | "bottom"',
+					default: '"bottom"',
+					description: "Edge placement for the drawer panel (`bottom` or inset `right`).",
+					bindable: false,
+				},
+				{
 					name: "portalProps",
 					type: "{ disabled?: boolean; to?: PortalTarget }",
 					default: "{}",
@@ -7060,7 +8960,7 @@ export const componentApiReference = {
 			name: "Sidebar",
 			description: "A collapsible side panel for navigation and secondary content.",
 			inherited: {
-				label: "Svelte <aside> attributes",
+				label: "Svelte <nav> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [
@@ -7076,6 +8976,22 @@ export const componentApiReference = {
 					type: "string",
 					default: '"Sidebar"',
 					description: "Accessible label or fallback visible label for the control.",
+					bindable: false,
+				},
+				{
+					name: "mobileTitle",
+					type: "string",
+					default: '"Sidebar"',
+					description:
+						"Accessible sheet title announced when the sidebar opens on mobile viewports.",
+					bindable: false,
+				},
+				{
+					name: "mobileDescription",
+					type: "string",
+					default: '"Displays the mobile sidebar navigation."',
+					description:
+						"Accessible sheet description announced when the sidebar opens on mobile viewports.",
 					bindable: false,
 				},
 				{
@@ -7258,7 +9174,14 @@ export const componentApiReference = {
 				label: "Svelte <input> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
-			props: [],
+			props: [
+				{
+					name: "value",
+					type: "any",
+					description: "Current value for the component. Bind with `bind:value` when supported.",
+					bindable: true,
+				},
+			],
 			facts: [
 				{
 					name: "children",
@@ -7266,7 +9189,7 @@ export const componentApiReference = {
 					bindable: false,
 				},
 			],
-			bindings: [],
+			bindings: ["value"],
 			signatures: [],
 		},
 		{
@@ -7399,6 +9322,14 @@ export const componentApiReference = {
 					description: "Visual variant for the component.",
 					bindable: false,
 				},
+				{
+					name: "tooltip",
+					type: "string",
+					default: "undefined",
+					description:
+						"Tooltip label shown automatically when the sidebar is collapsed to icons on desktop.",
+					bindable: false,
+				},
 			],
 			facts: [
 				{
@@ -7441,6 +9372,13 @@ export const componentApiReference = {
 					type: "boolean",
 					default: "false",
 					description: "Shows the icon placeholder in the sidebar skeleton row.",
+					bindable: false,
+				},
+				{
+					name: "width",
+					type: "string",
+					default: "undefined",
+					description: "Optional CSS width override applied to the skeleton text line.",
 					bindable: false,
 				},
 			],
@@ -7553,10 +9491,39 @@ export const componentApiReference = {
 					bindable: true,
 				},
 				{
-					name: "keyboardShortcut",
+					name: "onOpenChange",
+					type: "((open: boolean) => void)",
+					description: "Callback invoked whenever the desktop expanded state changes.",
+					bindable: false,
+				},
+				{
+					name: "openMobile",
 					type: "boolean",
+					default: "false",
+					description:
+						"Controls whether the mobile sidebar sheet is open. Bindable with `bind:openMobile`.",
+					bindable: true,
+				},
+				{
+					name: "onOpenMobileChange",
+					type: "((open: boolean) => void)",
+					description: "Callback invoked whenever the mobile sidebar sheet open state changes.",
+					bindable: false,
+				},
+				{
+					name: "mobileBreakpoint",
+					type: "number",
+					default: "768",
+					description:
+						"Viewport width threshold in pixels below which the sidebar renders inside a Sheet.",
+					bindable: false,
+				},
+				{
+					name: "keyboardShortcut",
+					type: "string | boolean",
 					default: "true",
-					description: "Enables the Ctrl/Cmd+B shortcut to toggle the SidebarProvider.",
+					description:
+						"Enables the Ctrl/Cmd+B shortcut (`true`), specifies a custom key string, or disables it (`false`).",
 					bindable: false,
 				},
 				{
@@ -7564,6 +9531,21 @@ export const componentApiReference = {
 					type: "string",
 					description:
 						"Opts in to localStorage persistence for the open state. The saved value is read after mount to avoid SSR hydration mismatches.",
+					bindable: false,
+				},
+				{
+					name: "cookieName",
+					type: "string | false",
+					default: "false",
+					description:
+						"Cookie name used to persist expanded/collapsed state across reloads, or `false` to disable.",
+					bindable: false,
+				},
+				{
+					name: "cookieMaxAge",
+					type: "number",
+					default: "604800",
+					description: "Lifetime in seconds for the persisted sidebar state cookie.",
 					bindable: false,
 				},
 			],
@@ -7574,7 +9556,7 @@ export const componentApiReference = {
 					bindable: false,
 				},
 			],
-			bindings: ["open"],
+			bindings: ["open", "openMobile"],
 			signatures: [],
 		},
 		{

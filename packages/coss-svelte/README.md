@@ -17,7 +17,7 @@ Import the shared theme from your global stylesheet after Tailwind:
 @import "@coss-svelte/theme/style-coss.css";
 ```
 
-The package exports 55 stable first-party component roots. The generated copy-and-own registry is a preview and may evolve between minor releases.
+The package exports 57 stable first-party component roots. The generated copy-and-own registry is a preview and may evolve between minor releases.
 
 ## Usage
 

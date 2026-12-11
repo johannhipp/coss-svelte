@@ -1,3 +1,4 @@
+export * from "./chat-utils.js";
 export { default as Accordion } from "./components/Accordion.svelte";
 export { default as AccordionContent } from "./components/AccordionContent.svelte";
 export { default as AccordionHeader } from "./components/AccordionHeader.svelte";
@@ -40,6 +41,35 @@ export { default as CardFooter } from "./components/CardFooter.svelte";
 export { default as CardHeader } from "./components/CardHeader.svelte";
 export { default as CardPanel } from "./components/CardPanel.svelte";
 export { default as CardTitle } from "./components/CardTitle.svelte";
+export { default as Chat } from "./components/Chat.svelte";
+export { default as ChatBubble } from "./components/ChatBubble.svelte";
+export { default as ChatBubbleReactions } from "./components/ChatBubbleReactions.svelte";
+export { default as ChatCollapsibleMessage } from "./components/ChatCollapsibleMessage.svelte";
+export { default as ChatConversation } from "./components/ChatConversation.svelte";
+export { default as ChatDatePill } from "./components/ChatDatePill.svelte";
+export { default as ChatDeliveryIndicator } from "./components/ChatDeliveryIndicator.svelte";
+export { default as ChatEmptyState } from "./components/ChatEmptyState.svelte";
+export { default as ChatJumpToLatestButton } from "./components/ChatJumpToLatestButton.svelte";
+export { default as ChatLoadingState } from "./components/ChatLoadingState.svelte";
+export { default as ChatMemberList } from "./components/ChatMemberList.svelte";
+export { default as ChatMemberSection } from "./components/ChatMemberSection.svelte";
+export { default as ChatMessage } from "./components/ChatMessage.svelte";
+export { default as ChatMessageActionToolbar } from "./components/ChatMessageActionToolbar.svelte";
+export { default as ChatMessageAvatar } from "./components/ChatMessageAvatar.svelte";
+export { default as ChatMessageBubble } from "./components/ChatMessageBubble.svelte";
+export { default as ChatMessageContent } from "./components/ChatMessageContent.svelte";
+export { default as ChatMessageFooter } from "./components/ChatMessageFooter.svelte";
+export { default as ChatMessageHeader } from "./components/ChatMessageHeader.svelte";
+export { default as ChatMessageInfo } from "./components/ChatMessageInfo.svelte";
+export { default as ChatMessageLayout } from "./components/ChatMessageLayout.svelte";
+export { default as ChatMessageText } from "./components/ChatMessageText.svelte";
+export { default as ChatReactionChip } from "./components/ChatReactionChip.svelte";
+export { default as ChatReactionPicker } from "./components/ChatReactionPicker.svelte";
+export { default as ChatReplyPreview } from "./components/ChatReplyPreview.svelte";
+export { default as ChatReplyReference } from "./components/ChatReplyReference.svelte";
+export { default as ChatStatusBar } from "./components/ChatStatusBar.svelte";
+export { default as ChatTypingIndicator } from "./components/ChatTypingIndicator.svelte";
+export { default as ChatUnreadDivider } from "./components/ChatUnreadDivider.svelte";
 export { default as Checkbox } from "./components/Checkbox.svelte";
 export { default as CheckboxGroup } from "./components/CheckboxGroup.svelte";
 export { default as Collapsible } from "./components/Collapsible.svelte";
@@ -73,6 +103,16 @@ export { default as CommandList } from "./components/CommandList.svelte";
 export { default as CommandPanel } from "./components/CommandPanel.svelte";
 export { default as CommandSeparator } from "./components/CommandSeparator.svelte";
 export { default as CommandShortcut } from "./components/CommandShortcut.svelte";
+export { default as Composer } from "./components/Composer.svelte";
+export { default as ComposerActionGroup } from "./components/ComposerActionGroup.svelte";
+export { default as ComposerActions } from "./components/ComposerActions.svelte";
+export { default as ComposerInput } from "./components/ComposerInput.svelte";
+export { default as ComposerItem } from "./components/ComposerItem.svelte";
+export { default as ComposerList } from "./components/ComposerList.svelte";
+export { default as ComposerPopup } from "./components/ComposerPopup.svelte";
+export { default as ComposerStatus } from "./components/ComposerStatus.svelte";
+export { default as ComposerSubmit } from "./components/ComposerSubmit.svelte";
+export { default as ComposerToken } from "./components/ComposerToken.svelte";
 export { default as ContextMenu } from "./components/ContextMenu.svelte";
 export { default as ContextMenuCheckboxItem } from "./components/ContextMenuCheckboxItem.svelte";
 export { default as ContextMenuGroup } from "./components/ContextMenuGroup.svelte";
@@ -277,6 +317,7 @@ export { default as Tooltip } from "./components/Tooltip.svelte";
 export { default as TooltipPopup } from "./components/TooltipPopup.svelte";
 export { default as TooltipProvider } from "./components/TooltipProvider.svelte";
 export { default as TooltipTrigger } from "./components/TooltipTrigger.svelte";
+export * from "./composer-utils.js";
 export {
 	componentMetadata,
 	componentParts,
@@ -285,5 +326,6 @@ export {
 	experimentalComponents,
 	stableComponents,
 } from "./metadata.js";
+export * from "./sidebar-utils.js";
 export { toastManager } from "./toast-manager.js";
 export { cn } from "./utils.js";

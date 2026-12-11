@@ -34,7 +34,7 @@ const toc = [
 		<div class="docs-intro-note">
 			<p class="font-medium text-foreground">0.2.0</p>
 			<p>
-				The package includes 55 stable first-party component roots. The copy-and-own registry is a
+				The package includes 57 stable first-party component roots. The copy-and-own registry is a
 				preview. If you encounter an issue, please
 				<a
 					class="font-medium text-foreground underline underline-offset-4"

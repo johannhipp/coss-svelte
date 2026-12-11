@@ -6,12 +6,13 @@ type Props = Omit<HTMLInputAttributes, "class"> & {
 	class?: string;
 };
 
-let { class: className = "", ...rest }: Props = $props();
+let { value = $bindable(), class: className = "", ...rest }: Props = $props();
 </script>
 
 <input
 	data-slot="sidebar-input"
 	data-sidebar="input"
 	class={cn("cn-sidebar-input", className)}
+	bind:value
 	{...rest}
 />

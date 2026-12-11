@@ -1,6 +1,32 @@
 import {
 	type Button,
 	type Calendar,
+	type Chat,
+	type ChatCollapsibleMessage,
+	type ChatConversation,
+	type ChatDeliveryIndicator,
+	type ChatEmptyState,
+	type ChatLoadingState,
+	type ChatMemberList,
+	type ChatMessage,
+	type ChatMessageBubble,
+	type ChatReactionChip,
+	type ChatReactionPicker,
+	type ChatReplyPreview,
+	type ChatReplyReference,
+	type ChatStatusBar,
+	type ChatTypingIndicator,
+	type Composer,
+	type ComposerActionGroup,
+	type ComposerActions,
+	type ComposerInput,
+	type ComposerItem,
+	type ComposerList,
+	type ComposerPopup,
+	type ComposerStatus,
+	type ComposerSubmit,
+	type ComposerToken,
+	type ComposerValue,
 	type ContextMenu,
 	type ContextMenuCheckboxItem,
 	type ContextMenuGroup,
@@ -195,6 +221,142 @@ const invalidContextMenuPortalKeepMounted: ComponentProps<typeof ContextMenuPopu
 
 const className: string = cn("cn-button", buttonProps.class, fieldProps.class);
 const metadataName: string = componentMetadata.Button.name;
+
+const composerValue: ComposerValue = [
+	{ type: "text", text: "Hi " },
+	{ type: "mention", id: "maya", label: "maya", trigger: "@" },
+];
+const composerProps: ComponentProps<typeof Composer> = {
+	value: composerValue,
+	layout: "adaptive",
+	submitOnEnter: "desktop",
+	children: (() => {}) as Snippet,
+};
+const composerInputProps: ComponentProps<typeof ComposerInput> = {
+	mode: "editable",
+	placeholder: "Message",
+};
+const composerPopupProps: ComponentProps<typeof ComposerPopup> = {
+	side: "top",
+	align: "start",
+	portalProps: { disabled: true },
+};
+const composerListProps: ComponentProps<typeof ComposerList> = {};
+const composerItemProps: ComponentProps<typeof ComposerItem> = {
+	value: { id: "maya", label: "maya" },
+};
+const composerActionsProps: ComponentProps<typeof ComposerActions> = {};
+const composerActionGroupProps: ComponentProps<typeof ComposerActionGroup> = { align: "end" };
+const composerStatusProps: ComponentProps<typeof ComposerStatus> = {};
+const composerSubmitProps: ComponentProps<typeof ComposerSubmit> = {
+	variant: "primary",
+	size: "icon-sm",
+};
+const composerTokenProps: ComponentProps<typeof ComposerToken> = {
+	variant: "chip",
+	token: { type: "mention", id: "maya", label: "maya", trigger: "@" },
+};
+
+// @ts-expect-error Composer layout is a closed public union.
+const invalidComposerProps: ComponentProps<typeof Composer> = { layout: "floating" };
+
+const chatProps: ComponentProps<typeof Chat> = { children: (() => {}) as Snippet };
+const chatMessageProps: ComponentProps<typeof ChatMessage> = {
+	side: "incoming",
+	author: "Maya",
+	text: "Hello @jordan",
+	mentions: ["jordan"],
+};
+const chatBubbleProps: ComponentProps<typeof ChatMessageBubble> = {
+	side: "outgoing",
+	firstInGroup: true,
+	animateEntrance: true,
+	highlighted: false,
+};
+const chatDeliveryProps: ComponentProps<typeof ChatDeliveryIndicator> = {
+	status: "read",
+	label: "Read",
+};
+const chatCollapsibleProps: ComponentProps<typeof ChatCollapsibleMessage> = {
+	text: "Long message",
+	showMoreLabel: "Show more",
+	showLessLabel: "Show less",
+	side: "incoming",
+};
+const chatReactionChipProps: ComponentProps<typeof ChatReactionChip> = {
+	emoji: "👍",
+	count: 2,
+	selected: true,
+	label: "Thumbs up",
+	onClick: () => {},
+};
+const chatReactionPickerProps: ComponentProps<typeof ChatReactionPicker> = {
+	options: [{ emoji: "👍", label: "Thumbs up" }],
+	selectedEmojis: [],
+	triggerLabel: "React",
+	triggerTooltip: "React",
+	popupLabel: "Reactions",
+	onSelect: () => {},
+};
+const chatReplyRefProps: ComponentProps<typeof ChatReplyReference> = {
+	author: "Maya",
+	preview: "Quoted",
+};
+const chatMemberListProps: ComponentProps<typeof ChatMemberList> = {
+	members: [{ id: "maya", name: "Maya" }],
+};
+const chatEmptyProps: ComponentProps<typeof ChatEmptyState> = {
+	title: "Empty",
+	description: "No messages yet",
+};
+const chatLoadingProps: ComponentProps<typeof ChatLoadingState> = {
+	label: "Loading",
+};
+const chatStatusProps: ComponentProps<typeof ChatStatusBar> = {
+	title: "Offline",
+	description: "Reconnecting",
+};
+const chatTypingProps: ComponentProps<typeof ChatTypingIndicator> = {
+	label: "Maya is typing",
+	visible: true,
+};
+type ChatConversationProps = ComponentProps<typeof ChatConversation>;
+type ChatReplyPreviewProps = ComponentProps<typeof ChatReplyPreview>;
+
+const invalidChatDeliveryProps: ComponentProps<typeof ChatDeliveryIndicator> = {
+	// @ts-expect-error ChatDeliveryIndicator status is a closed union.
+	status: "unknown",
+	label: "Unknown",
+};
+
+void invalidChatDeliveryProps;
+void chatProps;
+void chatMessageProps;
+void chatBubbleProps;
+void chatDeliveryProps;
+void chatCollapsibleProps;
+void chatReactionChipProps;
+void chatReactionPickerProps;
+void chatReplyRefProps;
+void chatMemberListProps;
+void chatEmptyProps;
+void chatLoadingProps;
+void chatStatusProps;
+void chatTypingProps;
+void (null as ChatConversationProps | null);
+void (null as ChatReplyPreviewProps | null);
+
+void invalidComposerProps;
+void composerProps;
+void composerInputProps;
+void composerPopupProps;
+void composerListProps;
+void composerItemProps;
+void composerActionsProps;
+void composerActionGroupProps;
+void composerStatusProps;
+void composerSubmitProps;
+void composerTokenProps;
 
 void invalidButtonProps;
 void invalidNumberFieldProps;

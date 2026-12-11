@@ -25,9 +25,11 @@ for (const name of componentNames) {
 }
 
 const generated = `${[
+	'export * from "./chat-utils.js";',
 	...componentNames.map(
 		(name) => `export { default as ${name} } from "./components/${name}.svelte";`
 	),
+	'export * from "./composer-utils.js";',
 	"export {",
 	"	componentMetadata,",
 	"	componentParts,",
@@ -36,6 +38,7 @@ const generated = `${[
 	"	experimentalComponents,",
 	"	stableComponents,",
 	'} from "./metadata.js";',
+	'export * from "./sidebar-utils.js";',
 	'export { toastManager } from "./toast-manager.js";',
 	'export { cn } from "./utils.js";',
 ].join("\n")}\n`;

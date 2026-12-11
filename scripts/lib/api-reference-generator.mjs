@@ -73,6 +73,7 @@ export function normalizeTypeText(value) {
 		.replace(/import\("(?:[^"]*\/)?node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?[^"]+"\)\./g, "")
 		.replace(/import\("(?:svelte|svelte\/elements|bits-ui)"\)\./g, "")
 		.replace(/import\("\.\/dist\/[^"]+"\)\./g, "")
+		.replace(/\bCoss\./g, "")
 		.replace(/\s+/g, " ")
 		.replace(/\s*;\s*}/g, " }")
 		.trim();

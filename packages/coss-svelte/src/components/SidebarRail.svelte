@@ -14,7 +14,7 @@ const sidebar = getSidebarContext();
 function handleClick(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
 	userOnClick?.(event);
 	if (!event.defaultPrevented) {
-		sidebar?.toggle();
+		sidebar?.toggleSidebar();
 	}
 }
 </script>
@@ -24,7 +24,7 @@ function handleClick(event: MouseEvent & { currentTarget: EventTarget & HTMLButt
 	data-sidebar="rail"
 	class={cn("cn-sidebar-rail", className)}
 	aria-label="Toggle Sidebar"
-	aria-expanded={sidebar?.open}
+	aria-expanded={sidebar ? (sidebar.isMobile ? sidebar.openMobile : sidebar.open) : undefined}
 	tabindex="-1"
 	title="Toggle Sidebar"
 	{type}

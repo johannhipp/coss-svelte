@@ -441,7 +441,12 @@ async function drawerModal(arguments_) {
 	await page.getByTestId("drawer-trigger").click();
 	const drawer = page.locator('[data-slot="drawer-popup"]');
 	const handle = page.getByTestId("drawer-handle");
+	const settleDrawer = () =>
+		drawer.evaluate((element) =>
+			Promise.all(element.getAnimations().map((animation) => animation.finished.catch(() => {})))
+		);
 	await drawer.waitFor();
+	await settleDrawer();
 	const bounds = await handle.boundingBox();
 	assert(bounds, "Drawer handle has no browser geometry.");
 	await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
@@ -469,13 +474,18 @@ async function drawerModal(arguments_) {
 		(await drawer.getAttribute("data-state")) === "open",
 		"A short, fast Drawer gesture was mistaken for a dismissal flick."
 	);
-	await page.mouse.move(handleX, handleY);
+	const settledHandleBounds = await handle.boundingBox();
+	assert(settledHandleBounds, "Drawer handle has no browser geometry before dismissal drag.");
+	const dismissX = settledHandleBounds.x + settledHandleBounds.width / 2;
+	const dismissY = settledHandleBounds.y + settledHandleBounds.height / 2;
+	await page.mouse.move(dismissX, dismissY);
 	await page.mouse.down();
-	await page.mouse.move(handleX, handleY + 100);
+	await page.mouse.move(dismissX, dismissY + 100);
 	await page.mouse.up();
 	await drawer.waitFor({ state: "hidden" });
 	await page.getByTestId("drawer-trigger").click();
 	await drawer.waitFor({ state: "visible" });
+	await settleDrawer();
 	const reopenedHandleBounds = await handle.boundingBox();
 	assert(reopenedHandleBounds, "Drawer handle has no browser geometry after reopening.");
 	const reopenedHandleX = reopenedHandleBounds.x + reopenedHandleBounds.width / 2;
@@ -980,9 +990,33 @@ async function disclosureBehavior({ page, baseUrl }) {
 	await page.goto(baseUrl);
 	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
 	await gotoFixture(page, baseUrl);
-	const firstAccordion = page.getByRole("button", { name: "First Accordion fixture" });
+	const disclosure = page.getByTestId("disclosure-family");
+	await page.waitForFunction(() => {
+		const root = document.querySelector('[data-testid="disclosure-family"]');
+		if (!root) return false;
+		const accordions = [...root.querySelectorAll('[data-slot="accordion-content"]')];
+		const collapsible = root.querySelector('[data-slot="collapsible-content"]');
+		return (
+			accordions.length === 2 &&
+			accordions.every((el) => el.getBoundingClientRect().height < 1) &&
+			collapsible !== null &&
+			collapsible.getBoundingClientRect().height < 1
+		);
+	});
+
+	const firstAccordion = disclosure.getByRole("button", { name: "First Accordion fixture" });
 	await firstAccordion.click();
 	await waitForFixtureState(page, "disclosure-state", "first:false:first:true");
+	await page.waitForFunction(() => {
+		const root = document.querySelector('[data-testid="disclosure-family"]');
+		if (!root) return false;
+		const accordions = [...root.querySelectorAll('[data-slot="accordion-content"]')];
+		return (
+			accordions.length === 2 &&
+			accordions[0].getBoundingClientRect().height > 16 &&
+			accordions[1].getBoundingClientRect().height < 1
+		);
+	});
 	await firstAccordion.focus();
 	await page.keyboard.press("ArrowDown");
 	assert(
@@ -992,8 +1026,13 @@ async function disclosureBehavior({ page, baseUrl }) {
 		"Accordion arrow focus failed."
 	);
 
-	await page.getByRole("button", { name: "Collapsible fixture" }).click();
+	await disclosure.getByRole("button", { name: "Collapsible fixture" }).click();
 	await waitForFixtureState(page, "disclosure-state", "first:true:first:true");
+	await page.waitForFunction(() => {
+		const root = document.querySelector('[data-testid="disclosure-family"]');
+		const collapsible = root?.querySelector('[data-slot="collapsible-content"]');
+		return Boolean(collapsible && collapsible.getBoundingClientRect().height > 16);
+	});
 
 	const firstTab = page.getByRole("tab", { name: "First Tab fixture" });
 	await firstTab.focus();

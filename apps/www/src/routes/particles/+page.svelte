@@ -28,7 +28,7 @@ let description = $derived(
 <div class="min-h-svh bg-muted/30 text-foreground">
 	<DocsHeader onMenu={() => (mobileNavOpen = true)} />
 	<DocsMobileMenu bind:open={mobileNavOpen} />
-	<main class="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-10 lg:py-10">
+	<main class="docs-container py-8 lg:py-10">
 		<header class="mx-auto mb-6 max-w-3xl text-center lg:mb-8">
 			<h1 class="font-heading font-semibold text-3xl tracking-normal sm:text-4xl">Browse Particles</h1>
 			<p class="mx-auto mt-4 max-w-2xl text-muted-foreground text-lg leading-7">{description}</p>

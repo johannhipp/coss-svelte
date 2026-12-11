@@ -93,7 +93,7 @@ async function particlesSearch({ page, baseUrl }) {
 	await page.goto(`${baseUrl}/particles`, { waitUntil: "networkidle" });
 	await page.getByRole("heading", { name: "Browse Particles" }).waitFor();
 
-	const particleCards = page.locator('section[aria-label="Local particles"] article');
+	const particleCards = page.locator('section[aria-label="Local particles"] > article');
 	await particleCards.first().waitFor();
 	const initialCount = await particleCards.count();
 
@@ -342,11 +342,100 @@ async function tocNavigation({ browser, page, baseUrl }) {
 async function previewAndCode({ page, baseUrl }) {
 	for (const component of [
 		{ slug: "button", importName: "Button" },
+		{ slug: "chat", importName: "Chat" },
+		{ slug: "composer", importName: "Composer" },
 		{ slug: "number-field", importName: "NumberField" },
 		{ slug: "context-menu", importName: "ContextMenu" },
 	]) {
 		await assertPreviewCodeTabs(page, baseUrl, component);
 	}
+}
+
+async function chatShowcase({ page, baseUrl }) {
+	await page.goto(`${baseUrl}/chat`, { waitUntil: "networkidle" });
+	await page.getByRole("heading", { name: /Make room for conversation/ }).waitFor();
+
+	const initialOverflow = await page.evaluate(() => ({
+		clientWidth: document.documentElement.clientWidth,
+		scrollWidth: document.documentElement.scrollWidth,
+	}));
+	if (initialOverflow.scrollWidth > initialOverflow.clientWidth) {
+		throw new Error("/chat has horizontal overflow on initial desktop render.");
+	}
+
+	// Switch hero Direct message -> Group chat tab and confirm Group header appears
+	const previewTabs = page.getByRole("tablist", { name: "Preview mode" });
+	await previewTabs.getByRole("tab", { name: "Group chat" }).click();
+	await page.getByRole("region", { name: "Live chat preview" }).getByText("Launch week").waitFor();
+
+	// Open the full 15-scenario ChatDemo drawer
+	await page.getByRole("button", { name: "Open the full demo" }).click();
+	const drawer = page.getByRole("dialog", { name: "The studio" });
+	await drawer.waitFor();
+
+	// Compose & send a message in ChatDemo
+	const composer = drawer.getByRole("combobox", { name: "Message" });
+	await composer.click();
+	await composer.pressSequentially("Hello from Playwright");
+	await drawer.getByRole("button", { name: "Send message" }).click();
+	await drawer.getByRole("log").getByText("Hello from Playwright").waitFor();
+
+	// Toggle reaction chip and test focused reply overlay + Escape dismissal
+	const reactionChip = drawer.getByRole("button", { name: /thumbs|❤️|👍/i }).first();
+	if ((await reactionChip.count()) > 0) {
+		await reactionChip.click();
+	}
+
+	const replyBtn = drawer.getByRole("button", { name: /^Reply to / }).first();
+	await replyBtn.click();
+	const cancelReplyBtn = drawer.getByRole("button", { name: "Cancel reply" }).last();
+	await cancelReplyBtn.waitFor();
+	await cancelReplyBtn.click();
+	await cancelReplyBtn.waitFor({ state: "hidden" });
+
+	// Open nested Group members drawer and return cleanly
+	await drawer.getByRole("button", { name: /^View group members/ }).click();
+	const membersDrawer = page.getByRole("dialog", { name: "Group members" });
+	await membersDrawer.waitFor();
+	await membersDrawer.getByRole("button", { name: "Back to conversation" }).click();
+	await membersDrawer.waitFor({ state: "hidden" });
+
+	await drawer.getByRole("button", { name: "Close chat drawer" }).click();
+	await drawer.waitFor({ state: "hidden" });
+
+	// Test conversation states & layout tabs
+	const stateTabs = page.getByRole("tablist", { name: "Conversation states" });
+	await stateTabs.getByRole("tab", { name: "Empty" }).click();
+	await page.getByRole("button", { name: "Join chat" }).click();
+	await page.getByText("A little hello goes a long way").waitFor();
+
+	const layoutTabs = page.getByRole("tablist", { name: "Chat layouts" });
+	await layoutTabs.getByRole("tab", { name: "Side panel" }).click();
+	await page.getByRole("region", { name: "Design review" }).last().waitFor();
+	await layoutTabs.getByRole("tab", { name: "Full page" }).click();
+	await page.getByRole("region", { name: "Product team" }).waitFor();
+
+	// Axe accessibility check in light & dark modes on /chat and /docs/chat
+	try {
+		assertNoBlockingAxeViolations(await blockingAxeViolations(page), "Chat showcase (light)");
+		const toggle = page.getByRole("button", { name: /Switch to (dark|light) theme/ });
+		await toggle.click();
+		await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
+		assertNoBlockingAxeViolations(await blockingAxeViolations(page), "Chat showcase (dark)");
+	} finally {
+		await page.evaluate(() => {
+			document.documentElement.classList.toggle("dark", false);
+			try {
+				localStorage.removeItem("coss-svelte-theme");
+			} catch {
+				// Ignore storage access failures during cleanup.
+			}
+		});
+	}
+
+	await page.goto(`${baseUrl}/docs/chat`, { waitUntil: "networkidle" });
+	await page.getByRole("heading", { name: "Chat", exact: true }).waitFor();
+	assertNoBlockingAxeViolations(await blockingAxeViolations(page), "Chat docs guide");
 }
 
 async function codeCopyRail({ page, context, baseUrl }) {
@@ -419,6 +508,7 @@ export const docsShellCaseHandlers = Object.freeze({
 	tocNavigation,
 	previewAndCode,
 	codeCopyRail,
+	chatShowcase,
 });
 
 export async function runDocsShellCases({ browser, baseUrl }) {

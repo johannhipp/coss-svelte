@@ -62,3 +62,50 @@ export function clampPercentage(value: number | null | undefined, min = 0, max =
 
 	return Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
 }
+
+export type TriggerPropsRecord = Record<string, unknown>;
+
+/**
+ * Merges Bits UI `child({ props })` attribute bags without clobbering
+ * shared event handlers, `class`, or `style`.
+ */
+export function mergeTriggerProps(
+	...sources: readonly (TriggerPropsRecord | undefined)[]
+): TriggerPropsRecord {
+	const merged: TriggerPropsRecord = {};
+	const classParts: string[] = [];
+	const eventMap = new Map<string, Array<(...args: never[]) => unknown>>();
+
+	for (const source of sources) {
+		if (!source) continue;
+		for (const [key, value] of Object.entries(source)) {
+			if (value === undefined) continue;
+			if (key === "class" && typeof value === "string") {
+				if (value.trim()) classParts.push(value);
+				continue;
+			}
+			if (key.startsWith("on") && typeof value === "function") {
+				const list = eventMap.get(key) ?? [];
+				list.push(value as (...args: never[]) => unknown);
+				eventMap.set(key, list);
+				continue;
+			}
+			merged[key] = value;
+		}
+	}
+
+	if (classParts.length > 0) {
+		merged.class = classParts.join(" ");
+	}
+	for (const [key, handlers] of eventMap) {
+		merged[key] =
+			handlers.length === 1
+				? handlers[0]
+				: (...args: never[]) => {
+						for (const handler of handlers) {
+							handler(...args);
+						}
+					};
+	}
+	return merged;
+}
