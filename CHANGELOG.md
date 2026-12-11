@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Clear Toast swipe state when its active pointer is canceled or capture is lost.
 - Keep server-side Toast manager calls from storing notifications across rendered requests; notification lifecycle remains client-only.
 - Add an overridable Ctrl/Cmd+B shortcut to toggle `SidebarProvider`, while leaving editable fields and editors untouched.
 - Require a minimum travel distance before Drawer gesture velocity can dismiss it.

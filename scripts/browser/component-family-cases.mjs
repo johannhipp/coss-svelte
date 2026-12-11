@@ -1192,6 +1192,15 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	assert(bounds, "Toast has no visible bounds for swipe regression.");
 	const startX = bounds.x + bounds.width / 2;
 	const centerY = bounds.y + bounds.height / 2;
+	await swipeToast.evaluate((element) => {
+		element.addEventListener(
+			"pointerdown",
+			(event) => {
+				element.dataset.testPointerId = String(event.pointerId);
+			},
+			{ once: true }
+		);
+	});
 	await page.mouse.move(startX, centerY);
 	await page.mouse.down();
 	await page.mouse.move(startX - 120, centerY, { steps: 4 });
@@ -1203,6 +1212,30 @@ async function managedFeedback({ browser, page, baseUrl }) {
 		dragTransform.includes("-"),
 		`Toast did not follow horizontal pointer movement: ${dragTransform}`
 	);
+	const pointerId = await swipeToast.evaluate((element) => Number(element.dataset.testPointerId));
+	await swipeToast.evaluate((element, id) => {
+		element.dispatchEvent(new PointerEvent("lostpointercapture", { bubbles: true, pointerId: id }));
+	}, pointerId);
+	await page.waitForFunction(
+		() => document.querySelector('[data-slot="toast"]')?.getAttribute("data-swiping") === "false"
+	);
+	assert(
+		(await swipeToast.getAttribute("data-swiping")) === "false",
+		"Toast continued tracking after losing pointer capture."
+	);
+	assert(
+		(await swipeToast.evaluate((element) => element.style.transform)) === "",
+		"Toast retained its drag offset after losing pointer capture."
+	);
+	await page.mouse.up();
+	await swipeToast.waitFor({ state: "visible" });
+	const retryBounds = await swipeToast.boundingBox();
+	assert(retryBounds, "Toast disappeared after a canceled swipe.");
+	const retryX = retryBounds.x + retryBounds.width / 2;
+	const retryY = retryBounds.y + retryBounds.height / 2;
+	await page.mouse.move(retryX, retryY);
+	await page.mouse.down();
+	await page.mouse.move(retryX - 120, retryY, { steps: 4 });
 	await page.mouse.up();
 	await swipeToast.waitFor({ state: "hidden" });
 }
