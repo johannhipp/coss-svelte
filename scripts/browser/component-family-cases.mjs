@@ -1360,6 +1360,22 @@ async function disclosureBehavior({ page, baseUrl }) {
 		await peerPage.close();
 	}
 	await page.evaluate(() => localStorage.removeItem("coss-svelte-sidebar-browser-persistence"));
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	const mobileTrigger = page.getByRole("button", { name: "Toggle Sidebar" });
+	await mobileTrigger.click();
+	const mobileSheet = page.locator('[data-slot="sheet-popup"]');
+	await mobileSheet.waitFor({ state: "visible" });
+	assert(
+		(await mobileSheet.getAttribute("aria-modal")) === "true",
+		"The mobile Sidebar sheet did not expose modal dialog semantics."
+	);
+	await page.keyboard.press("Escape");
+	await mobileSheet.waitFor({ state: "hidden" });
+	assert(
+		await mobileTrigger.evaluate((element) => element === document.activeElement),
+		"Closing the mobile Sidebar with Escape did not restore focus to its trigger."
+	);
 }
 
 async function dateRangeBehavior({ browser, page, baseUrl }) {
