@@ -1954,6 +1954,53 @@ async function managedFeedback({ browser, page, baseUrl }) {
 	} finally {
 		await touchContext.close();
 	}
+
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const originalDir = await page.locator("html").getAttribute("dir");
+	try {
+		await page.locator("html").evaluate((element) => element.setAttribute("dir", "rtl"));
+		await trigger.click();
+		const rtlToast = page.locator('[data-slot="toast"]');
+		await rtlToast.waitFor();
+		const rtlGeometry = await page.evaluate(() => {
+			const viewport = document.querySelector('[data-slot="toast-viewport"]');
+			const toast = document.querySelector('[data-slot="toast"]');
+			const close = document.querySelector(".cn-toast-close");
+			if (
+				!(viewport instanceof HTMLElement) ||
+				!(toast instanceof HTMLElement) ||
+				!(close instanceof HTMLElement)
+			) {
+				return null;
+			}
+			const viewportRect = viewport.getBoundingClientRect();
+			const toastRect = toast.getBoundingClientRect();
+			const closeRect = close.getBoundingClientRect();
+			return {
+				viewportLeft: viewportRect.left,
+				viewportWidth: viewportRect.width,
+				toastCenter: toastRect.left + toastRect.width / 2,
+				closeCenter: closeRect.left + closeRect.width / 2,
+				innerWidth: window.innerWidth,
+			};
+		});
+		assert(rtlGeometry, "RTL Toast viewport geometry was unavailable.");
+		assert(
+			rtlGeometry.viewportLeft + rtlGeometry.viewportWidth / 2 < rtlGeometry.innerWidth / 2,
+			`RTL Toast viewport should move to the left inline end: ${JSON.stringify(rtlGeometry)}`
+		);
+		assert(
+			rtlGeometry.closeCenter < rtlGeometry.toastCenter,
+			`RTL Toast close action should remain at the inline end: ${JSON.stringify(rtlGeometry)}`
+		);
+		await rtlToast.getByRole("button", { name: "Dismiss notification" }).click();
+		await rtlToast.waitFor({ state: "hidden" });
+	} finally {
+		await page.locator("html").evaluate((element, dir) => {
+			if (dir === null) element.removeAttribute("dir");
+			else element.setAttribute("dir", dir);
+		}, originalDir);
+	}
 }
 
 async function actionBehavior({ page, baseUrl }) {
