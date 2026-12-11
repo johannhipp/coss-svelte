@@ -41,6 +41,25 @@ test("Toast politeness defaults to polite and can be updated to assertive", () =
 	expect(current).toEqual([expect.objectContaining({ id, politeness: "assertive" })]);
 });
 
+test("toast actions are stored and can be replaced without affecting other data", () => {
+	const onClick = vi.fn();
+	const id = toastManager.add({
+		id: "action-toast",
+		title: "Deleted",
+		action: { label: "Undo", onClick },
+	});
+	expect(current).toEqual([
+		expect.objectContaining({ id, title: "Deleted", action: { label: "Undo", onClick } }),
+	]);
+
+	const nextAction = vi.fn();
+	expect(toastManager.update(id, { action: { label: "Restore", onClick: nextAction } })).toBe(true);
+	expect(current[0]).toMatchObject({
+		title: "Deleted",
+		action: { label: "Restore", onClick: nextAction },
+	});
+});
+
 test("replacing a timed toast with a persistent toast cancels its timer", () => {
 	toastManager.add({ id: "same", title: "Timed", duration: 100 });
 	vi.advanceTimersByTime(50);

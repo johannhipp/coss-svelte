@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { NativeProps } from "../internal/props.js";
+import type { ToastAction } from "../toast-manager.js";
 import { cn } from "../utils.js";
 
 let {
@@ -8,6 +9,7 @@ let {
 	open = $bindable(true),
 	dismissible = true,
 	politeness = "polite",
+	action,
 	closeLabel = "Dismiss notification",
 	ondismiss,
 	class: className = "",
@@ -19,6 +21,7 @@ let {
 	open?: boolean;
 	dismissible?: boolean;
 	politeness?: "polite" | "assertive";
+	action?: ToastAction;
 	closeLabel?: string;
 	ondismiss?: () => void;
 } = $props();
@@ -90,6 +93,9 @@ function dismiss() {
 		<strong>{title}</strong>
 		{#if description}
 			<p>{description}</p>
+		{/if}
+		{#if action}
+			<button class="cn-toast-action" type="button" onclick={action.onClick}>{action.label}</button>
 		{/if}
 		{@render children?.()}
 		{#if dismissible}

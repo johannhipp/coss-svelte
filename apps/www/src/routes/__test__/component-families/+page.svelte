@@ -167,6 +167,7 @@ let sheetCompletedChanges = $state(0);
 
 let drawerOpen = $state(false);
 let nestedDrawerOpen = $state(false);
+let toastActionCount = $state(0);
 let drawerPreventOutside = $state(false);
 let drawerOpenChanges = $state(0);
 let drawerCompletedChanges = $state(0);
@@ -250,6 +251,15 @@ function openFixtureAlertToast() {
 		title: "Connection lost",
 		duration: 0,
 		politeness: "assertive",
+	});
+}
+
+function openFixtureActionToast() {
+	toastManager.add({
+		id: "component-family-action-toast",
+		title: "Item deleted",
+		duration: 0,
+		action: { label: "Undo", onClick: () => (toastActionCount += 1) },
 	});
 }
 </script>
@@ -779,6 +789,10 @@ function openFixtureAlertToast() {
 			<Button data-testid="toast-alert-trigger" onclick={openFixtureAlertToast}>
 				Open assertive Toast fixture
 			</Button>
+			<Button data-testid="toast-action-trigger" onclick={openFixtureActionToast}>
+				Open Toast action fixture
+			</Button>
+			<span data-testid="toast-action-count">{toastActionCount}</span>
 		</ToastProvider>
 	</section>
 

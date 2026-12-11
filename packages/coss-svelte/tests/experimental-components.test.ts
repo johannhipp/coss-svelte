@@ -171,9 +171,10 @@ test("Toast swipe capture loss cancels only the active pointer and clears its of
 });
 
 test("ToastProvider renders notifications added through toastManager", async () => {
-	const { getByRole, queryByRole } = render(ToastManagerFixture);
+	const { getByRole, getByTestId, queryByRole } = render(ToastManagerFixture);
 
 	expect(queryByRole("status")).not.toBeInTheDocument();
+	expect(getByTestId("toast-action-count")).toHaveTextContent("0");
 	await fireEvent.click(getByRole("button", { name: "Default Toast" }));
 
 	expect(getByRole("status")).toHaveTextContent("Event has been created");
@@ -184,4 +185,8 @@ test("ToastProvider renders notifications added through toastManager", async () 
 
 	await fireEvent.click(getByRole("button", { name: "Assertive Toast" }));
 	expect(getByRole("alert")).toHaveAttribute("aria-live", "assertive");
+
+	await fireEvent.click(getByRole("button", { name: "Action Toast" }));
+	await fireEvent.click(getByRole("button", { name: "Undo" }));
+	expect(getByTestId("toast-action-count")).toHaveTextContent("1");
 });

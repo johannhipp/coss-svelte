@@ -39,6 +39,7 @@ $effect(() => {
 			description={toast.description}
 			dismissible={toast.dismissible}
 			politeness={toast.politeness}
+			action={toast.action}
 			ondismiss={() => toastManager.close(toast.id)}
 			onmouseenter={() => toastManager.pause(toast.id, "hover")}
 			onmouseleave={() => toastManager.resume(toast.id, "hover")}
