@@ -70,12 +70,17 @@ test("local particles route renders a component-catalog view", async () => {
 	assert.match(
 		browserSource,
 		/hasActiveFilters/,
-		"particles browser should wait for a query or component filter before rendering particles"
+		"particles browser should short-circuit filtering when no query or component filter is active"
 	);
 	assert.match(
 		browserSource,
+		/:\s*particles/,
+		"particles browser should show all particles by default when no filter is active"
+	);
+	assert.doesNotMatch(
+		browserSource,
 		/:\s*\[\]/,
-		"particles browser should use an empty result set before filtering"
+		"particles browser should not default to an empty result set before filtering"
 	);
 	assert.match(
 		browserSource,
