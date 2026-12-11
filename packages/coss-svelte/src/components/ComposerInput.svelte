@@ -190,7 +190,7 @@ let activeDescendant = $derived(composer?.popupOpen ? composer.highlightedItemId
 				contenteditable={composer?.disabled || composer?.readOnly ? "false" : "true"}
 				role={composer?.suggestionsEnabled ? "combobox" : "textbox"}
 				tabindex={composer?.disabled ? -1 : 0}
-				aria-multiline="true"
+				aria-multiline={composer?.suggestionsEnabled ? undefined : "true"}
 				aria-disabled={composer?.disabled ? "true" : undefined}
 				aria-readonly={composer?.readOnly ? "true" : undefined}
 				aria-autocomplete={composer?.suggestionsEnabled ? "list" : undefined}
@@ -201,7 +201,7 @@ let activeDescendant = $derived(composer?.popupOpen ? composer.highlightedItemId
 					: undefined}
 				aria-controls={listId}
 				aria-activedescendant={activeDescendant}
-				aria-placeholder={placeholder}
+				aria-placeholder={composer?.suggestionsEnabled ? undefined : placeholder}
 				data-placeholder={placeholder}
 				data-empty={isEmptyEditable ? "" : undefined}
 				class={cn("cn-composer-input", className)}

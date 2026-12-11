@@ -84,6 +84,7 @@ $effect(() => {
 		<ScrollAreaViewport
 			bind:ref={scroll.viewportRef}
 			role="log"
+			tabindex={inactive ? -1 : 0}
 			aria-label={label}
 			aria-live={live}
 			aria-relevant="additions text"
