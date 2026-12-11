@@ -23,6 +23,14 @@ $effect(() => toastManager.subscribe((current) => (toasts = current)));
 				description={toast.description}
 				dismissible={toast.dismissible}
 				ondismiss={() => toastManager.close(toast.id)}
+				onmouseenter={() => toastManager.pause(toast.id, "hover")}
+				onmouseleave={() => toastManager.resume(toast.id, "hover")}
+				onfocusin={() => toastManager.pause(toast.id, "focus")}
+				onfocusout={(event) => {
+					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+						toastManager.resume(toast.id, "focus");
+					}
+				}}
 			/>
 		{/each}
 	</div>

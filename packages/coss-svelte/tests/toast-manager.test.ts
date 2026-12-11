@@ -69,6 +69,30 @@ test("durations beyond the platform timeout limit do not overflow", () => {
 	expect(current).toEqual([]);
 });
 
+test("pause and resume preserve remaining time across hover and focus", () => {
+	const id = toastManager.add({ title: "Pause me", duration: 100 });
+	vi.advanceTimersByTime(40);
+	toastManager.pause(id, "hover");
+	toastManager.pause(id, "focus");
+	toastManager.resume(id, "hover");
+	vi.advanceTimersByTime(1000);
+	expect(current).toHaveLength(1);
+	toastManager.resume(id, "focus");
+	vi.advanceTimersByTime(59);
+	expect(current).toHaveLength(1);
+	vi.advanceTimersByTime(1);
+	expect(current).toEqual([]);
+});
+
+test("replacing a paused toast resets its timer and pause state", () => {
+	const id = toastManager.add({ id: "paused", title: "Initial", duration: 100 });
+	vi.advanceTimersByTime(25);
+	toastManager.pause(id, "hover");
+	toastManager.add({ id, title: "Replacement", duration: 50 });
+	vi.advanceTimersByTime(50);
+	expect(current).toEqual([]);
+});
+
 test("replacing one toast preserves independent timers and order", () => {
 	toastManager.add({ id: "first", title: "First", duration: 100 });
 	toastManager.add({ id: "second", title: "Second", duration: 200 });
