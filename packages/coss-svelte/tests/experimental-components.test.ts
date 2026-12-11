@@ -1,5 +1,5 @@
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import SidebarFixture from "./SidebarFixture.svelte";
 import ToastFixture from "./ToastFixture.svelte";
 import ToastManagerFixture from "./ToastManagerFixture.svelte";
@@ -113,8 +113,11 @@ test("SidebarProvider restores the selected storage key when its key changes", a
 test("SidebarProvider resets to its default when persisted storage is removed in another tab", async () => {
 	await withMockStorage(async (storage) => {
 		const storageKey = "coss-svelte-sidebar-storage-removal-test";
+		const onOpenChange = vi.fn();
 		storage.setItem(storageKey, "true");
-		const view = render(SidebarFixture, { props: { storageKey, defaultOpen: false } });
+		const view = render(SidebarFixture, {
+			props: { storageKey, defaultOpen: false, onOpenChange },
+		});
 		const sidebar = view.container.querySelector('[data-slot="sidebar"]');
 
 		await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "expanded"));
@@ -128,6 +131,8 @@ test("SidebarProvider resets to its default when persisted storage is removed in
 
 		await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "collapsed"));
 		expect(storage.getItem(storageKey)).toBe("false");
+		expect(onOpenChange).toHaveBeenCalledTimes(1);
+		expect(onOpenChange).toHaveBeenCalledWith(false);
 		view.unmount();
 	});
 });
