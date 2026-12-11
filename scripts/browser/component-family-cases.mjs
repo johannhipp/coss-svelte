@@ -416,7 +416,7 @@ async function sheetModal(arguments_) {
 
 async function drawerModal(arguments_) {
 	await exerciseModal(arguments_, "drawer");
-	const { page, baseUrl } = arguments_;
+	const { browser, page, baseUrl } = arguments_;
 	await gotoFixture(page, baseUrl);
 	await page.getByTestId("drawer-trigger").click();
 	const drawer = page.locator('[data-slot="drawer-popup"]');
@@ -466,6 +466,32 @@ async function drawerModal(arguments_) {
 	await page.keyboard.press("Escape");
 	await page.mouse.up();
 	await drawer.waitFor({ state: "hidden" });
+
+	const scrollContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+	try {
+		const scrollPage = await scrollContext.newPage();
+		await gotoFixture(scrollPage, baseUrl);
+		await scrollPage.getByTestId("drawer-trigger").click();
+		const scrollDrawer = scrollPage.locator('[data-slot="drawer-popup"]');
+		await scrollDrawer.waitFor({ state: "visible" });
+		await waitForAnimations(scrollDrawer);
+		const scrollRegion = scrollPage.getByTestId("drawer-scroll-region");
+		const scrollBounds = await scrollRegion.boundingBox();
+		assert(scrollBounds, "Drawer scroll region has no mobile-sized browser geometry.");
+		const x = scrollBounds.x + scrollBounds.width / 2;
+		const startY = scrollBounds.y + scrollBounds.height * 0.75;
+		await scrollPage.mouse.move(x, startY);
+		await scrollPage.mouse.wheel(0, 160);
+		await scrollPage.waitForFunction(
+			() => document.querySelector('[data-testid="drawer-scroll-region"]')?.scrollTop > 0
+		);
+		assert(
+			(await scrollDrawer.getAttribute("data-state")) === "open",
+			"Scrolling Drawer content started a dismiss gesture."
+		);
+	} finally {
+		await scrollContext.close();
+	}
 
 	const outerTrigger = page.getByTestId("drawer-trigger");
 	const getScrollLockState = () =>
