@@ -747,6 +747,9 @@ async function drawerModal(arguments_) {
 		await handleTouch.detach();
 		await scrollDrawer.waitFor({ state: "hidden" });
 
+		await scrollPage.locator("html").evaluate((element) => {
+			element.dir = "rtl";
+		});
 		const rightDrawerTrigger = scrollPage.getByTestId("right-drawer-trigger");
 		await rightDrawerTrigger.click();
 		const mobileRightDrawer = scrollPage.getByTestId("right-drawer-popup");
@@ -755,6 +758,13 @@ async function drawerModal(arguments_) {
 		await mobileRightDrawer.evaluate((element) => {
 			element.style.width = "280px";
 		});
+		const rightDrawerBounds = await mobileRightDrawer.boundingBox();
+		assert(rightDrawerBounds, "Right Drawer has no mobile layout bounds in RTL.");
+		assert(
+			rightDrawerBounds.x + rightDrawerBounds.width >= 366 &&
+				rightDrawerBounds.x + rightDrawerBounds.width <= 382,
+			`RTL moved a physical right Drawer away from the right edge: ${JSON.stringify(rightDrawerBounds)}`
+		);
 		const mobileRightHandle = scrollPage.getByTestId("right-drawer-handle");
 		const mobileRightHandleBounds = await mobileRightHandle.boundingBox();
 		assert(mobileRightHandleBounds, "Right Drawer handle has no mobile touch geometry.");
