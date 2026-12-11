@@ -7,6 +7,7 @@ This project follows semantic versioning. The component and theme packages use s
 ## Unreleased
 
 - Respect editor shortcuts in open and closed Shadow DOM without suppressing Sidebar shortcuts in light-DOM custom-element wrappers.
+- Synchronize persisted SidebarProvider open state across same-origin tabs.
 - Keep the newest Toast visible when the notification stack overflows, while allowing older notifications to be reached by scrolling.
 - Keep large Toast stacks within the viewport and scrollable so older notifications remain reachable.
 - Support accessible action buttons in managed and standalone Toast notifications.

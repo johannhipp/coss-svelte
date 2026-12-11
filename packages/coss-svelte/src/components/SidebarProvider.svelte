@@ -14,7 +14,7 @@ type Props = NativeProps & {
 	onOpenMobileChange?: (open: boolean) => void;
 	mobileBreakpoint?: number;
 	keyboardShortcut?: boolean | string;
-	/** Opt in to persisting the open state in localStorage under this key. */
+	/** Persist the open state in localStorage and synchronize it across same-origin tabs. */
 	storageKey?: string;
 	cookieName?: string | false;
 	cookieMaxAge?: number;
@@ -90,17 +90,44 @@ $effect(() => {
 				open = false;
 				return;
 			}
-			window.localStorage?.setItem(storageKey, String(currentOpen));
+			if (persistedOpen !== String(currentOpen)) {
+				window.localStorage?.setItem(storageKey, String(currentOpen));
+			}
 		} catch {
 			// Storage may be disabled by the browser or the current document's policy.
 		}
 		return;
 	}
 	try {
-		window.localStorage?.setItem(storageKey, String(currentOpen));
+		if (window.localStorage?.getItem(storageKey) !== String(currentOpen)) {
+			window.localStorage?.setItem(storageKey, String(currentOpen));
+		}
 	} catch {
 		// Keep the in-memory state usable when storage is unavailable or full.
 	}
+});
+
+$effect(() => {
+	if (!persistenceReady || !storageKey) return;
+	const key = storageKey;
+
+	function handleStorage(event: StorageEvent) {
+		if (event.key !== key && event.key !== null) return;
+		try {
+			if (event.storageArea && event.storageArea !== window.localStorage) return;
+		} catch {
+			return;
+		}
+		if (event.key === null || event.newValue === null) {
+			setOpen(defaultOpen);
+			return;
+		}
+		if (event.newValue !== "true" && event.newValue !== "false") return;
+		setOpen(event.newValue === "true");
+	}
+
+	window.addEventListener("storage", handleStorage);
+	return () => window.removeEventListener("storage", handleStorage);
 });
 
 $effect(() => {
