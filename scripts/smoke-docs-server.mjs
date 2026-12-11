@@ -95,11 +95,16 @@ async function crawlComponentRoutes(baseUrl, registryIndex) {
 	}
 }
 
-async function waitForServer(baseUrl, timeoutMilliseconds) {
+async function waitForServer(baseUrl, timeoutMilliseconds, child) {
 	const startedAt = Date.now();
 	let lastError;
 
 	while (Date.now() - startedAt < timeoutMilliseconds) {
+		if (child.exitCode !== null || child.signalCode !== null) {
+			throw new Error(
+				`Docs server exited early (${child.exitCode ?? child.signalCode ?? "unknown"}).`
+			);
+		}
 		try {
 			await request(`${baseUrl}/docs/introduction`, "text/html");
 			return;
@@ -130,7 +135,7 @@ const docsServer = spawn(process.execPath, ["build"], {
 const baseUrl = `http://127.0.0.1:${port}`;
 
 try {
-	await waitForServer(baseUrl, 20_000);
+	await waitForServer(baseUrl, 20_000, docsServer);
 	await request(`${baseUrl}/llms.txt`, "text/plain");
 	const registryIndex = JSON.parse(await request(`${baseUrl}/r/index.json`, "application/json"));
 	await request(`${baseUrl}/r/button.json`, "application/json");

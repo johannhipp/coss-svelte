@@ -204,7 +204,7 @@ async function catalogAxe({ page, baseUrl }) {
 		const finiteAnimations = document
 			.getAnimations()
 			.filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
-		await Promise.all(finiteAnimations.map((animation) => animation.finished));
+		await Promise.allSettled(finiteAnimations.map((animation) => animation.finished));
 	});
 	assertNoBlockingAxeViolations(await blockingAxeViolations(page), "dark component-family fixture");
 	await page.evaluate(() => document.documentElement.classList.remove("dark"));
@@ -429,6 +429,13 @@ async function floatingBehavior({ browser, page, baseUrl }) {
 	await popoverTrigger.click();
 	const popover = page.locator('[data-slot="popover-popup"]');
 	await popover.waitFor();
+	const popoverOrigin = await popover.evaluate(
+		(element) => getComputedStyle(element).transformOrigin
+	);
+	assert(
+		Boolean(popoverOrigin) && popoverOrigin !== "0px 0px",
+		`Unexpected popover transform-origin: ${popoverOrigin}`
+	);
 	assert(
 		(await page
 			.getByTestId("selector-portal-host")
@@ -475,9 +482,22 @@ async function floatingBehavior({ browser, page, baseUrl }) {
 		const reducedPage = await reducedContext.newPage();
 		await gotoFixture(reducedPage, baseUrl);
 		await reducedPage.getByTestId("popover-trigger").click();
-		await reducedPage.locator('[data-slot="popover-popup"]').waitFor();
+		const reducedPopover = reducedPage.locator('[data-slot="popover-popup"]');
+		await reducedPopover.waitFor();
+		const reducedMotionStyle = await reducedPopover.evaluate((element) => {
+			const style = getComputedStyle(element);
+			return {
+				transitionProperty: style.transitionProperty,
+				transform: style.transform,
+			};
+		});
+		assert(
+			reducedMotionStyle.transitionProperty === "opacity" &&
+				["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(reducedMotionStyle.transform),
+			`Expected reduced-motion popover opacity-only transition without transform, got ${JSON.stringify(reducedMotionStyle)}.`
+		);
 		await reducedPage.keyboard.press("Escape");
-		await reducedPage.locator('[data-slot="popover-popup"]').waitFor({ state: "hidden" });
+		await reducedPopover.waitFor({ state: "hidden" });
 	} finally {
 		await reducedContext.close();
 	}
@@ -1075,22 +1095,23 @@ async function managedFeedback({ browser, page, baseUrl }) {
 		for (const reducedMotion of ["reduce", "no-preference"]) {
 			await page.emulateMedia({ reducedMotion });
 			const styles = await skeleton.evaluate((element) => {
-				const style = getComputedStyle(element);
+				const rootStyle = getComputedStyle(element);
+				const shimmerStyle = getComputedStyle(element, "::after");
 				return {
-					image: style.backgroundImage,
-					color: style.backgroundColor,
-					animation: style.animationName,
+					image: shimmerStyle.backgroundImage,
+					color: rootStyle.backgroundColor,
+					animation: shimmerStyle.animationName,
+					display: shimmerStyle.display,
 				};
 			});
 			if (reducedMotion === "reduce") {
 				assert(
-					styles.image === "none",
+					styles.display === "none" && styles.animation === "none",
 					`Skeleton freezes its shimmer under reduced motion (dark=${dark}).`
 				);
-				assert(styles.animation === "none", "Skeleton animates under reduced motion.");
 			} else {
 				assert(
-					styles.image.includes("linear-gradient") && styles.animation === "cn-pulse",
+					styles.image.includes("linear-gradient") && styles.animation === "cn-shimmer",
 					"Skeleton normal shimmer was removed."
 				);
 			}

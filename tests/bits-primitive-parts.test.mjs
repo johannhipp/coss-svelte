@@ -420,8 +420,13 @@ test("accordion content stays mounted for responsive height animation", async ()
 	);
 	assert.match(
 		themeSource,
-		/grid-template-rows 120ms var\(--ease-out\)/,
-		"accordion panel animation should be fast and use the shared ease-out curve"
+		/\.cn-accordion-content\s*\{[^}]*grid-template-rows 150ms var\(--ease-out\)/s,
+		"accordion panel animation should use the asymmetric close ease-out curve"
+	);
+	assert.match(
+		themeSource,
+		/\.cn-accordion-content\[data-state="open"\][\s\S]*?transition-duration:\s*200ms/,
+		"accordion panel animation should use 200ms opening duration"
 	);
 	const accordionContentRule = themeSource.match(/\.cn-accordion-content\s*{[^}]*}/s)?.[0] ?? "";
 	assert.doesNotMatch(
@@ -431,8 +436,8 @@ test("accordion content stays mounted for responsive height animation", async ()
 	);
 	assert.match(
 		themeSource,
-		/\.cn-accordion-indicator\s*{[^}]*transition:\s*transform 120ms var\(--ease-out\)/s,
-		"accordion chevron should match the faster panel timing"
+		/\.cn-accordion-indicator\s*{[^}]*transition:\s*transform 150ms var\(--ease-out\)/s,
+		"accordion chevron should match the 150ms ease-out panel close timing"
 	);
 });
 
@@ -464,8 +469,8 @@ test("collapsible content stays mounted for reversible panel animation", async (
 
 	assert.match(
 		themeSource,
-		/\.cn-collapsible-content\s*\{[^}]*grid-template-rows 200ms var\(--ease-out\)/s,
-		"collapsible panel animation should use the shared 200ms ease-out curve"
+		/\.cn-collapsible-content\s*\{[^}]*grid-template-rows 150ms var\(--ease-out\)/s,
+		"collapsible panel animation should use the asymmetric close ease-out curve"
 	);
 	assert.match(
 		themeSource,
@@ -479,7 +484,7 @@ test("collapsible content stays mounted for reversible panel animation", async (
 	);
 	assert.match(
 		themeSource,
-		/\.cn-collapsible-content,\n\t\.cn-accordion-indicator,\n\t\.cn-collapsible-trigger svg/s,
+		/\.cn-collapsible-content,\n\t\.cn-accordion-indicator,\n\t\.cn-collapsible-trigger > svg:last-child/s,
 		"reduced-motion styles should cover collapsible panel and trigger motion"
 	);
 });

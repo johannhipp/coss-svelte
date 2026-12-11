@@ -163,7 +163,7 @@ export const componentApiReference = {
 			name: "Alert",
 			description: "A callout for displaying important information.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -199,7 +199,7 @@ export const componentApiReference = {
 			name: "AlertDescription",
 			description: "Provides supporting copy for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <p> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -217,7 +217,7 @@ export const componentApiReference = {
 			name: "AlertTitle",
 			description: "Names the parent surface or section.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <h3> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -541,7 +541,7 @@ export const componentApiReference = {
 			name: "AutocompleteCollection",
 			description: "Connects repeated items to the parent collection state.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -559,7 +559,7 @@ export const componentApiReference = {
 			name: "AutocompleteEmpty",
 			description: "Renders fallback content when the collection has no results.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -757,7 +757,7 @@ export const componentApiReference = {
 			name: "AutocompleteStatus",
 			description: "Renders status text for the current collection state.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1033,7 +1033,7 @@ export const componentApiReference = {
 			name: "Card",
 			description: "A content container for grouping related information.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1051,7 +1051,7 @@ export const componentApiReference = {
 			name: "CardDescription",
 			description: "Provides supporting copy for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <p> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1069,7 +1069,7 @@ export const componentApiReference = {
 			name: "CardFooter",
 			description: "Groups footer content and actions for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <footer> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1087,7 +1087,7 @@ export const componentApiReference = {
 			name: "CardHeader",
 			description: "Groups heading content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <header> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1105,7 +1105,7 @@ export const componentApiReference = {
 			name: "CardPanel",
 			description: "Renders the main panel surface for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1123,7 +1123,7 @@ export const componentApiReference = {
 			name: "CardTitle",
 			description: "Names the parent surface or section.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <h3> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1397,7 +1397,7 @@ export const componentApiReference = {
 			name: "ComboboxCollection",
 			description: "Connects repeated items to the parent collection state.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1415,7 +1415,7 @@ export const componentApiReference = {
 			name: "ComboboxEmpty",
 			description: "Renders fallback content when the collection has no results.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1641,7 +1641,7 @@ export const componentApiReference = {
 			name: "ComboboxValue",
 			description: "Renders the current value for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <span> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -1841,7 +1841,7 @@ export const componentApiReference = {
 			name: "CommandFooter",
 			description: "Groups footer content and actions for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <footer> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2030,7 +2030,7 @@ export const componentApiReference = {
 			name: "CommandShortcut",
 			description: "Displays a keyboard shortcut hint.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <span> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2427,7 +2427,7 @@ export const componentApiReference = {
 			name: "Empty",
 			description: "A container for displaying empty state information.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2445,7 +2445,7 @@ export const componentApiReference = {
 			name: "EmptyContent",
 			description: "Wraps the primary content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2463,7 +2463,7 @@ export const componentApiReference = {
 			name: "EmptyDescription",
 			description: "Provides supporting copy for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <p> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2481,7 +2481,7 @@ export const componentApiReference = {
 			name: "EmptyHeader",
 			description: "Groups heading content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <header> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2499,7 +2499,7 @@ export const componentApiReference = {
 			name: "EmptyMedia",
 			description: "Renders the media area for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2517,7 +2517,7 @@ export const componentApiReference = {
 			name: "EmptyTitle",
 			description: "Names the parent surface or section.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <h3> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2604,7 +2604,7 @@ export const componentApiReference = {
 			name: "FieldDescription",
 			description: "Provides supporting copy for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <p> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2672,7 +2672,7 @@ export const componentApiReference = {
 			name: "FieldValidity",
 			description: "Renders validation state for the parent field.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <p> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2725,7 +2725,7 @@ export const componentApiReference = {
 			name: "FieldsetLegend",
 			description: "Names the grouped controls inside a fieldset.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <legend> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2765,7 +2765,7 @@ export const componentApiReference = {
 			name: "Frame",
 			description: "A container component for displaying content in a frame.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2783,7 +2783,7 @@ export const componentApiReference = {
 			name: "FrameDescription",
 			description: "Provides supporting copy for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <p> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2801,7 +2801,7 @@ export const componentApiReference = {
 			name: "FrameFooter",
 			description: "Groups footer content and actions for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <footer> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2819,7 +2819,7 @@ export const componentApiReference = {
 			name: "FrameHeader",
 			description: "Groups heading content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <header> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2837,7 +2837,7 @@ export const componentApiReference = {
 			name: "FramePanel",
 			description: "Renders the main panel surface for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2855,7 +2855,7 @@ export const componentApiReference = {
 			name: "FrameTitle",
 			description: "Names the parent surface or section.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <h3> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2875,7 +2875,7 @@ export const componentApiReference = {
 			name: "Group",
 			description: "A container component for grouping related content with consistent styling.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2956,7 +2956,7 @@ export const componentApiReference = {
 			description:
 				"A flexible component for grouping inputs with addons, buttons, and other elements.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -2974,7 +2974,7 @@ export const componentApiReference = {
 			name: "InputGroupAddon",
 			description: "Renders supporting content attached to an input group.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [
@@ -3026,7 +3026,7 @@ export const componentApiReference = {
 			name: "InputGroupText",
 			description: "Renders text content inside the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <span> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -3368,7 +3368,7 @@ export const componentApiReference = {
 			name: "MenuShortcut",
 			description: "Displays a keyboard shortcut hint.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <span> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -5696,7 +5696,7 @@ export const componentApiReference = {
 			name: "SheetContent",
 			description: "Wraps the primary content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -5737,7 +5737,7 @@ export const componentApiReference = {
 			name: "SheetFooter",
 			description: "Groups footer content and actions for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <footer> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -5755,7 +5755,7 @@ export const componentApiReference = {
 			name: "SheetHeader",
 			description: "Groups heading content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <header> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -5773,7 +5773,7 @@ export const componentApiReference = {
 			name: "SheetPanel",
 			description: "Renders the main panel surface for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -6198,7 +6198,7 @@ export const componentApiReference = {
 			name: "TableBody",
 			description: "Groups the main rows or body content.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <tbody> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -6216,7 +6216,7 @@ export const componentApiReference = {
 			name: "TableCaption",
 			description: "Provides a caption for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <caption> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -6234,7 +6234,7 @@ export const componentApiReference = {
 			name: "TableCell",
 			description: "Renders one cell within the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <td> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -6252,7 +6252,7 @@ export const componentApiReference = {
 			name: "TableFooter",
 			description: "Groups footer content and actions for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <tfoot> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -6296,7 +6296,7 @@ export const componentApiReference = {
 			name: "TableHeader",
 			description: "Groups heading content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <thead> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -6314,7 +6314,7 @@ export const componentApiReference = {
 			name: "TableRow",
 			description: "Renders one row inside the parent table.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <tr> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -6939,7 +6939,7 @@ export const componentApiReference = {
 			name: "DrawerContent",
 			description: "Wraps the primary content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -6998,7 +6998,7 @@ export const componentApiReference = {
 			name: "DrawerFooter",
 			description: "Groups footer content and actions for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <footer> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -7016,7 +7016,7 @@ export const componentApiReference = {
 			name: "DrawerHeader",
 			description: "Groups heading content for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <header> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],
@@ -7034,7 +7034,7 @@ export const componentApiReference = {
 			name: "DrawerPanel",
 			description: "Renders the main panel surface for the parent component.",
 			inherited: {
-				label: "Svelte component attributes",
+				label: "Svelte <div> attributes",
 				url: "https://svelte.dev/docs/svelte/basic-markup#Attributes",
 			},
 			props: [],

@@ -22,7 +22,11 @@ async function collectFiles(dir, extensions, files = []) {
 }
 
 function extractTokens(source) {
-	return new Set(source.match(classTokenPattern) ?? []);
+	const stripped = source
+		.replace(/\/\*[\s\S]*?\*\//g, " ")
+		.replace(/(?<!:)\/\/[^\n]*/g, " ")
+		.replace(/--cn-[a-z0-9-]+/g, " ");
+	return new Set(stripped.match(classTokenPattern) ?? []);
 }
 
 async function extractSourceClasses(root) {

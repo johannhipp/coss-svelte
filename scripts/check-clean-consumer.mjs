@@ -37,6 +37,10 @@ function run(command, args, options = {}) {
 		stdio: "pipe",
 	});
 
+	if (result.error) {
+		throw result.error;
+	}
+
 	if (result.status !== 0) {
 		throw new Error(
 			`${command} ${args.join(" ")} failed.\n${result.stdout}\n${result.stderr}`.trim()
@@ -145,6 +149,7 @@ async function createFixture(fixtureRoot, input) {
 				devDependencies: {
 					"@types/node": input.appPackage.devDependencies["@types/node"],
 					"svelte-check": input.appPackage.devDependencies["svelte-check"],
+					typescript: input.appPackage.devDependencies.typescript,
 				},
 			},
 			null,
@@ -180,7 +185,7 @@ async function createFixture(fixtureRoot, input) {
 	);
 	await writeFile(
 		join(fixtureRoot, "src/routes/+layout.svelte"),
-		`<script>\n\timport "../app.css";\n</script>\n\n<slot />\n`
+		`<script>\n\timport "../app.css";\n\n\tlet { children } = $props();\n</script>\n\n{@render children?.()}\n`
 	);
 	await writeFile(
 		join(fixtureRoot, "src/routes/+page.svelte"),

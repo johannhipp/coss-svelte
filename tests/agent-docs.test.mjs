@@ -83,9 +83,22 @@ test("experimental component Markdown exposes release limitations", async () => 
 	]);
 	const drawer = createComponentMarkdown(getComponentDoc("drawer"));
 
-	assert.match(drawer, /Experimental in 0\.1\.0/);
+	assert.match(drawer, /Experimental in 0\.2\.0/);
 	assert.match(drawer, /swipe gestures, snap points, nested drawers/);
 	assert.doesNotMatch(drawer, /Start from Dialog semantics/);
+});
+
+test("introduction page passes markdown and getting-started CSS fence is flush left", async () => {
+	const [{ getContentMarkdown }, introPage] = await Promise.all([
+		import(pathToFileURL(markdownPath).href),
+		readFile("apps/www/src/routes/docs/introduction/+page.svelte", "utf8"),
+	]);
+	const gettingStartedMd = getContentMarkdown("getting-started") ?? "";
+
+	assert.match(introPage, /getContentMarkdown\(["']introduction["']\)/);
+	assert.match(introPage, /\{markdown\}/);
+	assert.match(gettingStartedMd, /^```css/m);
+	assert.doesNotMatch(gettingStartedMd, /\t+```css/);
 });
 
 test("component Markdown includes COSS-style API element reference", async () => {
