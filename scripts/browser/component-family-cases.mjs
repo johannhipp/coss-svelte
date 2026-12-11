@@ -1389,6 +1389,19 @@ async function disclosureBehavior({ page, baseUrl }) {
 		(await mobileTrigger.getAttribute("aria-expanded")) === "false",
 		"The Ctrl+B shortcut did not close the mobile Sidebar state."
 	);
+
+	await mobileTrigger.click();
+	await mobileSheet.waitFor({ state: "visible" });
+	await page.locator('[data-slot="sheet-overlay"]').click();
+	await mobileSheet.waitFor({ state: "hidden" });
+	assert(
+		(await mobileTrigger.getAttribute("aria-expanded")) === "false",
+		"Dismissing the mobile Sidebar backdrop did not reset the trigger's expanded state."
+	);
+	assert(
+		await mobileTrigger.evaluate((element) => element === document.activeElement),
+		"Dismissing the mobile Sidebar backdrop did not restore focus to its trigger."
+	);
 }
 
 async function dateRangeBehavior({ browser, page, baseUrl }) {
