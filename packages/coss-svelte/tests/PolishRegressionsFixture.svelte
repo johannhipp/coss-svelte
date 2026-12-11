@@ -9,7 +9,6 @@ import Collapsible from "../src/components/Collapsible.svelte";
 import CollapsibleContent from "../src/components/CollapsibleContent.svelte";
 import CollapsibleTrigger from "../src/components/CollapsibleTrigger.svelte";
 import DatePicker from "../src/components/DatePicker.svelte";
-import DotMatrixText from "../src/components/DotMatrixText.svelte";
 import Drawer from "../src/components/Drawer.svelte";
 import DrawerClose from "../src/components/DrawerClose.svelte";
 import DrawerCreateHandle from "../src/components/DrawerCreateHandle.svelte";
@@ -91,8 +90,6 @@ const zonedDate = new ZonedDateTime(2026, 7, 28, "America/Los_Angeles", -7 * 360
 <div data-testid="zoned-date-picker">
 	<DatePicker value={zonedDate} locale="en-US" />
 </div>
-
-<DotMatrixText data-testid="empty-dot-matrix" text="" label="" />
 
 <Button data-testid="loading-busy-button" loading>Saving</Button>
 <Button data-testid="caller-disabled-button" aria-disabled="true">Locked</Button>

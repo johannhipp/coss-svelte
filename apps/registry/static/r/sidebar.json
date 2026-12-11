@@ -173,7 +173,7 @@
 		"--cn-radius": "0.5rem"
 	},
 	"meta": {
-		"status": "experimental",
+		"status": "stable",
 		"foundation": "compound",
 		"particlePriority": "later",
 		"slug": "sidebar",

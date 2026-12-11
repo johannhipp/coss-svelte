@@ -76,16 +76,16 @@ test("component Markdown includes agent-critical implementation sections", async
 	assert.match(markdown, /Do not emit JSX/, "Svelte-specific agent rules should be present");
 });
 
-test("experimental component Markdown exposes release limitations", async () => {
+test("first-party Drawer, Sidebar, and Toast Markdown expose stable status", async () => {
 	const [{ createComponentMarkdown }, { getComponentDoc }] = await Promise.all([
 		import(pathToFileURL(markdownPath).href),
 		import(pathToFileURL(navigationPath).href),
 	]);
-	const drawer = createComponentMarkdown(getComponentDoc("drawer"));
-
-	assert.match(drawer, /Experimental in 0\.2\.0/);
-	assert.match(drawer, /swipe gestures, snap points, nested drawers/);
-	assert.doesNotMatch(drawer, /Start from Dialog semantics/);
+	for (const slug of ["drawer", "sidebar", "toast"]) {
+		const markdown = createComponentMarkdown(getComponentDoc(slug));
+		assert.match(markdown, /\| Status \| Stable \|/, `${slug} should be stable`);
+		assert.doesNotMatch(markdown, /Experimental in 0\.2\.0/, `${slug} should not be experimental`);
+	}
 });
 
 test("introduction page passes markdown and getting-started CSS fence is flush left", async () => {

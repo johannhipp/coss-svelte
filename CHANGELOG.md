@@ -6,6 +6,8 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Remove the `DotMatrixText` component.
+- Promote `Drawer`, `Sidebar`, and `Toast` to stable first-party components.
 - Add `toastManager.promise` for loading, success, and error notification transitions.
 - Add `toastManager.update` to change active Toast content and timeout.
 - Pause Toast auto-dismiss while a notification is hovered or contains keyboard focus.
