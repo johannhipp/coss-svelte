@@ -6,6 +6,7 @@ This project follows semantic versioning. The component and theme packages use s
 
 ## Unreleased
 
+- Detect Drawer flick dismissal from recent pointer movement instead of press duration.
 - Keep SidebarProvider storage persistence safe when the browser exposes no `localStorage` object.
 - Restore SidebarProvider state when its `storageKey` changes instead of writing stale state into the new key.
 - Allow SidebarProvider open state to opt in to SSR-safe localStorage persistence with `storageKey`.

@@ -21,7 +21,10 @@ type DragState = {
 	pointerId: number;
 	popup: HTMLElement;
 	startY: number;
-	startTime: number;
+	lastY: number;
+	lastTime: number;
+	lastMovementTime: number;
+	velocity: number;
 	distance: number;
 	moved: boolean;
 } | null;
@@ -74,11 +77,15 @@ function handlePointerDown(
 	if (!popup) return;
 
 	suppressNextClick = false;
+	const now = performance.now();
 	dragState = {
 		pointerId: event.pointerId,
 		popup,
 		startY: event.clientY,
-		startTime: performance.now(),
+		lastY: event.clientY,
+		lastTime: now,
+		lastMovementTime: now,
+		velocity: 0,
 		distance: 0,
 		moved: false,
 	};
@@ -93,7 +100,20 @@ function handlePointerMove(
 	userPointerMove?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	const deltaY = event.clientY - dragState.startY;
+	updateDrag(event.clientY, performance.now());
+}
+
+function updateDrag(clientY: number, now: number): void {
+	if (!dragState) return;
+	const stepY = clientY - dragState.lastY;
+	if (stepY !== 0) {
+		dragState.velocity = stepY / Math.max(1, now - dragState.lastTime);
+		dragState.lastMovementTime = now;
+	}
+	dragState.lastY = clientY;
+	dragState.lastTime = now;
+
+	const deltaY = clientY - dragState.startY;
 	if (Math.abs(deltaY) > 4) dragState.moved = true;
 	dragState.distance = Math.max(0, deltaY);
 	const visualOffset = applyDampedOffset(deltaY);
@@ -106,15 +126,15 @@ function handlePointerUp(
 	userPointerUp?.(event);
 	if (!dragState || event.pointerId !== dragState.pointerId) return;
 
-	const { popup, distance, startTime, moved } = dragState;
+	updateDrag(event.clientY, performance.now());
+	const { popup, distance, lastMovementTime, velocity, moved } = dragState;
 	dragState = null;
-	const elapsed = Math.max(1, performance.now() - startTime);
-	const velocity = distance / elapsed;
+	const recentVelocity = performance.now() - lastMovementTime <= 100 ? velocity : 0;
 	const proportionalThreshold = popup.getBoundingClientRect().height * 0.35;
 	const shouldClose =
 		distance >= 72 ||
 		(proportionalThreshold > 0 && distance >= proportionalThreshold) ||
-		(distance >= 24 && velocity > 0.11);
+		(distance >= 24 && recentVelocity > 0.11);
 
 	releasePointer(event.currentTarget, event.pointerId);
 	resetDrag(popup);
