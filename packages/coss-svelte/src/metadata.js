@@ -1144,7 +1144,7 @@ export const componentMetadata = Object.freeze({
 		slug: "toast",
 		title: "Toast",
 		firstImplementationPass:
-			"First-party toast provider and manager with timed dismissal, interaction pausing, live updates, and promise transitions.",
+			"First-party toast provider and manager with timed dismissal, swipe dismissal, interaction pausing, live updates, and promise transitions.",
 		primitive: "custom store + portal",
 		tier: "custom compound",
 		foundation: "custom",

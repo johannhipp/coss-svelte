@@ -5096,9 +5096,14 @@
 	font-size: 0.875rem;
 	opacity: 1;
 	transform: translateY(0) scale(1);
+	touch-action: pan-y;
 	transition:
 		opacity 280ms var(--ease-out),
 		transform 280ms var(--ease-out);
+}
+
+.cn-toast[data-swiping="true"] {
+	transition: none;
 }
 
 .cn-toast::after {
@@ -5186,4 +5191,11 @@
 
 .cn-toast-close:active {
 	transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cn-toast {
+		animation: none;
+		transition: none;
+	}
 }
