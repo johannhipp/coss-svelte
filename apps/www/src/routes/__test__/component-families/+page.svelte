@@ -166,6 +166,7 @@ let sheetOpenChanges = $state(0);
 let sheetCompletedChanges = $state(0);
 
 let drawerOpen = $state(false);
+let rightDrawerOpen = $state(false);
 let nestedDrawerOpen = $state(false);
 let deeplyNestedDrawerOpen = $state(false);
 let toastActionCount = $state(0);
@@ -447,6 +448,18 @@ function openFixtureToastStack() {
 			<output data-testid="drawer-state">
 				{drawerOpen ? "open" : "closed"}:{drawerOpenChanges}:{drawerCompletedChanges}
 			</output>
+			<Drawer bind:open={rightDrawerOpen}>
+				<DrawerTrigger data-testid="right-drawer-trigger">Open right Drawer</DrawerTrigger>
+				<DrawerPopup
+					position="right"
+					portalProps={{ disabled: true }}
+					data-testid="right-drawer-popup"
+				>
+					<DrawerCreateHandle data-testid="right-drawer-handle" />
+					<DrawerTitle>Right Drawer fixture</DrawerTitle>
+					<DrawerDescription>Right-edge drag dismissal behavior.</DrawerDescription>
+				</DrawerPopup>
+			</Drawer>
 		</div>
 
 		<div data-testid="command-dialog-fixture">

@@ -497,6 +497,66 @@ async function drawerModal(arguments_) {
 	await page.mouse.up();
 	await drawer.waitFor({ state: "hidden" });
 
+	await page.getByTestId("right-drawer-trigger").click();
+	const rightDrawer = page.getByTestId("right-drawer-popup");
+	const rightHandle = page.getByTestId("right-drawer-handle");
+	await rightDrawer.waitFor({ state: "visible" });
+	await waitForAnimations(rightDrawer);
+	const rightHandleBounds = await rightHandle.boundingBox();
+	assert(rightHandleBounds, "Right Drawer handle has no browser geometry.");
+	const rightHandleX = rightHandleBounds.x + rightHandleBounds.width / 2;
+	const rightHandleY = rightHandleBounds.y + rightHandleBounds.height / 2;
+	await page.mouse.move(rightHandleX, rightHandleY);
+	await page.mouse.down();
+	await page.mouse.move(rightHandleX - 100, rightHandleY);
+	const inwardRightDragState = await rightDrawer.evaluate((element) => ({
+		dragging: element.hasAttribute("data-dragging"),
+		transform: element.style.transform,
+	}));
+	assert(
+		inwardRightDragState.dragging &&
+			inwardRightDragState.transform.startsWith("translateX(-") &&
+			inwardRightDragState.transform !== "translateX(-100px)",
+		`Right Drawer did not damp inward horizontal movement: ${JSON.stringify(inwardRightDragState)}`
+	);
+	await page.mouse.up();
+	assert(
+		(await rightDrawer.getAttribute("data-state")) === "open",
+		"Dragging a right Drawer inward unexpectedly dismissed it."
+	);
+
+	const outwardHandleBounds = await rightHandle.boundingBox();
+	assert(outwardHandleBounds, "Right Drawer handle has no browser geometry before outward drag.");
+	const outwardHandleX = outwardHandleBounds.x + outwardHandleBounds.width / 2;
+	const outwardHandleY = outwardHandleBounds.y + outwardHandleBounds.height / 2;
+	await page.mouse.move(outwardHandleX, outwardHandleY);
+	await page.mouse.down();
+	await page.mouse.move(outwardHandleX + 100, outwardHandleY);
+	const outwardRightDragState = await rightDrawer.evaluate((element) => element.style.transform);
+	assert(
+		outwardRightDragState === "translateX(100px)",
+		`Right Drawer did not track outward horizontal movement: ${outwardRightDragState}`
+	);
+	await page.mouse.up();
+	await rightDrawer.waitFor({ state: "hidden" });
+
+	await page.getByTestId("right-drawer-trigger").click();
+	await rightDrawer.waitFor({ state: "visible" });
+	await waitForAnimations(rightDrawer);
+	await rightDrawer.evaluate((element) => {
+		element.style.width = "10rem";
+	});
+	const narrowRightHandleBounds = await rightHandle.boundingBox();
+	assert(narrowRightHandleBounds, "Narrow right Drawer handle has no browser geometry.");
+	const narrowRightHandleX = narrowRightHandleBounds.x + narrowRightHandleBounds.width / 2;
+	const narrowRightHandleY = narrowRightHandleBounds.y + narrowRightHandleBounds.height / 2;
+	await page.mouse.move(narrowRightHandleX, narrowRightHandleY);
+	await page.mouse.down();
+	await page.mouse.move(narrowRightHandleX + 60, narrowRightHandleY, { steps: 6 });
+	await page.waitForTimeout(125);
+	await page.mouse.up();
+	await rightDrawer.waitFor({ state: "hidden" });
+
 	const scrollContext = await browser.newContext({
 		viewport: { width: 390, height: 844 },
 		deviceScaleFactor: 1,
