@@ -23,6 +23,7 @@ type DragState = {
 	axis: "x" | "y";
 	dismissalSign: 1 | -1;
 	startPosition: number;
+	startCrossPosition: number;
 	lastPosition: number;
 	lastTime: number;
 	lastMovementTime: number;
@@ -80,6 +81,7 @@ function handlePointerDown(
 	const axis = popup.dataset.position === "right" ? "x" : "y";
 	const dismissalSign = 1;
 	const startPosition = axis === "x" ? event.clientX : event.clientY;
+	const startCrossPosition = axis === "x" ? event.clientY : event.clientX;
 
 	suppressNextClick = false;
 	const now = performance.now();
@@ -89,6 +91,7 @@ function handlePointerDown(
 		axis,
 		dismissalSign,
 		startPosition,
+		startCrossPosition,
 		lastPosition: startPosition,
 		lastTime: now,
 		lastMovementTime: now,
@@ -113,6 +116,7 @@ function handlePointerMove(
 function updateDrag(event: PointerEvent, now: number): void {
 	if (!dragState) return;
 	const position = dragState.axis === "x" ? event.clientX : event.clientY;
+	const crossPosition = dragState.axis === "x" ? event.clientY : event.clientX;
 	const step = (position - dragState.lastPosition) * dragState.dismissalSign;
 	if (step !== 0) {
 		dragState.velocity = step / Math.max(1, now - dragState.lastTime);
@@ -122,7 +126,8 @@ function updateDrag(event: PointerEvent, now: number): void {
 	dragState.lastTime = now;
 
 	const delta = (position - dragState.startPosition) * dragState.dismissalSign;
-	if (Math.abs(delta) > 4) dragState.moved = true;
+	if (Math.abs(delta) > 4 || Math.abs(crossPosition - dragState.startCrossPosition) > 4)
+		dragState.moved = true;
 	dragState.distance = Math.max(0, delta);
 	const visualOffset = applyDampedOffset(delta) * dragState.dismissalSign;
 	dragState.popup.style.transform = `translate${dragState.axis.toUpperCase()}(${visualOffset}px)`;
